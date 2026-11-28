@@ -68,49 +68,55 @@ a{color:inherit; text-decoration:none;}
 .wrap{position:relative; z-index:3; padding:0 var(--s4); max-width:540px; margin:0 auto;}
 
 /* ================= CABECERA ================= */
-/* Las tres bandas arrancan en el píxel 0 y suben por detrás de la barra de
-   estado. El relleno superior lo pone env(safe-area-inset-top). */
-.cabecera{position:relative; z-index:4; margin-bottom:var(--s6);}
-.bandas{
-  padding-top:env(safe-area-inset-top);
-  background:var(--rojo);
-  position:relative;
-}
-.bandas .b{height:13px;}
-.bandas .b.r{background:var(--rojo);}
+/* Tres bandas del MISMO alto que arrancan en el pixel 0. La primera se come
+   la barra de estado, así que su altura incluye el safe-area: si no, quedaba
+   un bloque rojo suelto encima que no ligaba con las otras dos. */
+.cabecera{position:relative; z-index:4;}
+.bandas{display:flex; flex-direction:column;}
+.bandas .b{flex:1; min-height:15px;}
+.bandas .b.r{background:var(--rojo); padding-top:env(safe-area-inset-top);}
 .bandas .b.n{background:var(--naranja);}
 .bandas .b.a{background:var(--amarillo);}
-.bandas::after{  /* suciedad en los extremos */
-  content:''; position:absolute; inset:0;
-  background:linear-gradient(90deg, rgba(0,0,0,.3), transparent 16%, transparent 84%, rgba(0,0,0,.3));
+
+.marca{display:flex; justify-content:center; margin-top:-14px;}
+.marca img{width:min(56%, 230px); display:block;
+  filter:drop-shadow(0 5px 12px rgba(0,0,0,.65));}
+
+/* Fila de socio: le da aire al logo y aloja el botón de actualizar, que
+   colgado sobre las bandas quedaba pegado. */
+.socio{
+  display:flex; align-items:center; gap:var(--s3);
+  max-width:540px; margin:var(--s5) auto 0; padding:0 var(--s4);
 }
-/* El logo ya trae su propio óvalo rojo: va suelto sobre las bandas, sin caja. */
-.marca{
-  position:absolute; left:50%; bottom:-24px; transform:translateX(-50%);
-  width:min(74%, 320px); z-index:3;
-  filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));
-}
-.marca img{width:100%; display:block;}
+.socio .n{flex:1; min-width:0; font-size:10.5px; font-weight:800; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--tx-dim2);}
+.socio .n b{color:var(--tx-dim); font-weight:800;}
+.socio .raya{flex:1; height:1px; background:rgba(243,231,210,.13);}
 .btn-refrescar{
-  position:absolute; right:var(--s4); bottom:-20px; z-index:4;
-  width:38px; height:38px; display:grid; place-items:center;
-  border:2px solid var(--night-3); border-radius:var(--pill);
-  background:var(--night-2); color:var(--tx-dim);
-  box-shadow:0 3px 8px rgba(0,0,0,.5);
+  width:36px; height:36px; flex:0 0 auto; display:grid; place-items:center;
+  border:1.5px solid rgba(243,231,210,.18); border-radius:var(--pill);
+  background:transparent; color:var(--tx-dim);
 }
-.btn-refrescar svg{width:17px; height:17px;}
+.btn-refrescar svg{width:16px; height:16px;}
 .btn-refrescar.girando svg{animation:giro 1s cubic-bezier(.5,0,.5,1) infinite;}
 @keyframes giro{to{transform:rotate(360deg);}}
+
+/* ================= ICONOS PROPIOS ================= */
+/* El PNG se pinta encima del SVG. Si el archivo no existe, se oculta solo y
+   queda el SVG: se pueden ir subiendo de uno en uno sin tocar nada. */
+.ic{position:relative; display:grid; place-items:center; width:100%; height:100%;}
+.ic img{position:absolute; inset:0; margin:auto; width:88%; height:88%; object-fit:contain;}
+.ic img.falla{display:none;}
+.ic img:not(.falla) + svg{display:none;}
 
 /* ================= TÍTULOS ================= */
 .seccion{display:flex; align-items:center; gap:var(--s3); margin:var(--s6) 0 var(--s4);}
 .seccion .ico{
-  width:34px; height:34px; flex:0 0 auto; display:grid; place-items:center;
-  border:2px solid var(--amarillo); border-radius:8px;
-  color:var(--amarillo); background:rgba(253,206,26,.07);
-  box-shadow:0 0 0 3px rgba(253,206,26,.06);
+  width:36px; height:36px; flex:0 0 auto; padding:5px;
+  border-radius:9px; background:var(--paper); color:var(--ink);
+  box-shadow:0 2px 0 rgba(0,0,0,.4), inset 0 0 0 2px rgba(35,16,12,.5);
 }
-.seccion .ico svg{width:18px; height:18px;}
+.seccion .ico svg{width:19px; height:19px;}
 .seccion h2{
   font-family:var(--head); font-style:italic; font-weight:900;
   font-size:27px; margin:0; line-height:1; flex:1; letter-spacing:-.01em;
@@ -220,20 +226,43 @@ a{color:inherit; text-decoration:none;}
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);}
 
 /* ================= CHIMENTOS ================= */
-.chimentos{background:var(--night-2); border-radius:var(--r); padding:2px var(--s4);
-  box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.09);}
-.act{display:flex; align-items:center; gap:var(--s3); padding:13px 0;
-  border-bottom:1px solid rgba(243,231,210,.07); font-size:13.5px;
+/* Ticket de la caja del videoclub: papel crema, borde dentado abajo, filetes
+   de puntos. La caja oscura de antes parecía un panel de servidor. */
+.ticket{
+  position:relative; background:var(--paper); color:var(--ink);
+  border-radius:10px 10px 0 0; padding:var(--s4) var(--s4) var(--s5);
+  box-shadow:0 8px 22px rgba(0,0,0,.5);
+  /* dentado inferior, como papel cortado */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
+    radial-gradient(8px 9px at 8px -1px, transparent 0 8px, #000 8.5px) bottom left/16px 9px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
+    radial-gradient(8px 9px at 8px -1px, transparent 0 8px, #000 8.5px) bottom left/16px 9px repeat-x;
+}
+.ticket::before{content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:url('img/tex-carton.png'); background-size:300px;
+  mix-blend-mode:multiply; opacity:.3;}
+.ticket > *{position:relative; z-index:1;}
+.ticket .encabezado{
+  text-align:center; font-size:10px; font-weight:800; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--ink-soft);
+  padding-bottom:var(--s3); margin-bottom:var(--s2);
+  border-bottom:2px dashed rgba(35,16,12,.28);
+}
+.act{display:flex; align-items:flex-start; gap:var(--s3); padding:11px 0;
+  border-bottom:1.5px dotted rgba(35,16,12,.22); font-size:13.5px;
   animation:entra .45s cubic-bezier(.2,.9,.3,1) both;}
-.act:last-child{border-bottom:0;}
-.act:nth-child(2){animation-delay:.07s;} .act:nth-child(3){animation-delay:.14s;}
-.act:nth-child(4){animation-delay:.21s;}
+.act:last-child{border-bottom:0; padding-bottom:0;}
+.act:nth-child(3){animation-delay:.07s;} .act:nth-child(4){animation-delay:.14s;}
+.act:nth-child(5){animation-delay:.21s;}
 @keyframes entra{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
-.act .txt{flex:1; min-width:0; color:var(--tx-dim); line-height:1.35;}
-.act .txt b{color:var(--tx); font-weight:700;}
-.act .txt .obra{color:var(--amarillo); font-weight:600;}
-.act .cuando{font-size:11px; color:var(--tx-dim2); white-space:nowrap;}
-.est{color:var(--amarillo); letter-spacing:.5px;}
+.act .txt{flex:1; min-width:0; color:var(--ink-soft); line-height:1.35;}
+.act .txt b{color:var(--ink); font-weight:800;}
+.act .txt .obra{color:var(--ink); font-weight:600; box-shadow:inset 0 -7px 0 rgba(253,206,26,.55);}
+.act .cuando{font-size:10px; font-weight:700; color:var(--ink-dim); white-space:nowrap;
+  letter-spacing:.06em; text-transform:uppercase; padding-top:2px;}
+.est{color:var(--naranja); letter-spacing:.5px;}
 
 /* ================= NAV ================= */
 /* Tarjeta que asoma desde abajo: ancho completo, pegada al borde,
@@ -255,6 +284,12 @@ a{color:inherit; text-decoration:none;}
 .nav a{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:4px;
   font-size:10px; font-weight:700; color:var(--ink-dim);}
 .nav a svg{width:23px; height:23px;}
+.ic-nav{position:relative; display:grid; place-items:center; width:24px; height:24px;}
+.ic-nav img{position:absolute; inset:0; margin:auto; width:100%; height:100%; object-fit:contain;}
+.ic-nav img.falla{display:none;}
+.ic-nav img:not(.falla) + svg{display:none;}
+.nav a.on .ic-nav{background:rgba(215,8,22,.14); border-radius:8px;}
+.nav a.on .ic-nav img{transform:scale(.86);}
 .nav a.on{color:var(--rojo);}
 .nav .nd{position:absolute; top:-2px; right:50%; margin-right:-16px; width:9px; height:9px;
   border-radius:50%; background:var(--rojo); box-shadow:0 0 0 2px var(--paper);}
@@ -304,13 +339,15 @@ a{color:inherit; text-decoration:none;}
 <body>
 
 <header class="cabecera">
-  <div class="bandas">
-    <div class="b r"></div><div class="b n"></div><div class="b a"></div>
-  </div>
+  <div class="bandas"><div class="b r"></div><div class="b n"></div><div class="b a"></div></div>
   <div class="marca"><img src="img/logo-robflix.png" alt="Robflix"></div>
-  <button class="btn-refrescar" id="refrescar" aria-label="Actualizar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-  </button>
+  <div class="socio">
+    <span class="n">Socio Nº 004 · <b>Nico</b></span>
+    <span class="raya"></span>
+    <button class="btn-refrescar" id="refrescar" aria-label="Actualizar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+    </button>
+  </div>
 </header>
 
 <div class="wrap">
@@ -319,14 +356,14 @@ a{color:inherit; text-decoration:none;}
   <div class="vista on" id="v-home">
 
     <div class="seccion">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8" cy="12" r="2.4"/><circle cx="16" cy="12" r="2.4"/><path d="M11 12h2"/></svg></span>
+      <span class="ico"><span class="ic"><img src="img/iconos/vhs.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8" cy="12" r="2.4"/><circle cx="16" cy="12" r="2.4"/><path d="M11 12h2"/></svg></span></span>
       <h2>Novedades</h2>
       <a href="#">Ver todo ›</a>
     </div>
     <div class="rail" id="railNuevas"></div>
 
     <div class="seccion">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg></span>
+      <span class="ico"><span class="ic"><img src="img/iconos/estrella.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg></span></span>
       <h2>Recomendaciones</h2>
       <a href="#">Ver todas ›</a>
     </div>
@@ -339,10 +376,11 @@ a{color:inherit; text-decoration:none;}
     </button>
 
     <div class="seccion">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-3.3A8.4 8.4 0 1 1 21 11.5z"/></svg></span>
+      <span class="ico"><span class="ic"><img src="img/iconos/chimentos.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-3.3A8.4 8.4 0 1 1 21 11.5z"/></svg></span></span>
       <h2>Chimentos</h2>
     </div>
-    <div class="chimentos">
+    <div class="ticket">
+      <div class="encabezado">Últimos movimientos</div>
       <div class="act"><span class="av" style="background:var(--rojo)">N</span>
         <span class="txt"><b>Nico</b> le puso <span class="est">★★★★★</span> a <span class="obra">Los Mitchell contra las máquinas</span></span>
         <span class="cuando">2 h</span></div>
@@ -421,11 +459,11 @@ a{color:inherit; text-decoration:none;}
 </div>
 
 <nav class="nav">
-  <a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
-  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8" cy="12" r="2.4"/><circle cx="16" cy="12" r="2.4"/><path d="M11 12h2"/></svg>Robflix<span class="nd"></span></a>
-  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>Recos</a>
-  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.5"/></svg>Listas</a>
-  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5 16c.6-1.6 2-2.4 3.5-2.4S11.4 14.4 12 16M14.5 10H19M14.5 13.5H18"/></svg>Carnet</a>
+  <a href="#" class="on"><span class="ic-nav"><img src="img/iconos/casa.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Inicio</a>
+  <a href="#"><span class="ic-nav"><img src="img/iconos/vhs.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8" cy="12" r="2.4"/><circle cx="16" cy="12" r="2.4"/><path d="M11 12h2"/></svg></span>Robflix<span class="nd"></span></a>
+  <a href="#"><span class="ic-nav"><img src="img/iconos/estrella.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg></span>Recos</a>
+  <a href="#"><span class="ic-nav"><img src="img/iconos/listas.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.5"/></svg></span>Listas</a>
+  <a href="#"><span class="ic-nav"><img src="img/iconos/carnet.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5 16c.6-1.6 2-2.4 3.5-2.4S11.4 14.4 12 16M14.5 10H19M14.5 13.5H18"/></svg></span>Carnet</a>
 </nav>
 
 <script>
@@ -459,6 +497,12 @@ fichas.innerHTML = RECOS.map(r => `
 
 const estrella = on => `<svg viewBox="0 0 24 24" fill="currentColor" class="${on?'on':''}"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>`;
 st.innerHTML = [1,1,1,1,0].map(estrella).join('');
+
+/* Si un icono propio no está subido todavía, se marca y aparece el SVG. */
+document.addEventListener('error', e => {
+  const el = e.target;
+  if (el.tagName === 'IMG' && el.closest('.ic, .ic-nav')) el.classList.add('falla');
+}, true);
 
 const btn = document.getElementById('refrescar');
 btn.addEventListener('click', () => {
