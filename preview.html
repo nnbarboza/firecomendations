@@ -3,239 +3,238 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#140C22">
+<meta name="theme-color" content="#FEF8EB">
 <title>Robflix — muestra de diseño</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   ROBFLIX — sistema de diseño "videoclub 1986"
-   Esto es solo una MUESTRA. Nada funciona: es para mirar.
+   ROBFLIX — sistema de diseño "videoclub de barrio"
+   Paleta sacada con cuentagotas del logo, no inventada.
+   MUESTRA ESTÁTICA: no funciona nada, es para mirar.
    ========================================================= */
 :root{
-  /* Fondo: noche de videoclub. No negro puro — morado profundo, que es lo
-     que hace que el neón parezca encendido y no pegado encima. */
-  --bg:        #140C22;
-  --bg-deep:   #0C0715;
-  --surface:   #1E1333;
-  --surface-2: #2A1B45;
-  --line:      #3B2860;
+  --paper:    #FEF8EB;   /* el crema del logo */
+  --paper-2:  #F6EBD6;
+  --card:     #FFFFFF;
+  --ink:      #23100C;   /* el marrón del rótulo */
+  --ink-soft: #7A5B4E;
+  --ink-dim:  #A98B7B;
+  --line:     #E4D4BA;
 
-  --ink:       #F5EEFF;
-  --ink-soft:  #A694C4;
-  --ink-dim:   #6E5C8F;
+  --rojo:     #D70816;
+  --naranja:  #F7830B;
+  --amarillo: #FDCE1A;
 
-  /* Neón. Uno manda (magenta), el cian acompaña, el ámbar avisa. */
-  --neon:      #FF2E88;
-  --neon-2:    #21E5FF;
-  --amber:     #FFB627;
-  --ok:        #44E08C;
+  --ok:       #2E8B57;
 
-  --font-logo: 'Monoton', cursive;
-  --font-head: 'Anton', 'Inter', sans-serif;
-  --font-ui:   'Inter', -apple-system, system-ui, sans-serif;
+  --font-head:'Archivo Black', Impact, sans-serif;
+  --font-ui:  'Inter', -apple-system, system-ui, sans-serif;
 
-  /* El 80 es cuadrado. Nada de 18px de radio. */
-  --r-sm: 3px;
-  --r:    6px;
-  --r-lg: 10px;
+  /* Cuadrado, pero no afilado: el logo tiene esquinas muy redondeadas en el
+     contorno y letras rotundas. Radio medio y bordes gruesos. */
+  --r-sm: 4px;
+  --r:    8px;
+  --r-pill: 999px;
 
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
-}
 
+  /* Sombra dura, sin desenfoque: impresión de los 80, no material design. */
+  --shadow: 3px 3px 0 var(--ink);
+  --shadow-sm: 2px 2px 0 var(--ink);
+}
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 body{
-  margin:0; background:var(--bg); color:var(--ink);
+  margin:0; background:var(--paper); color:var(--ink);
   font-family:var(--font-ui); font-size:15px; line-height:1.5;
   padding-bottom:96px;
-  background-image:
-    radial-gradient(900px 420px at 50% -8%, rgba(255,46,136,.20), transparent 70%),
-    radial-gradient(700px 360px at 92% 8%, rgba(33,229,255,.12), transparent 70%);
-  background-attachment:fixed;
 }
-/* Grano + scanlines: lo que separa "oscuro" de "VHS". Muy sutil a propósito:
-   si se nota, cansa en dos minutos. */
+/* Grano de papel impreso. Muy flojo: si se ve, molesta. */
 body::after{
-  content:''; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.35;
-  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
-  mix-blend-mode:overlay;
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
 }
 a{color:inherit; text-decoration:none;}
-
 .wrap{padding:var(--s4); max-width:520px; margin:0 auto;}
 
 /* ---------- cabecera ---------- */
-.top{display:flex; align-items:center; justify-content:space-between; gap:var(--s3); margin-bottom:var(--s5);}
-.logo{
-  font-family:var(--font-logo); font-size:30px; line-height:1; letter-spacing:.02em;
-  color:#fff;
-  text-shadow:
-    0 0 4px #fff,
-    0 0 12px var(--neon),
-    0 0 28px var(--neon),
-    0 0 54px rgba(255,46,136,.6);
-}
+.top{display:flex; align-items:center; justify-content:space-between; gap:var(--s3); margin-bottom:var(--s4);}
+.logo{height:34px; width:auto; display:block;}
 .top-actions{display:flex; gap:var(--s2);}
 .icon-btn{
-  width:40px; height:40px; display:grid; place-items:center;
-  border:1px solid var(--line); border-radius:var(--r);
-  background:var(--surface); color:var(--ink); position:relative;
+  width:38px; height:38px; display:grid; place-items:center; position:relative;
+  border:2px solid var(--ink); border-radius:var(--r); background:var(--card);
+  color:var(--ink); box-shadow:var(--shadow-sm);
 }
-.icon-btn svg{width:19px; height:19px;}
-.dot{position:absolute; top:-4px; right:-4px; min-width:17px; height:17px; border-radius:9px;
-  background:var(--neon); color:#fff; font-size:10px; font-weight:800;
-  display:grid; place-items:center; padding:0 4px; border:2px solid var(--bg);}
+.icon-btn svg{width:18px; height:18px;}
+.dot{position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; border-radius:var(--r-pill);
+  background:var(--rojo); color:#fff; font-size:10px; font-weight:800;
+  display:grid; place-items:center; padding:0 4px; border:2px solid var(--paper);}
+
+/* ---------- barras del logo, como elemento de marca ---------- */
+.bars{display:inline-flex; flex-direction:column; gap:2px; transform:skewX(-18deg); flex:0 0 auto;}
+.bars i{display:block; width:16px; height:4px; border-radius:1px;}
+.bars i:nth-child(1){background:var(--rojo);}
+.bars i:nth-child(2){background:var(--naranja);}
+.bars i:nth-child(3){background:var(--amarillo);}
 
 /* ---------- buscador ---------- */
 .search{
   display:flex; align-items:center; gap:var(--s2);
-  background:var(--bg-deep); border:1px solid var(--line);
-  border-radius:var(--r); padding:11px var(--s3); margin-bottom:var(--s4);
+  background:var(--card); border:2px solid var(--ink); border-radius:var(--r);
+  padding:10px var(--s3); margin-bottom:var(--s3); box-shadow:var(--shadow-sm);
 }
 .search svg{width:17px; height:17px; color:var(--ink-dim); flex:0 0 auto;}
-.search input{
-  flex:1; min-width:0; background:transparent; border:0; outline:none;
-  color:var(--ink); font-family:inherit; font-size:15px;
-}
+.search input{flex:1; min-width:0; background:transparent; border:0; outline:none;
+  color:var(--ink); font-family:inherit; font-size:15px;}
 .search input::placeholder{color:var(--ink-dim);}
 
-/* ---------- cinta de sección ---------- */
-.row-head{display:flex; align-items:baseline; justify-content:space-between; margin:var(--s5) 0 var(--s3);}
+/* ---------- títulos de sección ---------- */
+.row-head{display:flex; align-items:center; gap:var(--s3); margin:var(--s5) 0 var(--s3);}
 .row-head h2{
-  font-family:var(--font-head); font-size:19px; letter-spacing:.06em;
-  text-transform:uppercase; margin:0; color:var(--ink);
+  font-family:var(--font-head); font-size:17px; letter-spacing:.01em;
+  text-transform:uppercase; margin:0; transform:skewX(-8deg);
 }
-.row-head h2 em{font-style:normal; color:var(--neon-2);}
-.row-head a{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft);}
+.row-head .sp{flex:1; height:3px; background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px);}
+.row-head a{font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--rojo); white-space:nowrap;}
 
 /* ---------- carátulas ---------- */
-.rail{display:flex; gap:var(--s3); overflow-x:auto; scrollbar-width:none; margin:0 calc(var(--s4) * -1); padding:0 var(--s4) var(--s2);}
+.rail{display:flex; gap:var(--s3); overflow-x:auto; scrollbar-width:none;
+  margin:0 calc(var(--s4)*-1); padding:0 var(--s4) var(--s3);}
 .rail::-webkit-scrollbar{display:none;}
-.rail .card{flex:0 0 108px; width:108px;}
-
-.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s3);}
+.rail .card{flex:0 0 104px; width:104px;}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s4) var(--s3);}
 
 .card{display:block;}
 .poster{
-  position:relative; aspect-ratio:2/3; border-radius:var(--r);
-  background:linear-gradient(150deg, var(--surface-2), var(--surface));
-  border:1px solid var(--line);
-  overflow:hidden;
-  box-shadow:0 6px 18px rgba(0,0,0,.5);
+  position:relative; aspect-ratio:2/3; border-radius:var(--r-sm);
+  background:var(--paper-2); border:2px solid var(--ink); overflow:hidden;
+  box-shadow:var(--shadow);
 }
 .poster img{width:100%; height:100%; object-fit:cover; display:block;}
-.poster .ph{width:100%; height:100%; display:grid; place-items:center; font-size:26px; opacity:.5;}
-/* Brillo diagonal: la funda de plástico del videoclub. */
-.poster::after{
-  content:''; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(118deg, rgba(255,255,255,.14) 0%, transparent 32%, transparent 68%, rgba(255,255,255,.05) 100%);
-}
-.tag{
-  position:absolute; font-family:var(--font-head); font-size:9px; letter-spacing:.09em;
-  text-transform:uppercase; padding:3px 6px; border-radius:var(--r-sm);
-}
-.tag.nueva{top:6px; left:6px; background:var(--neon); color:#fff;}
-.tag.mia{bottom:6px; left:6px; background:rgba(0,0,0,.82); color:var(--amber); border:1px solid rgba(255,182,39,.45);}
-.tag.rec{top:6px; right:6px; background:var(--neon-2); color:#06212A;}
-
-.card h3{
-  font-size:12px; font-weight:600; margin:var(--s2) 0 2px; line-height:1.25; color:var(--ink);
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
-}
-.card .meta{font-size:10px; color:var(--ink-dim); letter-spacing:.02em;}
-.card .meta b{color:var(--amber); font-weight:700;}
+.poster .ph{width:100%; height:100%; display:grid; place-items:center; font-size:26px; opacity:.45;}
+/* Reflejo de la funda de plástico */
+.poster::after{content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(115deg, rgba(255,255,255,.22) 0 28%, transparent 46%);}
+.tag{position:absolute; font-family:var(--font-head); font-size:8.5px; letter-spacing:.04em;
+  text-transform:uppercase; padding:3px 5px; border:1.5px solid var(--ink);}
+.tag.nueva{top:-1px; left:-1px; background:var(--rojo); color:#fff; border-radius:0 0 var(--r-sm) 0;}
+.tag.rec{top:-1px; right:-1px; background:var(--amarillo); color:var(--ink); border-radius:0 0 0 var(--r-sm);}
+.tag.mia{bottom:-1px; left:-1px; background:var(--ink); color:var(--amarillo); border-radius:0 var(--r-sm) 0 0;}
+.card h3{font-size:12px; font-weight:700; margin:var(--s2) 0 1px; line-height:1.25;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.card .meta{font-size:10px; color:var(--ink-dim); font-weight:600;}
+.card .meta b{color:var(--naranja);}
 
 /* ---------- chips ---------- */
-.chips{display:flex; gap:var(--s2); overflow-x:auto; scrollbar-width:none; margin:0 calc(var(--s4)*-1) var(--s4); padding:0 var(--s4);}
+.chips{display:flex; gap:var(--s2); overflow-x:auto; scrollbar-width:none;
+  margin:0 calc(var(--s4)*-1) var(--s4); padding:0 var(--s4);}
 .chips::-webkit-scrollbar{display:none;}
-.chip{
-  flex:0 0 auto; border:1px solid var(--line); background:var(--surface);
-  color:var(--ink-soft); border-radius:var(--r); padding:7px 13px;
-  font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
-  font-family:var(--font-ui);
-}
-.chip[aria-pressed="true"]{background:var(--neon); border-color:var(--neon); color:#fff;}
+.chip{flex:0 0 auto; border:2px solid var(--ink); background:var(--card); color:var(--ink);
+  border-radius:var(--r-pill); padding:6px 13px; font-size:11px; font-weight:800;
+  letter-spacing:.06em; text-transform:uppercase; font-family:var(--font-ui);}
+.chip[aria-pressed="true"]{background:var(--rojo); color:#fff;}
 
 /* ---------- banda de pedidos ---------- */
-.pedidos{
-  display:flex; align-items:center; justify-content:space-between; gap:var(--s3);
-  border:1px dashed var(--neon-2); border-radius:var(--r);
-  background:linear-gradient(90deg, rgba(33,229,255,.10), rgba(255,46,136,.08));
-  padding:var(--s3) var(--s4); margin-bottom:var(--s4);
-}
-.pedidos .t{font-family:var(--font-head); font-size:14px; letter-spacing:.05em; text-transform:uppercase;}
-.pedidos .n{background:var(--neon-2); color:#06212A; font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px;}
+.pedidos{display:flex; align-items:center; justify-content:space-between; gap:var(--s3);
+  border:2px dashed var(--ink); border-radius:var(--r); background:var(--paper-2);
+  padding:var(--s3) var(--s4); margin-bottom:var(--s3);}
+.pedidos .t{font-family:var(--font-head); font-size:13px; text-transform:uppercase; transform:skewX(-8deg);}
+.pedidos .n{background:var(--ink); color:var(--amarillo); font-size:10px; font-weight:800;
+  padding:3px 9px; border-radius:var(--r-pill);}
 
-/* ---------- ficha ---------- */
+/* ---------- bloque de recomendar (plegado) ---------- */
+.reco-prompt{
+  border:2px solid var(--ink); border-radius:var(--r); background:var(--card);
+  box-shadow:var(--shadow); overflow:hidden; margin-bottom:var(--s4);
+}
+.reco-prompt .head{display:flex; align-items:center; gap:var(--s3); padding:var(--s4); cursor:pointer;}
+.reco-prompt .head .q{flex:1;}
+.reco-prompt .head .q b{display:block; font-family:var(--font-head); font-size:15px; text-transform:uppercase; transform:skewX(-8deg);}
+.reco-prompt .head .q span{font-size:12px; color:var(--ink-soft);}
+.reco-prompt .head .plus{width:32px; height:32px; border-radius:var(--r-sm); background:var(--rojo); color:#fff;
+  display:grid; place-items:center; flex:0 0 auto; transition:transform .2s;}
+.reco-prompt.open .head .plus{transform:rotate(45deg);}
+.reco-prompt .body{display:none; padding:0 var(--s4) var(--s4); border-top:2px dashed var(--line);}
+.reco-prompt.open .body{display:block; padding-top:var(--s4);}
+.cats{display:grid; grid-template-columns:repeat(2,1fr); gap:var(--s2);}
+.cats button{display:flex; align-items:center; gap:var(--s2); padding:11px var(--s3);
+  border:2px solid var(--ink); border-radius:var(--r-sm); background:var(--paper);
+  font-family:var(--font-ui); font-size:13px; font-weight:700; color:var(--ink);}
+.cats button .e{font-size:17px;}
+
+/* ---------- lista compacta de recos ---------- */
+.reco-row{display:flex; gap:var(--s3); align-items:center; padding:var(--s3) 0; border-bottom:1.5px solid var(--line);}
+.reco-row:last-child{border-bottom:0;}
+.reco-row .mini{width:44px; height:62px; flex:0 0 auto; border:2px solid var(--ink);
+  border-radius:var(--r-sm); background:var(--paper-2); display:grid; place-items:center; font-size:18px;}
+.reco-row .t{font-size:14px; font-weight:700; line-height:1.25;}
+.reco-row .s{font-size:11px; color:var(--ink-soft); margin-top:3px; display:flex; align-items:center; gap:5px;}
+.pill{display:inline-block; font-size:9px; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+  padding:2px 6px; border-radius:var(--r-pill); border:1.5px solid var(--ink);}
+.pill.rfx{background:var(--ink); color:var(--amarillo);}
+.pill.cat{background:var(--amarillo); color:var(--ink);}
+
+/* ---------- ficha (la misma para catálogo y recomendación) ---------- */
 .hero{display:flex; gap:var(--s4); margin-bottom:var(--s4);}
-.hero .poster{width:124px; flex:0 0 124px;}
-.hero-info{flex:1; min-width:0; display:flex; flex-direction:column; gap:7px;}
-.hero-info h1{font-family:var(--font-head); font-size:25px; line-height:1.05; margin:0; letter-spacing:.01em; text-transform:uppercase;}
-.hero-info .sub{font-size:12px; color:var(--ink-soft); letter-spacing:.04em;}
-.stamp{
-  display:inline-flex; align-items:center; gap:5px; align-self:flex-start;
-  border:1.5px solid var(--ok); color:var(--ok);
-  font-family:var(--font-head); font-size:10px; letter-spacing:.12em; text-transform:uppercase;
-  padding:3px 8px; border-radius:var(--r-sm); transform:rotate(-2.5deg);
-}
+.hero .poster{width:118px; flex:0 0 118px;}
+.hero-info{flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; align-items:flex-start;}
+.hero-info h1{font-family:var(--font-head); font-size:23px; line-height:1.05; margin:0;
+  text-transform:uppercase; transform:skewX(-8deg);}
+.hero-info .sub{font-size:12px; color:var(--ink-soft); font-weight:600;}
+.stamp{display:inline-flex; align-items:center; gap:5px; border:2px solid var(--ok); color:var(--ok);
+  font-family:var(--font-head); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase;
+  padding:3px 7px; border-radius:var(--r-sm); transform:rotate(-3deg);}
 .score{display:flex; align-items:baseline; gap:6px;}
-.score .big{font-family:var(--font-head); font-size:26px; color:var(--amber); line-height:1;}
-.score .of{font-size:11px; color:var(--ink-dim);}
+.score .big{font-family:var(--font-head); font-size:25px; color:var(--rojo); line-height:1;}
+.score .of{font-size:11px; color:var(--ink-dim); font-weight:600;}
+.byline{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-soft);}
 
-.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:var(--s4); margin-bottom:var(--s3);}
-.panel h4{font-family:var(--font-head); font-size:13px; letter-spacing:.09em; text-transform:uppercase; margin:0 0 var(--s3); color:var(--ink-soft);}
+.panel{background:var(--card); border:2px solid var(--ink); border-radius:var(--r);
+  padding:var(--s4); margin-bottom:var(--s3); box-shadow:var(--shadow-sm);}
+.panel h4{font-family:var(--font-head); font-size:12px; letter-spacing:.05em; text-transform:uppercase;
+  margin:0 0 var(--s3); display:flex; align-items:center; gap:var(--s2);}
 .sinopsis{font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0;}
 
-.btn{
-  display:block; width:100%; text-align:center;
-  font-family:var(--font-head); font-size:15px; letter-spacing:.1em; text-transform:uppercase;
-  padding:14px; border:0; border-radius:var(--r); cursor:pointer;
-  background:var(--neon); color:#fff;
-  box-shadow:0 0 0 1px rgba(255,46,136,.5), 0 8px 24px rgba(255,46,136,.3);
-}
-.btn.ghost{background:transparent; color:var(--ink-soft); border:1px solid var(--line); box-shadow:none; font-size:12px; padding:11px;}
+.btn{display:block; width:100%; text-align:center; font-family:var(--font-head); font-size:14px;
+  letter-spacing:.06em; text-transform:uppercase; padding:14px; border:2px solid var(--ink);
+  border-radius:var(--r); cursor:pointer; background:var(--rojo); color:#fff; box-shadow:var(--shadow);}
+.btn.ghost{background:var(--card); color:var(--ink); box-shadow:var(--shadow-sm); font-size:12px; padding:11px;}
 
-.stars{display:flex; gap:6px; margin-bottom:var(--s3);}
+.stars{display:flex; gap:7px; margin-bottom:var(--s3);}
 .stars svg{width:30px; height:30px; color:var(--line);}
-.stars svg.on{color:var(--amber); filter:drop-shadow(0 0 7px rgba(255,182,39,.55));}
+.stars svg.on{color:var(--amarillo); stroke:var(--ink); stroke-width:1.2px;}
 
-.opinion{display:flex; gap:var(--s3); padding:var(--s3) 0; border-top:1px solid var(--line);}
-.av{width:30px; height:30px; border-radius:var(--r-sm); display:grid; place-items:center; font-weight:800; font-size:13px; color:#fff; flex:0 0 auto;}
-.opinion .who{font-size:13px; font-weight:700;}
+.opinion{display:flex; gap:var(--s3); padding:var(--s3) 0; border-top:1.5px solid var(--line);}
+.opinion:first-of-type{border-top:0; padding-top:0;}
+.av{width:30px; height:30px; border-radius:var(--r-sm); border:2px solid var(--ink);
+  display:grid; place-items:center; font-weight:800; font-size:12px; color:#fff; flex:0 0 auto;}
+.opinion .who{font-size:13px; font-weight:800;}
 .opinion .txt{font-size:13px; color:var(--ink-soft); margin:3px 0 0;}
-.mini-stars{color:var(--amber); font-size:11px; letter-spacing:1px;}
+.mini-stars{color:var(--naranja); font-size:11px; letter-spacing:1px;}
 
 /* ---------- nav ---------- */
-.nav{
-  position:fixed; left:0; right:0; bottom:0; z-index:50;
+.nav{position:fixed; left:0; right:0; bottom:0; z-index:50;
   display:grid; grid-template-columns:repeat(5,1fr);
-  background:rgba(12,7,21,.93); backdrop-filter:blur(14px);
-  border-top:1px solid var(--line);
-  padding:9px 0 calc(9px + env(safe-area-inset-bottom));
-}
-.nav a{display:flex; flex-direction:column; align-items:center; gap:4px; font-size:9.5px;
-  font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-dim); position:relative;}
+  background:var(--card); border-top:2px solid var(--ink);
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom));}
+.nav a{display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9px;
+  font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-dim); position:relative;}
 .nav a svg{width:21px; height:21px;}
-.nav a.on{color:var(--neon);}
-.nav a.on svg{filter:drop-shadow(0 0 7px rgba(255,46,136,.75));}
-.nav .pill{
-  width:46px; height:46px; margin-top:-14px; border-radius:var(--r);
-  background:var(--neon); color:#fff; display:grid; place-items:center;
-  box-shadow:0 0 18px rgba(255,46,136,.55);
-}
-.nav .pill svg{width:24px; height:24px;}
+.nav a.on{color:var(--rojo);}
+.nav a .nd{position:absolute; top:-2px; right:50%; margin-right:-16px; width:8px; height:8px;
+  border-radius:50%; background:var(--rojo); border:2px solid var(--card);}
 
 /* ---------- utilidades de la muestra ---------- */
-.switcher{display:flex; gap:var(--s2); margin-bottom:var(--s5);}
-.switcher button{
-  flex:1; padding:9px; border-radius:var(--r); border:1px solid var(--line);
-  background:var(--surface); color:var(--ink-soft);
-  font-family:var(--font-head); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
-}
-.switcher button[aria-pressed="true"]{background:var(--neon-2); border-color:var(--neon-2); color:#06212A;}
+.switcher{display:flex; gap:var(--s2); margin-bottom:var(--s4);}
+.switcher button{flex:1; padding:8px; border-radius:var(--r-sm); border:2px solid var(--ink);
+  background:var(--card); color:var(--ink); font-family:var(--font-head); font-size:10px;
+  letter-spacing:.05em; text-transform:uppercase;}
+.switcher button[aria-pressed="true"]{background:var(--ink); color:var(--amarillo);}
 .vista{display:none;} .vista.on{display:block;}
 .nota{font-size:11px; color:var(--ink-dim); text-align:center; margin:var(--s5) 0 0; line-height:1.6;}
+.divisor{height:2px; background:var(--ink); margin:var(--s6) 0 0; opacity:.12;}
 </style>
 </head>
 <body>
@@ -243,22 +242,23 @@ a{color:inherit; text-decoration:none;}
 
   <div class="switcher">
     <button data-v="home" aria-pressed="true">Inicio</button>
-    <button data-v="cat" aria-pressed="false">Catálogo</button>
-    <button data-v="ficha" aria-pressed="false">Ficha</button>
+    <button data-v="cat" aria-pressed="false">Robflix</button>
+    <button data-v="ficha" aria-pressed="false">Ficha peli</button>
+    <button data-v="ficha2" aria-pressed="false">Ficha reco</button>
   </div>
 
-  <!-- ============ INICIO ============ -->
+  <!-- ================= INICIO ================= -->
   <div class="vista on" id="v-home">
     <div class="top">
-      <div class="logo">Robflix</div>
+      <img class="logo" src="img/logo-robflix.png" alt="Robflix">
       <div class="top-actions">
-        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
-        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="dot">3</span></button>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="dot">3</span></button>
       </div>
     </div>
 
     <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input placeholder="Buscar en las estanterías…">
     </div>
 
@@ -267,21 +267,62 @@ a{color:inherit; text-decoration:none;}
       <span class="n">2 en cola</span>
     </div>
 
-    <div class="row-head"><h2>Acaba de <em>entrar</em></h2><a href="#">Ver todo →</a></div>
+    <div class="row-head"><span class="bars"><i></i><i></i><i></i></span><h2>Acaba de entrar</h2><span class="sp"></span><a href="#">Ver todo</a></div>
     <div class="rail" id="rail1"></div>
 
-    <div class="row-head"><h2>Lo que <em>votó la banda</em></h2><a href="#">Ver todo →</a></div>
+    <div class="row-head"><span class="bars"><i></i><i></i><i></i></span><h2>Votadas por la banda</h2><span class="sp"></span><a href="#">Ver todo</a></div>
     <div class="rail" id="rail2"></div>
 
-    <div class="row-head"><h2>Nadie la <em>estrenó</em></h2><a href="#">Ver todo →</a></div>
-    <div class="rail" id="rail3"></div>
+    <div class="divisor"></div>
+
+    <div class="row-head"><span class="bars"><i></i><i></i><i></i></span><h2>Recomendaciones</h2><span class="sp"></span><a href="#">Ver todas</a></div>
+
+    <div class="reco-prompt" id="prompt">
+      <div class="head">
+        <div class="q">
+          <b>¿Viste algo bueno?</b>
+          <span>Recomendalo a la banda</span>
+        </div>
+        <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      </div>
+      <div class="body">
+        <div class="cats">
+          <button><span class="e">🎬</span> Película</button>
+          <button><span class="e">📺</span> Serie</button>
+          <button><span class="e">🎧</span> Música</button>
+          <button><span class="e">🍴</span> Rincón</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="reco-row">
+      <div class="mini">🎬</div>
+      <div style="flex:1; min-width:0;">
+        <div class="t">Perfect Days</div>
+        <div class="s">Leo · hace 2 días <span class="pill rfx">En Robflix</span></div>
+      </div>
+    </div>
+    <div class="reco-row">
+      <div class="mini">🍴</div>
+      <div style="flex:1; min-width:0;">
+        <div class="t">Bar Marsella</div>
+        <div class="s">Ana · hace 5 días <span class="pill cat">Rincón</span></div>
+      </div>
+    </div>
+    <div class="reco-row">
+      <div class="mini">🎧</div>
+      <div style="flex:1; min-width:0;">
+        <div class="t">Seguir viviendo sin tu amor</div>
+        <div class="s">Nico · hace 1 semana</div>
+      </div>
+    </div>
   </div>
 
-  <!-- ============ CATÁLOGO ============ -->
+  <!-- ================= ROBFLIX ================= -->
   <div class="vista" id="v-cat">
-    <div class="top"><div class="logo">Robflix</div></div>
+    <div class="top"><img class="logo" src="img/logo-robflix.png" alt="Robflix"></div>
     <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input placeholder="Buscar en las estanterías…">
     </div>
     <div class="chips">
@@ -294,65 +335,78 @@ a{color:inherit; text-decoration:none;}
     <div class="grid" id="grid"></div>
   </div>
 
-  <!-- ============ FICHA ============ -->
+  <!-- ========= FICHA: peli del catálogo ========= -->
   <div class="vista" id="v-ficha">
     <div class="hero">
-      <div class="poster"><div class="ph">🎬</div></div>
+      <div class="poster"><div class="ph">📼</div></div>
       <div class="hero-info">
         <h1>Blade Runner</h1>
         <div class="sub">1982 · Ciencia ficción · 117 min</div>
         <span class="stamp">● En Robflix</span>
-        <div class="score"><span class="big">4,5</span><span class="of">de la banda · 4 votos</span></div>
+        <div class="score"><span class="big">4,5</span><span class="of">la banda · 4 votos</span></div>
       </div>
     </div>
-
     <button class="btn">▶ Ponela en la tele</button>
-    <div style="height:8px"></div>
-    <button class="btn ghost">La recomendó Leo · ver ficha</button>
-
-    <div class="panel" style="margin-top:16px">
-      <h4>De qué va</h4>
+    <div class="panel" style="margin-top:var(--s4)">
+      <h4><span class="bars"><i></i><i></i><i></i></span> De qué va</h4>
       <p class="sinopsis">En un Los Ángeles perpetuamente lluvioso, un cazador de replicantes retirado vuelve al trabajo para dar caza a cuatro androides fugados.</p>
     </div>
-
     <div class="panel">
-      <h4>Tu voto</h4>
-      <div class="stars">
-        <svg viewBox="0 0 24 24" fill="currentColor" class="on"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
-        <svg viewBox="0 0 24 24" fill="currentColor" class="on"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
-        <svg viewBox="0 0 24 24" fill="currentColor" class="on"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
-        <svg viewBox="0 0 24 24" fill="currentColor" class="on"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
-      </div>
+      <h4><span class="bars"><i></i><i></i><i></i></span> Tu voto</h4>
+      <div class="stars" id="st1"></div>
       <button class="btn">Guardar</button>
     </div>
-
     <div class="panel">
-      <h4>Lo que dice la banda</h4>
-      <div class="opinion">
-        <div class="av" style="background:#FF2E88">L</div>
-        <div><div class="who">Leo <span class="mini-stars">★★★★★</span></div><p class="txt">La mejor del mundo, no se discute.</p></div>
-      </div>
-      <div class="opinion">
-        <div class="av" style="background:#21E5FF; color:#06212A">A</div>
-        <div><div class="who">Ana <span class="mini-stars">★★★★☆</span></div><p class="txt">Me dormí la primera vez. La segunda, enorme.</p></div>
-      </div>
+      <h4><span class="bars"><i></i><i></i><i></i></span> Lo que dice la banda</h4>
+      <div class="opinion"><div class="av" style="background:var(--rojo)">L</div>
+        <div><div class="who">Leo <span class="mini-stars">★★★★★</span></div><p class="txt">La mejor del mundo, no se discute.</p></div></div>
+      <div class="opinion"><div class="av" style="background:var(--naranja)">A</div>
+        <div><div class="who">Ana <span class="mini-stars">★★★★☆</span></div><p class="txt">Me dormí la primera vez. La segunda, enorme.</p></div></div>
     </div>
   </div>
 
-  <p class="nota">Muestra estática · solo para mirar, no funciona nada<br>Tocá Inicio / Catálogo / Ficha arriba</p>
+  <!-- ========= FICHA: recomendación (misma plantilla) ========= -->
+  <div class="vista" id="v-ficha2">
+    <div class="hero">
+      <div class="poster"><div class="ph">🎬</div><span class="tag rec">Recomendada</span></div>
+      <div class="hero-info">
+        <h1>Perfect Days</h1>
+        <div class="sub">2023 · Drama · 124 min</div>
+        <span class="stamp">● En Robflix</span>
+        <div class="score"><span class="big">4,0</span><span class="of">la banda · 2 votos</span></div>
+        <div class="byline"><span class="av" style="background:var(--rojo); width:22px; height:22px; font-size:10px;">L</span> La recomendó Leo</div>
+      </div>
+    </div>
+    <button class="btn">▶ Ponela en la tele</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost">♡ Me interesa</button>
+    <div class="panel" style="margin-top:var(--s4)">
+      <h4><span class="bars"><i></i><i></i><i></i></span> Por qué la recomendó</h4>
+      <p class="sinopsis">«Es una peli sobre limpiar baños y es la cosa más bonita que vi este año. Confíen.»</p>
+    </div>
+    <div class="panel">
+      <h4><span class="bars"><i></i><i></i><i></i></span> De qué va</h4>
+      <p class="sinopsis">Un limpiador de baños públicos de Tokio encuentra belleza en la rutina, los árboles y los casetes de los setenta.</p>
+    </div>
+    <div class="panel">
+      <h4><span class="bars"><i></i><i></i><i></i></span> Tu voto</h4>
+      <div class="stars" id="st2"></div>
+      <button class="btn">Guardar</button>
+    </div>
+  </div>
+
+  <p class="nota">Muestra estática · no funciona nada, es para mirar<br>Cambiá de pantalla con los botones de arriba</p>
 </div>
 
 <nav class="nav">
-  <a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Robflix</a>
-  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>Recos</a>
-  <a href="#"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></a>
-  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.5"/></svg>Listas</a>
-  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Socio</a>
+  <a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Robflix<span class="nd"></span></a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>Recos</a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.5"/></svg>Listas</a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Socio</a>
 </nav>
 
 <script>
-/* Datos de mentira solo para que se vea el ritmo de la rejilla. */
 const PELIS = [
   ['Blade Runner','1982','4,5','nueva'], ['Los Cazafantasmas','1984','4,0',''],
   ['Alien','1979','5,0','rec'], ['Regreso al futuro','1985','4,5','mia'],
@@ -361,21 +415,27 @@ const PELIS = [
   ['Gremlins','1984','3,0',''], ['Dentro del laberinto','1986','3,5','mia'],
   ['Top Gun','1986','3,0',''], ['Único testigo','1985','4,0',''],
 ];
-const card = (p) => `
+const card = p => `
   <a class="card" href="#">
     <div class="poster">
       <div class="ph">📼</div>
       ${p[3]==='nueva'?'<span class="tag nueva">Nueva</span>':''}
-      ${p[3]==='rec'?'<span class="tag rec">Recomendada</span>':''}
+      ${p[3]==='rec'?'<span class="tag rec">Recom.</span>':''}
       ${p[3]==='mia'?'<span class="tag mia">★ '+p[2]+'</span>':''}
     </div>
     <h3>${p[0]}</h3>
     <div class="meta">${p[1]} · <b>★ ${p[2]}</b></div>
   </a>`;
-document.getElementById('rail1').innerHTML = PELIS.slice(0,6).map(card).join('');
-document.getElementById('rail2').innerHTML = PELIS.slice(3,9).map(card).join('');
-document.getElementById('rail3').innerHTML = PELIS.slice(6,12).map(card).join('');
-document.getElementById('grid').innerHTML  = PELIS.map(card).join('');
+rail1.innerHTML = PELIS.slice(0,6).map(card).join('');
+rail2.innerHTML = PELIS.slice(3,9).map(card).join('');
+grid.innerHTML  = PELIS.map(card).join('');
+
+const star = on => `<svg viewBox="0 0 24 24" fill="currentColor" class="${on?'on':''}"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>`;
+st1.innerHTML = [1,1,1,1,0].map(star).join('');
+st2.innerHTML = [1,1,1,1,0].map(star).join('');
+
+document.getElementById('prompt').querySelector('.head')
+  .addEventListener('click', e => e.currentTarget.parentNode.classList.toggle('open'));
 
 document.querySelectorAll('.switcher button').forEach(b => {
   b.addEventListener('click', () => {
