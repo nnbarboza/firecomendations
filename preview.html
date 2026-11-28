@@ -74,9 +74,8 @@ a{color:inherit; text-decoration:none;}
    un bloque rojo suelto encima que no ligaba con las otras dos. */
 .cabecera{position:relative; z-index:4;}
 .marca{display:flex; justify-content:center;
-  padding:calc(env(safe-area-inset-top) + 18px) 0 0;}
-.marca img{width:min(62%, 260px); display:block; border-radius:14px;
-  box-shadow:0 6px 18px rgba(0,0,0,.6);}
+  padding:calc(env(safe-area-inset-top) + 6px) 0 0; margin-bottom:-6px;}
+.marca img{width:min(78%, 330px); display:block;}
 
 /* Fila de socio: le da aire al logo y aloja el botón de actualizar, que
    colgado sobre las bandas quedaba pegado. */
@@ -88,12 +87,19 @@ a{color:inherit; text-decoration:none;}
   text-transform:uppercase; color:var(--tx-dim2);}
 .socio .n b{color:var(--tx-dim); font-weight:800;}
 .socio .raya{flex:1; height:1px; background:rgba(243,231,210,.13);}
+/* El actualizar vive en el pie, junto a la versión. Arriba estorbaba. */
+.pie{text-align:center; margin-top:var(--s6); padding-top:var(--s5);
+  border-top:1px solid rgba(243,231,210,.09);}
 .btn-refrescar{
-  width:36px; height:36px; flex:0 0 auto; display:grid; place-items:center;
+  display:inline-flex; align-items:center; gap:7px;
   border:1.5px solid rgba(243,231,210,.18); border-radius:var(--pill);
   background:transparent; color:var(--tx-dim);
+  font-family:var(--ui); font-size:11px; font-weight:800;
+  letter-spacing:.12em; text-transform:uppercase; padding:9px 18px;
 }
-.btn-refrescar svg{width:16px; height:16px;}
+.btn-refrescar svg{width:14px; height:14px;}
+.pie .legal{margin:var(--s4) 0 0; font-size:9.5px; line-height:1.7;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--tx-dim2);}
 .btn-refrescar.girando svg{animation:giro 1s cubic-bezier(.5,0,.5,1) infinite;}
 @keyframes giro{to{transform:rotate(360deg);}}
 
@@ -216,50 +222,65 @@ a{color:inherit; text-decoration:none;}
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);}
 
 /* ================= CHIMENTOS ================= */
-/* Sin caja: cada línea se sostiene sola porque lleva la carátula de lo que se
-   comenta. Un bloque de frases sueltas parecía un registro del servidor. */
-.chimentos{display:flex; flex-direction:column; gap:2px;}
-.act{
-  position:relative; display:flex; align-items:center; gap:var(--s3);
-  padding:10px 12px 10px 10px; border-radius:12px;
-  background:linear-gradient(100deg, rgba(243,231,210,.055), rgba(243,231,210,.015));
-  animation:entra .5s cubic-bezier(.2,.9,.3,1) both;
+/* Ticket de la caja: papel crema, filetes de puntos y borde inferior dentado.
+   Probé una variante con carátulas y perdió: el papel es lo que lo salva de
+   parecer un registro. */
+.ticket{
+  position:relative; background:var(--paper); color:var(--ink);
+  border-radius:10px 10px 0 0; padding:var(--s4) var(--s4) var(--s5);
+  box-shadow:0 10px 26px rgba(0,0,0,.55);
+  transform:rotate(-.5deg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
+    radial-gradient(8px 9px at 8px -1px, transparent 0 8px, #000 8.5px) bottom left/16px 9px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
+    radial-gradient(8px 9px at 8px -1px, transparent 0 8px, #000 8.5px) bottom left/16px 9px repeat-x;
+}
+.ticket::before{content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:url('img/tex-carton.png'); background-size:300px;
+  mix-blend-mode:multiply; opacity:.3;}
+.ticket > *{position:relative; z-index:1;}
+.ticket .encabezado{
+  text-align:center; font-size:10px; font-weight:800; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--ink-soft);
+  padding-bottom:var(--s3); margin-bottom:var(--s1);
+  border-bottom:2px dashed rgba(35,16,12,.28);
+}
+.act{display:flex; align-items:flex-start; gap:var(--s3); padding:11px 0;
+  border-bottom:1.5px dotted rgba(35,16,12,.22); font-size:13.5px;
+  animation:entra .45s cubic-bezier(.2,.9,.3,1) both;}
+.act:last-child{border-bottom:0; padding-bottom:0;}
+.act:nth-child(3){animation-delay:.07s;} .act:nth-child(4){animation-delay:.14s;}
+.act:nth-child(5){animation-delay:.21s;}
+@keyframes entra{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+.act .txt{flex:1; min-width:0; color:var(--ink-soft); line-height:1.38;}
+.act .txt b{color:var(--ink); font-weight:800;}
+.act .txt .obra{color:var(--ink); font-weight:600; box-shadow:inset 0 -7px 0 rgba(253,206,26,.55);}
+.act .cuando{font-size:10px; font-weight:700; color:var(--ink-dim); white-space:nowrap;
+  letter-spacing:.06em; text-transform:uppercase; padding-top:3px;}
+.est{color:var(--naranja); letter-spacing:.5px;}
+
+/* ---- tarjeta de recomendar, debajo de los chimentos ---- */
+.cta{
+  position:relative; display:flex; align-items:center; gap:var(--s3); width:100%;
+  background:linear-gradient(135deg, var(--rojo), var(--rojo-osc));
+  border:0; border-radius:var(--r); padding:var(--s4); margin-top:var(--s5);
+  color:#fff; text-align:left; overflow:hidden; font-family:var(--ui);
+  box-shadow:0 7px 18px rgba(0,0,0,.5);
   transition:transform .18s cubic-bezier(.2,.9,.3,1.2);
 }
-.act:active{transform:scale(.985);}
-.act:nth-child(2){animation-delay:.07s;} .act:nth-child(3){animation-delay:.14s;}
-.act:nth-child(4){animation-delay:.21s;}
-@keyframes entra{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
-
-/* La carátula pequeña, con su reflejo de funda */
-.act .mini{
-  position:relative; width:42px; height:60px; flex:0 0 auto; border-radius:5px;
-  overflow:hidden; background:linear-gradient(160deg,#3a3026,#241d16);
-  display:grid; place-items:center; font-size:19px;
-  box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(243,231,210,.16);
-}
-.act .mini img{width:100%; height:100%; object-fit:cover;}
-.act .mini::after{content:''; position:absolute; inset:0;
-  background:linear-gradient(118deg, rgba(255,255,255,.2) 0 26%, transparent 44%);}
-
-/* El avatar se monta sobre la esquina de la carátula: quién hizo qué, de un vistazo */
-.act .quien{
-  position:absolute; left:40px; bottom:10px; z-index:2;
-  width:23px; height:23px; border-radius:50%; display:grid; place-items:center;
-  font-size:10px; font-weight:800; color:#fff;
-  box-shadow:0 0 0 2.5px var(--night), 0 2px 4px rgba(0,0,0,.6);
-}
-.act .cuerpo{flex:1; min-width:0; display:block;}
-.act .accion, .act .obra{display:block;}
-.act .accion{font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
-  color:var(--tx-dim2); margin-bottom:2px;}
-.act .accion b{color:var(--naranja); font-weight:800;}
-.act .obra{font-family:var(--head); font-style:italic; font-weight:700; font-size:15.5px;
-  line-height:1.2; color:var(--tx);
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
-.act .cuando{font-size:10px; font-weight:700; color:var(--tx-dim2); white-space:nowrap;
-  letter-spacing:.07em; text-transform:uppercase; align-self:flex-start; padding-top:3px;}
-.est{color:var(--amarillo); letter-spacing:.5px;}
+.cta:active{transform:translateY(2px) scale(.99);}
+.cta::after{content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:url('img/tex-grano.png'); background-size:220px;
+  mix-blend-mode:overlay; opacity:.3;}
+.cta .t{flex:1; position:relative; z-index:1;}
+.cta .t b{display:block; font-family:var(--head); font-style:italic; font-weight:800; font-size:19px;}
+.cta .t span{font-size:12.5px; opacity:.85;}
+.cta .mas{position:relative; z-index:1; width:38px; height:38px; border-radius:10px; flex:0 0 auto;
+  background:rgba(255,255,255,.18); display:grid; place-items:center; padding:7px;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);}
+.cta .mas img{width:100%; height:100%; object-fit:contain; filter:brightness(0) invert(1);}
 
 /* ================= NAV ================= */
 /* Tarjeta que asoma desde abajo: ancho completo, pegada al borde,
@@ -333,13 +354,10 @@ a{color:inherit; text-decoration:none;}
 <body>
 
 <header class="cabecera">
-  <div class="marca"><img src="img/logo-robflix.png" alt="Robflix"></div>
+  <div class="marca"><img src="img/logo-robflix.png?v=7" alt="Robflix"></div>
   <div class="socio">
     <span class="n">Socio Nº 004 · <b>Nico</b></span>
     <span class="raya"></span>
-    <button class="btn-refrescar" id="refrescar" aria-label="Actualizar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-    </button>
   </div>
 </header>
 
@@ -363,50 +381,34 @@ a{color:inherit; text-decoration:none;}
     <div class="seccion">
       <h2>Chimentos</h2>
     </div>
-    <div class="chimentos">
-      <a class="act" href="#">
-        <span class="mini">🎬</span>
-        <span class="quien" style="background:var(--rojo)">N</span>
-        <span class="cuerpo">
-          <span class="accion">Nico le puso <b>★★★★★</b></span>
-          <span class="obra">Los Mitchell contra las máquinas</span>
-        </span>
-        <span class="cuando">2 h</span>
-      </a>
-      <a class="act" href="#">
-        <span class="mini">📼</span>
-        <span class="quien" style="background:var(--naranja)">A</span>
-        <span class="cuerpo">
-          <span class="accion">Ana <b>pidió</b></span>
-          <span class="obra">Paris, Texas</span>
-        </span>
-        <span class="cuando">5 h</span>
-      </a>
-      <a class="act" href="#">
-        <span class="mini">🎬</span>
-        <span class="quien" style="background:#6BA4FF">L</span>
-        <span class="cuerpo">
-          <span class="accion">Leo <b>recomendó</b></span>
-          <span class="obra">Perfect Days</span>
-        </span>
-        <span class="cuando">ayer</span>
-      </a>
-      <a class="act" href="#">
-        <span class="mini">🍴</span>
-        <span class="quien" style="background:#B99AE6">S</span>
-        <span class="cuerpo">
-          <span class="accion">Sol <b>votó</b> en la lista</span>
-          <span class="obra">Pelis argentinas</span>
-        </span>
-        <span class="cuando">ayer</span>
-      </a>
+    <div class="ticket">
+      <div class="encabezado">Últimos movimientos</div>
+      <div class="act"><span class="txt"><b>Nico</b> le puso <span class="est">★★★★★</span> a <span class="obra">Los Mitchell contra las máquinas</span></span><span class="cuando">2 h</span></div>
+      <div class="act"><span class="txt"><b>Ana</b> pidió <span class="obra">Paris, Texas</span></span><span class="cuando">5 h</span></div>
+      <div class="act"><span class="txt"><b>Leo</b> recomendó <span class="obra">Perfect Days</span></span><span class="cuando">ayer</span></div>
+      <div class="act"><span class="txt"><b>Sol</b> votó en la lista <span class="obra">Pelis argentinas</span></span><span class="cuando">ayer</span></div>
     </div>
+
+    <button class="cta">
+      <span class="mas"><img src="img/iconos/mas.png" alt=""></span>
+      <span class="t"><b>¿Viste algo bueno?</b><span>Recomendalo al grupo</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
 
     <div class="switcher">
       <button data-v="home" aria-pressed="true">Inicio</button>
       <button data-v="ficha" aria-pressed="false">Ficha</button>
     </div>
     <p class="nota">Muestra estática · tocá el botón de actualizar<br>arriba a la derecha para ver el giro</p>
+
+    <footer class="pie">
+      <button class="btn-refrescar" id="refrescar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        Actualizar
+      </button>
+      <p class="legal">v0.9.0<br>© 2026 Robflix · Todos los derechos reservados</p>
+    </footer>
   </div>
 
   <!-- ================= FICHA ================= -->
