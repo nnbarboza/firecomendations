@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#D70816">
+<meta name="theme-color" content="#17120D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!-- translucent: el contenido pasa por debajo de la barra de estado, que es lo
      que permite que las bandas lleguen hasta arriba del todo -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <title>Robflix — muestra de diseño</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,15 +73,10 @@ a{color:inherit; text-decoration:none;}
    la barra de estado, así que su altura incluye el safe-area: si no, quedaba
    un bloque rojo suelto encima que no ligaba con las otras dos. */
 .cabecera{position:relative; z-index:4;}
-.bandas{display:flex; flex-direction:column;}
-.bandas .b{flex:1; min-height:15px;}
-.bandas .b.r{background:var(--rojo); padding-top:env(safe-area-inset-top);}
-.bandas .b.n{background:var(--naranja);}
-.bandas .b.a{background:var(--amarillo);}
-
-.marca{display:flex; justify-content:center; margin-top:-14px;}
-.marca img{width:min(56%, 230px); display:block;
-  filter:drop-shadow(0 5px 12px rgba(0,0,0,.65));}
+.marca{display:flex; justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 18px) 0 0;}
+.marca img{width:min(62%, 260px); display:block; border-radius:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,.6);}
 
 /* Fila de socio: le da aire al logo y aloja el botón de actualizar, que
    colgado sobre las bandas quedaba pegado. */
@@ -111,12 +107,6 @@ a{color:inherit; text-decoration:none;}
 
 /* ================= TÍTULOS ================= */
 .seccion{display:flex; align-items:center; gap:var(--s3); margin:var(--s6) 0 var(--s4);}
-.seccion .ico{
-  width:36px; height:36px; flex:0 0 auto; padding:5px;
-  border-radius:9px; background:var(--paper); color:var(--ink);
-  box-shadow:0 2px 0 rgba(0,0,0,.4), inset 0 0 0 2px rgba(35,16,12,.5);
-}
-.seccion .ico svg{width:19px; height:19px;}
 .seccion h2{
   font-family:var(--head); font-style:italic; font-weight:900;
   font-size:27px; margin:0; line-height:1; flex:1; letter-spacing:-.01em;
@@ -189,7 +179,7 @@ a{color:inherit; text-decoration:none;}
   line-height:1.14; margin:var(--s3) 0 10px; z-index:1;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
 .etiqueta{position:relative; z-index:1; display:inline-block; font-size:11px; font-weight:800;
-  padding:3px 12px; border-radius:var(--pill); box-shadow:0 0 0 1.5px rgba(35,16,12,.7);}
+  padding:4px 13px; border-radius:var(--pill);}
 .etiqueta.pelicula{background:#F7B2B6; color:#5C0A10;}
 .etiqueta.serie{background:#A8C8F0; color:#10294A;}
 .etiqueta.musica{background:#CBB6EC; color:#2C1A4A;}
@@ -226,43 +216,50 @@ a{color:inherit; text-decoration:none;}
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);}
 
 /* ================= CHIMENTOS ================= */
-/* Ticket de la caja del videoclub: papel crema, borde dentado abajo, filetes
-   de puntos. La caja oscura de antes parecía un panel de servidor. */
-.ticket{
-  position:relative; background:var(--paper); color:var(--ink);
-  border-radius:10px 10px 0 0; padding:var(--s4) var(--s4) var(--s5);
-  box-shadow:0 8px 22px rgba(0,0,0,.5);
-  /* dentado inferior, como papel cortado */
-  -webkit-mask:
-    linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
-    radial-gradient(8px 9px at 8px -1px, transparent 0 8px, #000 8.5px) bottom left/16px 9px repeat-x;
-  mask:
-    linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
-    radial-gradient(8px 9px at 8px -1px, transparent 0 8px, #000 8.5px) bottom left/16px 9px repeat-x;
+/* Sin caja: cada línea se sostiene sola porque lleva la carátula de lo que se
+   comenta. Un bloque de frases sueltas parecía un registro del servidor. */
+.chimentos{display:flex; flex-direction:column; gap:2px;}
+.act{
+  position:relative; display:flex; align-items:center; gap:var(--s3);
+  padding:10px 12px 10px 10px; border-radius:12px;
+  background:linear-gradient(100deg, rgba(243,231,210,.055), rgba(243,231,210,.015));
+  animation:entra .5s cubic-bezier(.2,.9,.3,1) both;
+  transition:transform .18s cubic-bezier(.2,.9,.3,1.2);
 }
-.ticket::before{content:''; position:absolute; inset:0; pointer-events:none;
-  background-image:url('img/tex-carton.png'); background-size:300px;
-  mix-blend-mode:multiply; opacity:.3;}
-.ticket > *{position:relative; z-index:1;}
-.ticket .encabezado{
-  text-align:center; font-size:10px; font-weight:800; letter-spacing:.22em;
-  text-transform:uppercase; color:var(--ink-soft);
-  padding-bottom:var(--s3); margin-bottom:var(--s2);
-  border-bottom:2px dashed rgba(35,16,12,.28);
+.act:active{transform:scale(.985);}
+.act:nth-child(2){animation-delay:.07s;} .act:nth-child(3){animation-delay:.14s;}
+.act:nth-child(4){animation-delay:.21s;}
+@keyframes entra{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+
+/* La carátula pequeña, con su reflejo de funda */
+.act .mini{
+  position:relative; width:42px; height:60px; flex:0 0 auto; border-radius:5px;
+  overflow:hidden; background:linear-gradient(160deg,#3a3026,#241d16);
+  display:grid; place-items:center; font-size:19px;
+  box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(243,231,210,.16);
 }
-.act{display:flex; align-items:flex-start; gap:var(--s3); padding:11px 0;
-  border-bottom:1.5px dotted rgba(35,16,12,.22); font-size:13.5px;
-  animation:entra .45s cubic-bezier(.2,.9,.3,1) both;}
-.act:last-child{border-bottom:0; padding-bottom:0;}
-.act:nth-child(3){animation-delay:.07s;} .act:nth-child(4){animation-delay:.14s;}
-.act:nth-child(5){animation-delay:.21s;}
-@keyframes entra{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
-.act .txt{flex:1; min-width:0; color:var(--ink-soft); line-height:1.35;}
-.act .txt b{color:var(--ink); font-weight:800;}
-.act .txt .obra{color:var(--ink); font-weight:600; box-shadow:inset 0 -7px 0 rgba(253,206,26,.55);}
-.act .cuando{font-size:10px; font-weight:700; color:var(--ink-dim); white-space:nowrap;
-  letter-spacing:.06em; text-transform:uppercase; padding-top:2px;}
-.est{color:var(--naranja); letter-spacing:.5px;}
+.act .mini img{width:100%; height:100%; object-fit:cover;}
+.act .mini::after{content:''; position:absolute; inset:0;
+  background:linear-gradient(118deg, rgba(255,255,255,.2) 0 26%, transparent 44%);}
+
+/* El avatar se monta sobre la esquina de la carátula: quién hizo qué, de un vistazo */
+.act .quien{
+  position:absolute; left:40px; bottom:10px; z-index:2;
+  width:23px; height:23px; border-radius:50%; display:grid; place-items:center;
+  font-size:10px; font-weight:800; color:#fff;
+  box-shadow:0 0 0 2.5px var(--night), 0 2px 4px rgba(0,0,0,.6);
+}
+.act .cuerpo{flex:1; min-width:0; display:block;}
+.act .accion, .act .obra{display:block;}
+.act .accion{font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--tx-dim2); margin-bottom:2px;}
+.act .accion b{color:var(--naranja); font-weight:800;}
+.act .obra{font-family:var(--head); font-style:italic; font-weight:700; font-size:15.5px;
+  line-height:1.2; color:var(--tx);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.act .cuando{font-size:10px; font-weight:700; color:var(--tx-dim2); white-space:nowrap;
+  letter-spacing:.07em; text-transform:uppercase; align-self:flex-start; padding-top:3px;}
+.est{color:var(--amarillo); letter-spacing:.5px;}
 
 /* ================= NAV ================= */
 /* Tarjeta que asoma desde abajo: ancho completo, pegada al borde,
@@ -278,9 +275,6 @@ a{color:inherit; text-decoration:none;}
 .nav::before{content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
   background-image:url('img/tex-carton.png'); background-size:240px;
   mix-blend-mode:multiply; opacity:.22;}
-.nav::after{content:''; position:absolute; left:0; right:0; top:0; height:4px;
-  border-radius:inherit;
-  background:linear-gradient(90deg, var(--rojo) 0 33.33%, var(--naranja) 33.33% 66.66%, var(--amarillo) 66.66%);}
 .nav a{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:4px;
   font-size:10px; font-weight:700; color:var(--ink-dim);}
 .nav a svg{width:23px; height:23px;}
@@ -339,7 +333,6 @@ a{color:inherit; text-decoration:none;}
 <body>
 
 <header class="cabecera">
-  <div class="bandas"><div class="b r"></div><div class="b n"></div><div class="b a"></div></div>
   <div class="marca"><img src="img/logo-robflix.png" alt="Robflix"></div>
   <div class="socio">
     <span class="n">Socio Nº 004 · <b>Nico</b></span>
@@ -356,43 +349,57 @@ a{color:inherit; text-decoration:none;}
   <div class="vista on" id="v-home">
 
     <div class="seccion">
-      <span class="ico"><span class="ic"><img src="img/iconos/vhs.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8" cy="12" r="2.4"/><circle cx="16" cy="12" r="2.4"/><path d="M11 12h2"/></svg></span></span>
       <h2>Novedades</h2>
       <a href="#">Ver todo ›</a>
     </div>
     <div class="rail" id="railNuevas"></div>
 
     <div class="seccion">
-      <span class="ico"><span class="ic"><img src="img/iconos/estrella.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg></span></span>
       <h2>Recomendaciones</h2>
       <a href="#">Ver todas ›</a>
     </div>
     <div class="fichas" id="fichas"></div>
 
-    <button class="recomendar">
-      <span class="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-      <span class="t"><b>¿Viste algo bueno?</b><span>Recomendalo al grupo</span></span>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
-
     <div class="seccion">
-      <span class="ico"><span class="ic"><img src="img/iconos/chimentos.png" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-3.3A8.4 8.4 0 1 1 21 11.5z"/></svg></span></span>
       <h2>Chimentos</h2>
     </div>
-    <div class="ticket">
-      <div class="encabezado">Últimos movimientos</div>
-      <div class="act"><span class="av" style="background:var(--rojo)">N</span>
-        <span class="txt"><b>Nico</b> le puso <span class="est">★★★★★</span> a <span class="obra">Los Mitchell contra las máquinas</span></span>
-        <span class="cuando">2 h</span></div>
-      <div class="act"><span class="av" style="background:var(--naranja)">A</span>
-        <span class="txt"><b>Ana</b> pidió <span class="obra">Paris, Texas</span></span>
-        <span class="cuando">5 h</span></div>
-      <div class="act"><span class="av" style="background:#6BA4FF">L</span>
-        <span class="txt"><b>Leo</b> recomendó <span class="obra">Perfect Days</span></span>
-        <span class="cuando">ayer</span></div>
-      <div class="act"><span class="av" style="background:#B99AE6">S</span>
-        <span class="txt"><b>Sol</b> votó en la lista <span class="obra">Pelis argentinas</span></span>
-        <span class="cuando">ayer</span></div>
+    <div class="chimentos">
+      <a class="act" href="#">
+        <span class="mini">🎬</span>
+        <span class="quien" style="background:var(--rojo)">N</span>
+        <span class="cuerpo">
+          <span class="accion">Nico le puso <b>★★★★★</b></span>
+          <span class="obra">Los Mitchell contra las máquinas</span>
+        </span>
+        <span class="cuando">2 h</span>
+      </a>
+      <a class="act" href="#">
+        <span class="mini">📼</span>
+        <span class="quien" style="background:var(--naranja)">A</span>
+        <span class="cuerpo">
+          <span class="accion">Ana <b>pidió</b></span>
+          <span class="obra">Paris, Texas</span>
+        </span>
+        <span class="cuando">5 h</span>
+      </a>
+      <a class="act" href="#">
+        <span class="mini">🎬</span>
+        <span class="quien" style="background:#6BA4FF">L</span>
+        <span class="cuerpo">
+          <span class="accion">Leo <b>recomendó</b></span>
+          <span class="obra">Perfect Days</span>
+        </span>
+        <span class="cuando">ayer</span>
+      </a>
+      <a class="act" href="#">
+        <span class="mini">🍴</span>
+        <span class="quien" style="background:#B99AE6">S</span>
+        <span class="cuerpo">
+          <span class="accion">Sol <b>votó</b> en la lista</span>
+          <span class="obra">Pelis argentinas</span>
+        </span>
+        <span class="cuando">ayer</span>
+      </a>
     </div>
 
     <div class="switcher">
