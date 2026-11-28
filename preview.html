@@ -74,13 +74,21 @@ a{color:inherit; text-decoration:none;}
    un filete de tres colores que corta contra el oscuro de la app. */
 .cabecera{position:relative; z-index:4; background:var(--tostado);}
 .marca{display:flex; justify-content:center;
-  padding:calc(env(safe-area-inset-top) + 14px) var(--s4) 14px;}
-.marca img{width:min(68%, 290px); display:block;}
-.filete{display:flex; height:6px;}
+  padding:calc(env(safe-area-inset-top) + 7px) var(--s4) 7px;}
+.marca img{width:min(50%, 205px); display:block;}
+.filete{display:flex; height:5px;}
 .filete i{flex:1;}
 .filete i:nth-child(1){background:var(--amarillo);}
 .filete i:nth-child(2){background:var(--naranja);}
 .filete i:nth-child(3){background:var(--rojo);}
+/* Derrame: la cabecera no termina en una línea seca, su luz cae sobre el
+   oscuro durante unos 70px. */
+.derrame{height:70px; margin-bottom:calc(var(--s5) * -1);
+  background:linear-gradient(to bottom,
+    rgba(216,195,160,.30) 0%,
+    rgba(216,195,160,.13) 32%,
+    rgba(216,195,160,.045) 62%,
+    transparent 100%);}
 
 .socio{
   display:flex; align-items:center; gap:var(--s3);
@@ -218,24 +226,20 @@ a{color:inherit; text-decoration:none;}
   background-image:url('img/tex-carton.png'); background-size:300px;
   mix-blend-mode:multiply; opacity:.3;}
 .ticket > *{position:relative; z-index:1;}
-.ticket .encabezado{
-  text-align:center; font-size:10px; font-weight:800; letter-spacing:.22em;
-  text-transform:uppercase; color:var(--ink-soft);
-  padding-bottom:var(--s3); margin-bottom:var(--s1);
-  border-bottom:2px dashed rgba(35,16,12,.28);
-}
-.act{display:flex; align-items:flex-start; gap:var(--s3); padding:11px 0;
+.act{display:flex; align-items:center; gap:var(--s3); padding:11px 0;
   border-bottom:1.5px dotted rgba(35,16,12,.22); font-size:13.5px;
   animation:entra .45s cubic-bezier(.2,.9,.3,1) both;}
 .act:last-child{border-bottom:0; padding-bottom:0;}
-.act:nth-child(3){animation-delay:.07s;} .act:nth-child(4){animation-delay:.14s;}
-.act:nth-child(5){animation-delay:.21s;}
+.act:nth-child(2){animation-delay:.07s;} .act:nth-child(3){animation-delay:.14s;}
+.act:nth-child(4){animation-delay:.21s;}
 @keyframes entra{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
 .act .txt{flex:1; min-width:0; color:var(--ink-soft); line-height:1.38;}
 .act .txt b{color:var(--ink); font-weight:800;}
 .act .txt .obra{color:var(--ink); font-weight:600; box-shadow:inset 0 -7px 0 rgba(253,206,26,.55);}
 .act .cuando{font-size:10px; font-weight:700; color:var(--ink-dim); white-space:nowrap;
-  letter-spacing:.06em; text-transform:uppercase; padding-top:3px;}
+  letter-spacing:.06em; text-transform:uppercase;}
+/* El avatar sobre papel: aro oscuro en vez de sombra, que sobre crema se ve sucia */
+.act .av{width:28px; height:28px; box-shadow:0 0 0 1.5px rgba(35,16,12,.55);}
 .est{color:var(--naranja); letter-spacing:.5px;}
 
 /* ---- tarjeta de recomendar, debajo de los chimentos ---- */
@@ -328,8 +332,9 @@ a{color:inherit; text-decoration:none;}
 <body>
 
 <header class="cabecera">
-  <div class="marca"><img src="img/logo-robflix.png?v=8" alt="Robflix"></div>
+  <div class="marca"><img src="img/logo-robflix.png?v=9" alt="Robflix"></div>
   <div class="filete"><i></i><i></i><i></i></div>
+  <div class="derrame"></div>
 </header>
 
 <div class="socio">
@@ -358,11 +363,10 @@ a{color:inherit; text-decoration:none;}
       <h2>Chimentos</h2>
     </div>
     <div class="ticket">
-      <div class="encabezado">Últimos movimientos</div>
-      <div class="act"><span class="txt"><b>Nico</b> le puso <span class="est">★★★★★</span> a <span class="obra">Los Mitchell contra las máquinas</span></span><span class="cuando">2 h</span></div>
-      <div class="act"><span class="txt"><b>Ana</b> pidió <span class="obra">Paris, Texas</span></span><span class="cuando">5 h</span></div>
-      <div class="act"><span class="txt"><b>Leo</b> recomendó <span class="obra">Perfect Days</span></span><span class="cuando">ayer</span></div>
-      <div class="act"><span class="txt"><b>Sol</b> votó en la lista <span class="obra">Pelis argentinas</span></span><span class="cuando">ayer</span></div>
+      <div class="act"><span class="av" style="background:var(--rojo)">N</span><span class="txt"><b>Nico</b> le puso <span class="est">★★★★★</span> a <span class="obra">Los Mitchell contra las máquinas</span></span><span class="cuando">2 h</span></div>
+      <div class="act"><span class="av" style="background:var(--naranja)">A</span><span class="txt"><b>Ana</b> pidió <span class="obra">Paris, Texas</span></span><span class="cuando">5 h</span></div>
+      <div class="act"><span class="av" style="background:#6BA4FF">L</span><span class="txt"><b>Leo</b> recomendó <span class="obra">Perfect Days</span></span><span class="cuando">ayer</span></div>
+      <div class="act"><span class="av" style="background:#B99AE6">S</span><span class="txt"><b>Sol</b> votó en la lista <span class="obra">Pelis argentinas</span></span><span class="cuando">ayer</span></div>
     </div>
 
     <button class="cta">
