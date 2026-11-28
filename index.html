@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#FFF7ED">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="FIREcomendations">
+  <meta name="apple-mobile-web-app-title" content="Robflix">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
@@ -14,9 +14,9 @@
   <link rel="apple-touch-icon" sizes="192x192" href="img/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="FIREcomendations">
+  <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <title>FIREcomendations</title>
+  <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1488,7 +1488,7 @@
 
   <div class="splash" id="splash">
     <div class="splash-content">
-      <h1><span class="accent">FIREcomendations</span></h1>
+      <h1><span class="accent">Robflix</span></h1>
       <div class="splash-spinner"></div>
     </div>
   </div>
@@ -1521,7 +1521,7 @@
 
   <div class="user-picker" id="userPicker">
     <div class="user-picker-inner">
-      <h1><span class="accent">FIREcomendations</span></h1>
+      <h1><span class="accent">Robflix</span></h1>
       <p>¿Quién eres?</p>
       <div class="user-grid" id="userGrid"></div>
     </div>
@@ -1788,7 +1788,7 @@
       </div>
       <div id="bromendatorsList"></div>
       <footer class="familia-credits">
-        <p>FIREcomendations© 2026 · v<span id="familiaVersion">0.1</span></p>
+        <p>Robflix© 2026 · v<span id="familiaVersion">0.1</span></p>
         <p>Diseñada y desarrollada en Barcelona por Nico con 🔥</p>
       </footer>
     </section>
@@ -1881,7 +1881,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '0.8.0';
+    const APP_VERSION = '0.8.1';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -5713,12 +5713,16 @@
           })
           .catch((err) => console.warn('SW registration failed:', err));
 
-        // Recargar la página cuando el nuevo SW toma control
+        // Recargar cuando el SW nuevo toma el control. Con cache-buster: un
+        // reload a secas lo puede servir Safari desde su caché HTTP y acabás
+        // viendo una versión vieja. Y conservando el hash, para no perder
+        // de vista dónde estabas.
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           if (refreshing) return;
           refreshing = true;
-          window.location.reload();
+          const destino = location.pathname + '?_t=' + Date.now() + location.hash;
+          location.replace(destino);
         });
       });
     }

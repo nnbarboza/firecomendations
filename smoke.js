@@ -29,7 +29,7 @@ const DATA = {
     { id: 'r1', timestamp: iso(now - 2 * 3600e3), autor: 'ana', categoria: 'peliculas', titulo: 'Peli de Ana', dirigido_a: 'nico', estado_enriquecimiento: 'ok' },
     { id: 'r2', timestamp: iso(now - 30 * 24 * 3600e3), autor: 'ana', categoria: 'series', titulo: 'Serie vieja', estado_enriquecimiento: 'ok' },
     { id: 'r3', timestamp: iso(now - 3 * 24 * 3600e3), autor: 'nico', categoria: 'musica', subcategoria: 'cancion', titulo: 'Tema mio', estado_enriquecimiento: 'ok' },
-    { id: 'r4', timestamp: iso(now - 5 * 24 * 3600e3), autor: 'ana', categoria: 'peliculas', titulo: 'Peli en el Plex', estado_enriquecimiento: 'ok', robflix: 'TRUE' },
+    { id: 'r4', timestamp: iso(now - 5 * 24 * 3600e3), autor: 'ana', categoria: 'peliculas', titulo: 'Peli en el Plex', estado_enriquecimiento: 'ok', robflix: 'TRUE', tmdb_id: '4444' },
     { id: 'r5', timestamp: iso(now - 6 * 24 * 3600e3), autor: 'leo', categoria: 'peliculas', titulo: 'Peli de Leo', estado_enriquecimiento: 'ok' },
     { id: 'r6', timestamp: iso(now - 8 * 24 * 3600e3), autor: 'nico', categoria: 'peliculas', titulo: 'Peli de Nico', estado_enriquecimiento: 'ok' },
   ],
@@ -48,6 +48,29 @@ const DATA = {
     { id: 'i6', coleccion_id: 'c3', rec_id: 'r2', usuario: 'ana', timestamp: iso(now - 40 * 24 * 3600e3) },
   ],
   coleccionVotos: [],
+  catalogo: [
+    { plex_key: '7',  tipo: 'pelicula', tmdb_id: '603',  titulo: 'Matrix', 'año': '1999', duracion: 136,
+      añadida_en: iso(now - 3 * 24 * 3600e3), poster: 'https://image.tmdb.org/t/p/w500/m.jpg',
+      sinopsis: 'Un hacker descubre la verdad', generos: 'Acción', nota_tmdb: '8.2' },
+    { plex_key: '1',  tipo: 'pelicula', tmdb_id: '170',  titulo: '28 Days Later', 'año': '2002', duracion: 113,
+      añadida_en: iso(now - 200 * 24 * 3600e3), poster: '', sinopsis: '', generos: '', nota_tmdb: '7.2' },
+    { plex_key: '99', tipo: 'pelicula', tmdb_id: '4444', titulo: 'Peli de Ana en el Plex', 'año': '2020',
+      añadida_en: iso(now - 400 * 24 * 3600e3), poster: '', sinopsis: '', generos: '', nota_tmdb: '' },
+    { plex_key: '500', tipo: 'serie', tmdb_id: '1438', titulo: 'The Wire', 'año': '2002',
+      añadida_en: iso(now - 500 * 24 * 3600e3), poster: '', sinopsis: '', generos: '', nota_tmdb: '9.3' },
+  ],
+  pedidos: [
+    { id: 'pd1', tmdb_id: '777', tipo: 'pelicula', titulo: 'Paris, Texas', 'año': '1984', poster: '',
+      solicitante: 'ana', comentario: 'Me la recomendaron', estado: 'abierto', timestamp: iso(now - 2 * 24 * 3600e3) },
+    { id: 'pd2', tmdb_id: '888', tipo: 'pelicula', titulo: 'Otra pedida', 'año': '2010', poster: '',
+      solicitante: 'nico', comentario: '', estado: 'abierto', timestamp: iso(now - 5 * 24 * 3600e3) },
+    { id: 'pd3', tmdb_id: '603', tipo: 'pelicula', titulo: 'Matrix', 'año': '1999', poster: '',
+      solicitante: 'leo', estado: 'cerrado', cerrado_por: 'auto', cerrado_en: iso(now - 24 * 3600e3) },
+  ],
+  pedidoApoyos: [
+    { id: 'pa1', pedido_id: 'pd1', usuario: 'leo', timestamp: iso(now - 24 * 3600e3) },
+    { id: 'pa2', pedido_id: 'pd1', usuario: 'nico', timestamp: iso(now - 24 * 3600e3) },
+  ],
 };
 
 const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), {
@@ -220,6 +243,117 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   await ir('#/bromendator/nico');
   ok('en la ficha de Nico sí se ven', txt('bromendatorContent').includes('Pizza, birra, faso'));
   ok('sin botón de editar en ficha ajena', !d.querySelector('#bromendatorContent #editFavsBtn'));
+
+  /* ---------- robflix: listado ---------- */
+  const navs = [...d.querySelectorAll('.nav-item')].map(a => a.dataset.screen);
+  ok('ROBFLIX: está en el nav', navs.includes('robflix'), navs.join(','));
+  ok('ROBFLIX: Amigos salió del nav', !navs.includes('bromendators'));
+  ok('ROBFLIX: pero se llega desde Home', !!d.querySelector('#screen-home a[href="#/bromendators"]'));
+
+  await ir('#/robflix');
+  const rfx = txt('robflixContent');
+  ok('ROBFLIX: dice cuántos títulos hay', txt('robflixSubtitle').includes('4'), txt('robflixSubtitle'));
+  ok('ROBFLIX: pinta la rejilla', d.querySelectorAll('#robflixContent .rfx-card').length === 4,
+     d.querySelectorAll('#robflixContent .rfx-card').length);
+  ok('ROBFLIX: hay buscador', !!d.getElementById('rfxQuery'));
+  ok('ROBFLIX: hay acceso a pedidos', !!d.querySelector('#robflixContent a[href="#/pedidos"]'));
+  ok('ROBFLIX: cuenta los pedidos abiertos', rfx.includes('2 pendientes'), rfx.slice(0, 120));
+  ok('ROBFLIX: marca la recién añadida', rfx.includes('Nueva'));
+  ok('ROBFLIX: marca la que además está recomendada', rfx.includes('Recomendada'));
+
+  // Filtros
+  const clicF = k => d.querySelector(`#rfx-filtros [data-f="${k}"]`).dispatchEvent(new w.Event('click', { bubbles: true }));
+  clicF('series');
+  await espera(60);
+  ok('ROBFLIX: filtro Series deja solo la serie', txt('robflixContent').includes('The Wire') && !txt('robflixContent').includes('Matrix'));
+  clicF('nuevas');
+  await espera(60);
+  ok('ROBFLIX: filtro Nuevas deja la de hace 3 días', txt('robflixContent').includes('Matrix') && !txt('robflixContent').includes('The Wire'));
+  clicF('todas');
+  await espera(60);
+
+  // Buscador
+  const input = d.getElementById('rfxQuery');
+  input.value = 'matrix';
+  input.dispatchEvent(new w.Event('input', { bubbles: true }));
+  await espera(320);
+  ok('ROBFLIX: el buscador filtra', txt('robflixContent').includes('Matrix') && !txt('robflixContent').includes('The Wire'));
+  ok('ROBFLIX: el buscador no pierde el foco', d.activeElement && d.activeElement.id === 'rfxQuery',
+     d.activeElement && d.activeElement.id);
+  const input2 = d.getElementById('rfxQuery');
+  input2.value = 'zzzz';
+  input2.dispatchEvent(new w.Event('input', { bubbles: true }));
+  await espera(320);
+  ok('ROBFLIX: sin resultados ofrece pedirla', txt('robflixContent').includes('¿La pedís?'));
+  d.getElementById('rfxClear').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(60);
+
+  /* ---------- robflix: ficha ---------- */
+  await ir('#/peli/603');
+  const peli = txt('peliContent');
+  ok('FICHA: título', txt('peliTitle') === 'Matrix');
+  ok('FICHA: meta con año y género', txt('peliMeta').includes('1999') && txt('peliMeta').includes('Acción'));
+  ok('FICHA: sinopsis', peli.includes('Un hacker descubre'));
+  ok('FICHA: nota de TMDb', peli.includes('8.2'));
+  ok('FICHA: dice que nadie la valoró', peli.includes('Nadie la valoró'));
+  const plexLink = d.querySelector('#peliContent a[href*="app.plex.tv"]');
+  ok('FICHA: botón Abrir en Plex', !!plexLink);
+  ok('FICHA: el enlace lleva al título concreto', plexLink && plexLink.href.includes('library%2Fmetadata%2F7'), plexLink && plexLink.href);
+  ok('FICHA: hay estrellas para valorar', d.querySelectorAll('#catStars .star-btn').length === 5);
+
+  // Valorar
+  d.querySelector('#catStars [data-star="4"]').dispatchEvent(new w.Event('click', { bubbles: true }));
+  d.getElementById('catComment').value = 'Un clásico';
+  // Sin await: el repintado optimista es síncrono, antes de tocar la red.
+  d.getElementById('catSave').dispatchEvent(new w.Event('click', { bubbles: true }));
+  ok('FICHA: la valoración se ve al instante', txt('peliContent').includes('Tu valoración'));
+  ok('FICHA: y aparece la nota del grupo al momento', txt('peliContent').includes('El grupo'));
+  await espera(80);
+  ok('FICHA: usa el id plex_<tmdb>', w.__calls.some(u => u.includes('recId=plex_603')),
+     w.__calls.filter(u => u.includes('rateRec'))[0]);
+
+  // Una peli del catálogo que además está recomendada enlaza con su ficha
+  await ir('#/peli/4444');
+  ok('FICHA: enlaza con la recomendación si existe', !!d.querySelector('#peliContent a[href="#/rec/r4"]'));
+  await ir('#/peli/1438');
+  ok('FICHA: una serie no enlaza con nada', !d.querySelector('#peliContent a[href^="#/rec/"]'));
+
+  /* ---------- pedidos ---------- */
+  await ir('#/pedidos');
+  const ped = txt('pedidosContent');
+  ok('PEDIDOS: cuenta los abiertos', txt('pedidosSubtitle').includes('2'), txt('pedidosSubtitle'));
+  ok('PEDIDOS: lista los abiertos', ped.includes('Paris, Texas') && ped.includes('Otra pedida'));
+  ok('PEDIDOS: separa los ya cumplidos', ped.includes('Ya están en Robflix') && ped.includes('Matrix'));
+  ok('PEDIDOS: el cerrado enlaza a la ficha', !!d.querySelector('#pedidosContent a[href="#/peli/603"]'));
+  ok('PEDIDOS: hay botón de pedir', !!d.getElementById('nuevoPedidoBtn'));
+
+  // El más apoyado va primero
+  const titulos = [...d.querySelectorAll('#pedidosContent .opt-title')].map(e => e.textContent.trim());
+  ok('PEDIDOS: ordena por apoyos', titulos[0].includes('Paris, Texas'), titulos.join(' | '));
+
+  // Apoyar es toggle y optimista
+  const btnApoyo = d.querySelector('#pedidosContent [data-apoyar="pd1"]');
+  ok('PEDIDOS: mi apoyo aparece marcado', btnApoyo.getAttribute('aria-pressed') === 'true');
+  btnApoyo.dispatchEvent(new w.Event('click', { bubbles: true }));
+  ok('PEDIDOS: quitar el apoyo se ve al instante',
+     d.querySelector('#pedidosContent [data-apoyar="pd1"]').getAttribute('aria-pressed') === 'false');
+  await espera(80);
+  ok('PEDIDOS: llama a apoyarPedido', w.__calls.some(u => u.includes('action=apoyarPedido')));
+
+  ok('PEDIDOS: ningún abierto se pinta como cerrado',
+     !txt('pedidosContent').split('Ya están en Robflix')[0].includes('✓ Cerrado'),
+     txt('pedidosContent').replace(/\s+/g, ' ').slice(0, 160));
+
+  // Solo el dueño (o admin) puede quitar; nico es admin en los datos de prueba
+  ok('PEDIDOS: el dueño puede quitarlo', !!d.querySelector('#pedidosContent [data-borrar-pedido="pd2"]'),
+     txt('pedidosContent').replace(/\s+/g, ' ').slice(0, 160));
+
+  /* ---------- home ---------- */
+  await ir('#/');
+  ok('HOME: carrusel de Robflix', d.querySelectorAll('#rfxRow .rfx-mini').length === 4,
+     d.querySelectorAll('#rfxRow .rfx-mini').length);
+  ok('HOME: lo más nuevo primero', d.querySelector('#rfxRow .rfx-mini').getAttribute('href') === '#/peli/603',
+     d.querySelector('#rfxRow .rfx-mini').getAttribute('href'));
 
   /* ---------- ruta muerta ---------- */
   await ir('#/repertorios');

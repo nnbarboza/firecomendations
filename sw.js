@@ -8,7 +8,7 @@
  * El cliente recibe un 'controllerchange' y muestra el toast de "nueva versión".
  */
 
-const CACHE_VERSION = 'firecomendations-v0.8.0';
+const CACHE_VERSION = 'firecomendations-v0.8.1';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const IMAGES_CACHE = `${CACHE_VERSION}-images`;
 
@@ -20,8 +20,11 @@ const PRECACHE_URLS = [
 ];
 
 self.addEventListener('install', (event) => {
-  // Skip waiting: activamos inmediatamente la nueva versión
-  self.skipWaiting();
+  // OJO: aquí NO va skipWaiting(). Si la versión nueva se activa sola, dispara
+  // un 'controllerchange' en la app y esta recarga la página mientras el usuario
+  // está navegando — y en iOS esa recarga la puede servir Safari desde su propia
+  // caché, devolviéndote a un build anterior. La nueva versión espera y se
+  // activa cuando el usuario pulsa "Actualizar" (mensaje SKIP_WAITING).
   event.waitUntil(
     caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE_URLS))
       .catch(() => {/* si falla la precarga no importa, seguimos */})
