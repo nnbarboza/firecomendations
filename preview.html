@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140C22">
+<title>Robflix — muestra de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   ROBFLIX — sistema de diseño "videoclub 1986"
+   Esto es solo una MUESTRA. Nada funciona: es para mirar.
+   ========================================================= */
+:root{
+  /* Fondo: noche de videoclub. No negro puro — morado profundo, que es lo
+     que hace que el neón parezca encendido y no pegado encima. */
+  --bg:        #140C22;
+  --bg-deep:   #0C0715;
+  --surface:   #1E1333;
+  --surface-2: #2A1B45;
+  --line:      #3B2860;
+
+  --ink:       #F5EEFF;
+  --ink-soft:  #A694C4;
+  --ink-dim:   #6E5C8F;
+
+  /* Neón. Uno manda (magenta), el cian acompaña, el ámbar avisa. */
+  --neon:      #FF2E88;
+  --neon-2:    #21E5FF;
+  --amber:     #FFB627;
+  --ok:        #44E08C;
+
+  --font-logo: 'Monoton', cursive;
+  --font-head: 'Anton', 'Inter', sans-serif;
+  --font-ui:   'Inter', -apple-system, system-ui, sans-serif;
+
+  /* El 80 es cuadrado. Nada de 18px de radio. */
+  --r-sm: 3px;
+  --r:    6px;
+  --r-lg: 10px;
+
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-ui); font-size:15px; line-height:1.5;
+  padding-bottom:96px;
+  background-image:
+    radial-gradient(900px 420px at 50% -8%, rgba(255,46,136,.20), transparent 70%),
+    radial-gradient(700px 360px at 92% 8%, rgba(33,229,255,.12), transparent 70%);
+  background-attachment:fixed;
+}
+/* Grano + scanlines: lo que separa "oscuro" de "VHS". Muy sutil a propósito:
+   si se nota, cansa en dos minutos. */
+body::after{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.35;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay;
+}
+a{color:inherit; text-decoration:none;}
+
+.wrap{padding:var(--s4); max-width:520px; margin:0 auto;}
+
+/* ---------- cabecera ---------- */
+.top{display:flex; align-items:center; justify-content:space-between; gap:var(--s3); margin-bottom:var(--s5);}
+.logo{
+  font-family:var(--font-logo); font-size:30px; line-height:1; letter-spacing:.02em;
+  color:#fff;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 12px var(--neon),
+    0 0 28px var(--neon),
+    0 0 54px rgba(255,46,136,.6);
+}
+.top-actions{display:flex; gap:var(--s2);}
+.icon-btn{
+  width:40px; height:40px; display:grid; place-items:center;
+  border:1px solid var(--line); border-radius:var(--r);
+  background:var(--surface); color:var(--ink); position:relative;
+}
+.icon-btn svg{width:19px; height:19px;}
+.dot{position:absolute; top:-4px; right:-4px; min-width:17px; height:17px; border-radius:9px;
+  background:var(--neon); color:#fff; font-size:10px; font-weight:800;
+  display:grid; place-items:center; padding:0 4px; border:2px solid var(--bg);}
+
+/* ---------- buscador ---------- */
+.search{
+  display:flex; align-items:center; gap:var(--s2);
+  background:var(--bg-deep); border:1px solid var(--line);
+  border-radius:var(--r); padding:11px var(--s3); margin-bottom:var(--s4);
+}
+.search svg{width:17px; height:17px; color:var(--ink-dim); flex:0 0 auto;}
+.search input{
+  flex:1; min-width:0; background:transparent; border:0; outline:none;
+  color:var(--ink); font-family:inherit; font-size:15px;
+}
+.search input::placeholder{color:var(--ink-dim);}
+
+/* ---------- cinta de sección ---------- */
+.row-head{display:flex; align-items:baseline; justify-content:space-between; margin:var(--s5) 0 var(--s3);}
+.row-head h2{
+  font-family:var(--font-head); font-size:19px; letter-spacing:.06em;
+  text-transform:uppercase; margin:0; color:var(--ink);
+}
+.row-head h2 em{font-style:normal; color:var(--neon-2);}
+.row-head a{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft);}
+
+/* ---------- carátulas ---------- */
+.rail{display:flex; gap:var(--s3); overflow-x:auto; scrollbar-width:none; margin:0 calc(var(--s4) * -1); padding:0 var(--s4) var(--s2);}
+.rail::-webkit-scrollbar{display:none;}
+.rail .card{flex:0 0 108px; width:108px;}
+
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s3);}
+
+.card{display:block;}
+.poster{
+  position:relative; aspect-ratio:2/3; border-radius:var(--r);
+  background:linear-gradient(150deg, var(--surface-2), var(--surface));
+  border:1px solid var(--line);
+  overflow:hidden;
+  box-shadow:0 6px 18px rgba(0,0,0,.5);
+}
+.poster img{width:100%; height:100%; object-fit:cover; display:block;}
+.poster .ph{width:100%; height:100%; display:grid; place-items:center; font-size:26px; opacity:.5;}
+/* Brillo diagonal: la funda de plástico del videoclub. */
+.poster::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(118deg, rgba(255,255,255,.14) 0%, transparent 32%, transparent 68%, rgba(255,255,255,.05) 100%);
+}
+.tag{
+  position:absolute; font-family:var(--font-head); font-size:9px; letter-spacing:.09em;
+  text-transform:uppercase; padding:3px 6px; border-radius:var(--r-sm);
+}
+.tag.nueva{top:6px; left:6px; background:var(--neon); color:#fff;}
+.tag.mia{bottom:6px; left:6px; background:rgba(0,0,0,.82); color:var(--amber); border:1px solid rgba(255,182,39,.45);}
+.tag.rec{top:6px; right:6px; background:var(--neon-2); color:#06212A;}
+
+.card h3{
+  font-size:12px; font-weight:600; margin:var(--s2) 0 2px; line-height:1.25; color:var(--ink);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.card .meta{font-size:10px; color:var(--ink-dim); letter-spacing:.02em;}
+.card .meta b{color:var(--amber); font-weight:700;}
+
+/* ---------- chips ---------- */
+.chips{display:flex; gap:var(--s2); overflow-x:auto; scrollbar-width:none; margin:0 calc(var(--s4)*-1) var(--s4); padding:0 var(--s4);}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:0 0 auto; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink-soft); border-radius:var(--r); padding:7px 13px;
+  font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  font-family:var(--font-ui);
+}
+.chip[aria-pressed="true"]{background:var(--neon); border-color:var(--neon); color:#fff;}
+
+/* ---------- banda de pedidos ---------- */
+.pedidos{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s3);
+  border:1px dashed var(--neon-2); border-radius:var(--r);
+  background:linear-gradient(90deg, rgba(33,229,255,.10), rgba(255,46,136,.08));
+  padding:var(--s3) var(--s4); margin-bottom:var(--s4);
+}
+.pedidos .t{font-family:var(--font-head); font-size:14px; letter-spacing:.05em; text-transform:uppercase;}
+.pedidos .n{background:var(--neon-2); color:#06212A; font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px;}
+
+/* ---------- ficha ---------- */
+.hero{display:flex; gap:var(--s4); margin-bottom:var(--s4);}
+.hero .poster{width:124px; flex:0 0 124px;}
+.hero-info{flex:1; min-width:0; display:flex; flex-direction:column; gap:7px;}
+.hero-info h1{font-family:var(--font-head); font-size:25px; line-height:1.05; margin:0; letter-spacing:.01em; text-transform:uppercase;}
+.hero-info .sub{font-size:12px; color:var(--ink-soft); letter-spacing:.04em;}
+.stamp{
+  display:inline-flex; align-items:center; gap:5px; align-self:flex-start;
+  border:1.5px solid var(--ok); color:var(--ok);
+  font-family:var(--font-head); font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  padding:3px 8px; border-radius:var(--r-sm); transform:rotate(-2.5deg);
+}
+.score{display:flex; align-items:baseline; gap:6px;}
+.score .big{font-family:var(--font-head); font-size:26px; color:var(--amber); line-height:1;}
+.score .of{font-size:11px; color:var(--ink-dim);}
+
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:var(--s4); margin-bottom:var(--s3);}
+.panel h4{font-family:var(--font-head); font-size:13px; letter-spacing:.09em; text-transform:uppercase; margin:0 0 var(--s3); color:var(--ink-soft);}
+.sinopsis{font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0;}
+
+.btn{
+  display:block; width:100%; text-align:center;
+  font-family:var(--font-head); font-size:15px; letter-spacing:.1em; text-transform:uppercase;
+  padding:14px; border:0; border-radius:var(--r); cursor:pointer;
+  background:var(--neon); color:#fff;
+  box-shadow:0 0 0 1px rgba(255,46,136,.5), 0 8px 24px rgba(255,46,136,.3);
+}
+.btn.ghost{background:transparent; color:var(--ink-soft); border:1px solid var(--line); box-shadow:none; font-size:12px; padding:11px;}
+
+.stars{display:flex; gap:6px; margin-bottom:var(--s3);}
+.stars svg{width:30px; height:30px; color:var(--line);}
+.stars svg.on{color:var(--amber); filter:drop-shadow(0 0 7px rgba(255,182,39,.55));}
+
+.opinion{display:flex; gap:var(--s3); padding:var(--s3) 0; border-top:1px solid var(--line);}
+.av{width:30px; height:30px; border-radius:var(--r-sm); display:grid; place-items:center; font-weight:800; font-size:13px; color:#fff; flex:0 0 auto;}
+.opinion .who{font-size:13px; font-weight:700;}
+.opinion .txt{font-size:13px; color:var(--ink-soft); margin:3px 0 0;}
+.mini-stars{color:var(--amber); font-size:11px; letter-spacing:1px;}
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:50;
+  display:grid; grid-template-columns:repeat(5,1fr);
+  background:rgba(12,7,21,.93); backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  padding:9px 0 calc(9px + env(safe-area-inset-bottom));
+}
+.nav a{display:flex; flex-direction:column; align-items:center; gap:4px; font-size:9.5px;
+  font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-dim); position:relative;}
+.nav a svg{width:21px; height:21px;}
+.nav a.on{color:var(--neon);}
+.nav a.on svg{filter:drop-shadow(0 0 7px rgba(255,46,136,.75));}
+.nav .pill{
+  width:46px; height:46px; margin-top:-14px; border-radius:var(--r);
+  background:var(--neon); color:#fff; display:grid; place-items:center;
+  box-shadow:0 0 18px rgba(255,46,136,.55);
+}
+.nav .pill svg{width:24px; height:24px;}
+
+/* ---------- utilidades de la muestra ---------- */
+.switcher{display:flex; gap:var(--s2); margin-bottom:var(--s5);}
+.switcher button{
+  flex:1; padding:9px; border-radius:var(--r); border:1px solid var(--line);
+  background:var(--surface); color:var(--ink-soft);
+  font-family:var(--font-head); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+}
+.switcher button[aria-pressed="true"]{background:var(--neon-2); border-color:var(--neon-2); color:#06212A;}
+.vista{display:none;} .vista.on{display:block;}
+.nota{font-size:11px; color:var(--ink-dim); text-align:center; margin:var(--s5) 0 0; line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="switcher">
+    <button data-v="home" aria-pressed="true">Inicio</button>
+    <button data-v="cat" aria-pressed="false">Catálogo</button>
+    <button data-v="ficha" aria-pressed="false">Ficha</button>
+  </div>
+
+  <!-- ============ INICIO ============ -->
+  <div class="vista on" id="v-home">
+    <div class="top">
+      <div class="logo">Robflix</div>
+      <div class="top-actions">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="dot">3</span></button>
+      </div>
+    </div>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input placeholder="Buscar en las estanterías…">
+    </div>
+
+    <div class="pedidos">
+      <span class="t">¿No está? Pedila</span>
+      <span class="n">2 en cola</span>
+    </div>
+
+    <div class="row-head"><h2>Acaba de <em>entrar</em></h2><a href="#">Ver todo →</a></div>
+    <div class="rail" id="rail1"></div>
+
+    <div class="row-head"><h2>Lo que <em>votó la banda</em></h2><a href="#">Ver todo →</a></div>
+    <div class="rail" id="rail2"></div>
+
+    <div class="row-head"><h2>Nadie la <em>estrenó</em></h2><a href="#">Ver todo →</a></div>
+    <div class="rail" id="rail3"></div>
+  </div>
+
+  <!-- ============ CATÁLOGO ============ -->
+  <div class="vista" id="v-cat">
+    <div class="top"><div class="logo">Robflix</div></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input placeholder="Buscar en las estanterías…">
+    </div>
+    <div class="chips">
+      <button class="chip" aria-pressed="true">Todas</button>
+      <button class="chip" aria-pressed="false">Nuevas</button>
+      <button class="chip" aria-pressed="false">Votadas</button>
+      <button class="chip" aria-pressed="false">Sin estrenar</button>
+      <button class="chip" aria-pressed="false">Series</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- ============ FICHA ============ -->
+  <div class="vista" id="v-ficha">
+    <div class="hero">
+      <div class="poster"><div class="ph">🎬</div></div>
+      <div class="hero-info">
+        <h1>Blade Runner</h1>
+        <div class="sub">1982 · Ciencia ficción · 117 min</div>
+        <span class="stamp">● En Robflix</span>
+        <div class="score"><span class="big">4,5</span><span class="of">de la banda · 4 votos</span></div>
+      </div>
+    </div>
+
+    <button class="btn">▶ Ponela en la tele</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost">La recomendó Leo · ver ficha</button>
+
+    <div class="panel" style="margin-top:16px">
+      <h4>De qué va</h4>
+      <p class="sinopsis">En un Los Ángeles perpetuamente lluvioso, un cazador de replicantes retirado vuelve al trabajo para dar caza a cuatro androides fugados.</p>
+    </div>
+
+    <div class="panel">
+      <h4>Tu voto</h4>
+      <div class="stars">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="on"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" class="on"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" class="on"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" class="on"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
+      </div>
+      <button class="btn">Guardar</button>
+    </div>
+
+    <div class="panel">
+      <h4>Lo que dice la banda</h4>
+      <div class="opinion">
+        <div class="av" style="background:#FF2E88">L</div>
+        <div><div class="who">Leo <span class="mini-stars">★★★★★</span></div><p class="txt">La mejor del mundo, no se discute.</p></div>
+      </div>
+      <div class="opinion">
+        <div class="av" style="background:#21E5FF; color:#06212A">A</div>
+        <div><div class="who">Ana <span class="mini-stars">★★★★☆</span></div><p class="txt">Me dormí la primera vez. La segunda, enorme.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="nota">Muestra estática · solo para mirar, no funciona nada<br>Tocá Inicio / Catálogo / Ficha arriba</p>
+</div>
+
+<nav class="nav">
+  <a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Robflix</a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>Recos</a>
+  <a href="#"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.5"/></svg>Listas</a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Socio</a>
+</nav>
+
+<script>
+/* Datos de mentira solo para que se vea el ritmo de la rejilla. */
+const PELIS = [
+  ['Blade Runner','1982','4,5','nueva'], ['Los Cazafantasmas','1984','4,0',''],
+  ['Alien','1979','5,0','rec'], ['Regreso al futuro','1985','4,5','mia'],
+  ['Mad Max 2','1981','3,5',''], ['La cosa','1982','4,5','nueva'],
+  ['Depredador','1987','4,0',''], ['Terminator','1984','4,5','rec'],
+  ['Gremlins','1984','3,0',''], ['Dentro del laberinto','1986','3,5','mia'],
+  ['Top Gun','1986','3,0',''], ['Único testigo','1985','4,0',''],
+];
+const card = (p) => `
+  <a class="card" href="#">
+    <div class="poster">
+      <div class="ph">📼</div>
+      ${p[3]==='nueva'?'<span class="tag nueva">Nueva</span>':''}
+      ${p[3]==='rec'?'<span class="tag rec">Recomendada</span>':''}
+      ${p[3]==='mia'?'<span class="tag mia">★ '+p[2]+'</span>':''}
+    </div>
+    <h3>${p[0]}</h3>
+    <div class="meta">${p[1]} · <b>★ ${p[2]}</b></div>
+  </a>`;
+document.getElementById('rail1').innerHTML = PELIS.slice(0,6).map(card).join('');
+document.getElementById('rail2').innerHTML = PELIS.slice(3,9).map(card).join('');
+document.getElementById('rail3').innerHTML = PELIS.slice(6,12).map(card).join('');
+document.getElementById('grid').innerHTML  = PELIS.map(card).join('');
+
+document.querySelectorAll('.switcher button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.switcher button').forEach(x => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    document.querySelectorAll('.vista').forEach(v => v.classList.remove('on'));
+    document.getElementById('v-' + b.dataset.v).classList.add('on');
+    window.scrollTo(0,0);
+  });
+});
+</script>
+</body>
+</html>
