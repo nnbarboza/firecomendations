@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#17120D">
+<meta name="theme-color" content="#D8C3A0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!-- translucent: el contenido pasa por debajo de la barra de estado, que es lo
      que permite que las bandas lleguen hasta arriba del todo -->
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <title>Robflix — muestra de diseño</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +30,7 @@
   --naranja:  #F7830B;
   --amarillo: #FDCE1A;
   --verde:    #2E8B57;
+  --tostado:  #D8C3A0;   /* marrón claro de la cabecera */
 
   --tx:       #F3E7D2;
   --tx-dim:   #A89480;
@@ -69,24 +70,27 @@ a{color:inherit; text-decoration:none;}
 .wrap{position:relative; z-index:3; padding:0 var(--s4); max-width:540px; margin:0 auto;}
 
 /* ================= CABECERA ================= */
-/* Tres bandas del MISMO alto que arrancan en el pixel 0. La primera se come
-   la barra de estado, así que su altura incluye el safe-area: si no, quedaba
-   un bloque rojo suelto encima que no ligaba con las otras dos. */
-.cabecera{position:relative; z-index:4;}
+/* Franja de color propio que sube hasta el pixel 0, el logo calado encima y
+   un filete de tres colores que corta contra el oscuro de la app. */
+.cabecera{position:relative; z-index:4; background:var(--tostado);}
 .marca{display:flex; justify-content:center;
-  padding:calc(env(safe-area-inset-top) + 6px) 0 0; margin-bottom:-6px;}
-.marca img{width:min(78%, 330px); display:block;}
+  padding:calc(env(safe-area-inset-top) + 14px) var(--s4) 14px;}
+.marca img{width:min(68%, 290px); display:block;}
+.filete{display:flex; height:6px;}
+.filete i{flex:1;}
+.filete i:nth-child(1){background:var(--amarillo);}
+.filete i:nth-child(2){background:var(--naranja);}
+.filete i:nth-child(3){background:var(--rojo);}
 
-/* Fila de socio: le da aire al logo y aloja el botón de actualizar, que
-   colgado sobre las bandas quedaba pegado. */
 .socio{
   display:flex; align-items:center; gap:var(--s3);
   max-width:540px; margin:var(--s5) auto 0; padding:0 var(--s4);
 }
-.socio .n{flex:1; min-width:0; font-size:10.5px; font-weight:800; letter-spacing:.14em;
+.socio .n{flex:0 0 auto; font-size:10.5px; font-weight:800; letter-spacing:.14em;
   text-transform:uppercase; color:var(--tx-dim2);}
 .socio .n b{color:var(--tx-dim); font-weight:800;}
 .socio .raya{flex:1; height:1px; background:rgba(243,231,210,.13);}
+
 /* El actualizar vive en el pie, junto a la versión. Arriba estorbaba. */
 .pie{text-align:center; margin-top:var(--s6); padding-top:var(--s5);
   border-top:1px solid rgba(243,231,210,.09);}
@@ -98,10 +102,10 @@ a{color:inherit; text-decoration:none;}
   letter-spacing:.12em; text-transform:uppercase; padding:9px 18px;
 }
 .btn-refrescar svg{width:14px; height:14px;}
-.pie .legal{margin:var(--s4) 0 0; font-size:9.5px; line-height:1.7;
-  letter-spacing:.1em; text-transform:uppercase; color:var(--tx-dim2);}
 .btn-refrescar.girando svg{animation:giro 1s cubic-bezier(.5,0,.5,1) infinite;}
 @keyframes giro{to{transform:rotate(360deg);}}
+.pie .legal{margin:var(--s4) 0 0; font-size:9.5px; line-height:1.7;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--tx-dim2);}
 
 /* ================= ICONOS PROPIOS ================= */
 /* El PNG se pinta encima del SVG. Si el archivo no existe, se oculta solo y
@@ -200,42 +204,15 @@ a{color:inherit; text-decoration:none;}
   font-weight:800; font-size:11px; color:#fff; flex:0 0 auto;
   box-shadow:0 0 0 1.5px rgba(35,16,12,.55);}
 
-/* ================= RECOMENDAR ================= */
-.recomendar{
-  position:relative; display:flex; align-items:center; gap:var(--s3); width:100%;
-  background:linear-gradient(135deg, var(--rojo), var(--rojo-osc));
-  border:0; border-radius:var(--r); padding:var(--s4);
-  color:#fff; text-align:left; margin-top:var(--s5); overflow:hidden;
-  box-shadow:0 7px 18px rgba(0,0,0,.5);
-  transition:transform .18s cubic-bezier(.2,.9,.3,1.2);
-  font-family:var(--ui);
-}
-.recomendar:active{transform:translateY(2px) scale(.99);}
-.recomendar::after{content:''; position:absolute; inset:0; pointer-events:none;
-  background-image:url('img/tex-grano.png'); background-size:220px;
-  mix-blend-mode:overlay; opacity:.3;}
-.recomendar .t{flex:1; position:relative; z-index:1;}
-.recomendar .t b{display:block; font-family:var(--head); font-style:italic; font-weight:800; font-size:19px;}
-.recomendar .t span{font-size:12.5px; opacity:.85;}
-.recomendar .mas{position:relative; z-index:1; width:36px; height:36px; border-radius:9px; flex:0 0 auto;
-  background:rgba(255,255,255,.18); display:grid; place-items:center;
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);}
-
 /* ================= CHIMENTOS ================= */
 /* Ticket de la caja: papel crema, filetes de puntos y borde inferior dentado.
    Probé una variante con carátulas y perdió: el papel es lo que lo salva de
    parecer un registro. */
 .ticket{
   position:relative; background:var(--paper); color:var(--ink);
-  border-radius:10px 10px 0 0; padding:var(--s4) var(--s4) var(--s5);
+  border-radius:12px; padding:var(--s4);
   box-shadow:0 10px 26px rgba(0,0,0,.55);
-  transform:rotate(-.5deg);
-  -webkit-mask:
-    linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
-    radial-gradient(8px 9px at 8px -1px, transparent 0 8px, #000 8.5px) bottom left/16px 9px repeat-x;
-  mask:
-    linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,
-    radial-gradient(8px 9px at 8px -1px, transparent 0 8px, #000 8.5px) bottom left/16px 9px repeat-x;
+  transform:rotate(-.4deg);
 }
 .ticket::before{content:''; position:absolute; inset:0; pointer-events:none;
   background-image:url('img/tex-carton.png'); background-size:300px;
@@ -264,10 +241,9 @@ a{color:inherit; text-decoration:none;}
 /* ---- tarjeta de recomendar, debajo de los chimentos ---- */
 .cta{
   position:relative; display:flex; align-items:center; gap:var(--s3); width:100%;
-  background:linear-gradient(135deg, var(--rojo), var(--rojo-osc));
-  border:0; border-radius:var(--r); padding:var(--s4); margin-top:var(--s5);
-  color:#fff; text-align:left; overflow:hidden; font-family:var(--ui);
-  box-shadow:0 7px 18px rgba(0,0,0,.5);
+  background:var(--night-2); border:2px dashed rgba(253,206,26,.5);
+  border-radius:var(--r); padding:var(--s4); margin-top:var(--s5);
+  color:var(--tx); text-align:left; overflow:hidden; font-family:var(--ui);
   transition:transform .18s cubic-bezier(.2,.9,.3,1.2);
 }
 .cta:active{transform:translateY(2px) scale(.99);}
@@ -275,12 +251,10 @@ a{color:inherit; text-decoration:none;}
   background-image:url('img/tex-grano.png'); background-size:220px;
   mix-blend-mode:overlay; opacity:.3;}
 .cta .t{flex:1; position:relative; z-index:1;}
-.cta .t b{display:block; font-family:var(--head); font-style:italic; font-weight:800; font-size:19px;}
-.cta .t span{font-size:12.5px; opacity:.85;}
-.cta .mas{position:relative; z-index:1; width:38px; height:38px; border-radius:10px; flex:0 0 auto;
-  background:rgba(255,255,255,.18); display:grid; place-items:center; padding:7px;
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);}
-.cta .mas img{width:100%; height:100%; object-fit:contain; filter:brightness(0) invert(1);}
+.cta .t b{display:block; font-family:var(--head); font-style:italic; font-weight:800;
+  font-size:19px; color:var(--amarillo);}
+.cta .t span{font-size:12.5px; color:var(--tx-dim);}
+.cta svg{color:var(--amarillo);}
 
 /* ================= NAV ================= */
 /* Tarjeta que asoma desde abajo: ancho completo, pegada al borde,
@@ -354,12 +328,14 @@ a{color:inherit; text-decoration:none;}
 <body>
 
 <header class="cabecera">
-  <div class="marca"><img src="img/logo-robflix.png?v=7" alt="Robflix"></div>
-  <div class="socio">
+  <div class="marca"><img src="img/logo-robflix.png?v=8" alt="Robflix"></div>
+  <div class="filete"><i></i><i></i><i></i></div>
+</header>
+
+<div class="socio">
     <span class="n">Socio Nº 004 · <b>Nico</b></span>
     <span class="raya"></span>
-  </div>
-</header>
+</div>
 
 <div class="wrap">
 
@@ -390,7 +366,6 @@ a{color:inherit; text-decoration:none;}
     </div>
 
     <button class="cta">
-      <span class="mas"><img src="img/iconos/mas.png" alt=""></span>
       <span class="t"><b>¿Viste algo bueno?</b><span>Recomendalo al grupo</span></span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
