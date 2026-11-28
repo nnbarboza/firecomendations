@@ -783,6 +783,104 @@
       color: #5C3E0A;
     }
     
+    .home-amigos {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface);
+      border-radius: 14px; padding: 14px var(--s-4);
+      box-shadow: var(--shadow-soft);
+      margin-top: var(--s-5);
+      font-size: 14px; font-weight: 600; color: var(--ink);
+      text-decoration: none;
+    }
+    .rfx-mini { flex: 0 0 96px; width: 96px; text-decoration: none; }
+
+    /* ========== ROBFLIX ========== */
+    .rfx-search {
+      position: relative;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--gray-100);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: var(--s-3);
+    }
+    .rfx-search svg { width: 18px; height: 18px; color: var(--ink-soft); flex-shrink: 0; }
+    .rfx-search input {
+      flex: 1; min-width: 0;
+      border: 0; background: transparent; outline: none;
+      font-size: 15px; font-family: inherit; color: var(--ink);
+      -webkit-appearance: none;
+    }
+    .rfx-search input::-webkit-search-cancel-button { display: none; }
+    .rfx-search button {
+      border: 0; background: transparent; color: var(--ink-soft);
+      font-size: 15px; cursor: pointer; padding: 0 4px;
+    }
+
+    .rfx-pedidos-cta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #1F1B1B; color: #fff;
+      border-radius: 14px; padding: 12px var(--s-4);
+      font-size: 14px; font-weight: 600;
+      margin-bottom: var(--s-3);
+      text-decoration: none;
+    }
+    .rfx-pedidos-cta .rfx-count {
+      background: rgba(255,255,255,.18);
+      border-radius: 999px; padding: 2px 10px;
+      font-size: 11px; font-weight: 700;
+    }
+
+    .rfx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-3);
+    }
+    @media (max-width: 360px) { .rfx-grid { grid-template-columns: repeat(2, 1fr); } }
+    .rfx-card { display: block; text-decoration: none; min-width: 0; }
+    .rfx-poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--gray-100);
+      box-shadow: var(--shadow-soft);
+    }
+    .rfx-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rfx-poster-ph {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+    .rfx-tag {
+      position: absolute; left: 5px;
+      font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
+      padding: 3px 6px; border-radius: 6px;
+      white-space: nowrap;
+    }
+    .rfx-tag.nueva { top: 5px; background: #E5484D; color: #fff; }
+    .rfx-tag.mia   { bottom: 5px; background: rgba(0,0,0,.72); color: #fff; }
+    .rfx-tag.rec   { top: 5px; right: 5px; left: auto; background: var(--c-action); color: #fff; }
+    .rfx-card-title {
+      font-size: 12px; font-weight: 600; color: var(--ink);
+      margin-top: 6px; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .rfx-card-meta { font-size: 10px; color: var(--ink-soft); margin-top: 2px; }
+
+    .rfx-hero { display: flex; gap: var(--s-4); margin-bottom: var(--s-4); }
+    .rfx-hero-poster {
+      width: 120px; flex-shrink: 0;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px; object-fit: cover;
+      background: var(--gray-100);
+      box-shadow: var(--shadow-soft);
+    }
+    .rfx-hero-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+    .rfx-hero-line { font-size: 13px; color: var(--ink-soft); }
+    .rfx-hero-line strong { color: var(--ink); }
+
     /* ========== COLECCIONES ========== */
     .col-list { display: flex; flex-direction: column; gap: var(--s-3); }
     .col-card {
@@ -1501,6 +1599,49 @@
         <a href="#/novedades">Ver todas <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
       </div>
       <div class="recs-carousel" id="recsRow"></div>
+
+      <div class="section-head" style="margin-top: var(--s-5);">
+        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg> Nuevo en Robflix</h2>
+        <a href="#/robflix">Ver todo <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
+      </div>
+      <div class="recs-carousel" id="rfxRow"></div>
+
+      <a href="#/bromendators" class="home-amigos">
+        <span>👥 Los amigos</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+    </section>
+
+    <section class="screen" id="screen-robflix">
+      <header class="screen-header">
+        <div class="title-block">
+          <h1>Robflix</h1>
+          <p id="robflixSubtitle"></p>
+        </div>
+      </header>
+      <div id="robflixContent"></div>
+    </section>
+
+    <section class="screen" id="screen-peli">
+      <header class="screen-header">
+        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="title-block">
+          <h1 id="peliTitle">Película</h1>
+          <p id="peliMeta"></p>
+        </div>
+      </header>
+      <div id="peliContent"></div>
+    </section>
+
+    <section class="screen" id="screen-pedidos">
+      <header class="screen-header">
+        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="title-block">
+          <h1>Pedidos</h1>
+          <p id="pedidosSubtitle"></p>
+        </div>
+      </header>
+      <div id="pedidosContent"></div>
     </section>
 
     <section class="screen" id="screen-colecciones">
@@ -1727,9 +1868,10 @@
       </a>
       <span class="nav-cta-label">Recomendar</span>
     </div>
-    <a href="#/bromendators" class="nav-item" data-screen="bromendators">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15 20c0-2.5 2-5 5-5"/></svg>
-      Amigos
+    <a href="#/robflix" class="nav-item" data-screen="robflix">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+      Robflix
+      <span class="nav-dot" id="navDotRfx" style="display:none;"></span>
     </a>
     <a href="#/perfil" class="nav-item" data-screen="perfil">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
@@ -1739,7 +1881,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '0.7.0';
+    const APP_VERSION = '0.8.0';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -1752,7 +1894,8 @@
     /* ========== STATE ========== */
     const state = {
       currentUser: null,
-      data: { usuarios: [], recomendaciones: [], valoraciones: [], reacciones: [], consumido: [], intereses: [], colecciones: [], coleccionItems: [], coleccionVotos: [] },
+      data: { usuarios: [], recomendaciones: [], valoraciones: [], reacciones: [], consumido: [], intereses: [], colecciones: [], coleccionItems: [], coleccionVotos: [],
+             catalogo: [], pedidos: [], pedidoApoyos: [] },
       formNew: { categoria: null, subcategoria: null },
     };
 
@@ -1795,7 +1938,8 @@
     /* Unico sitio donde se decide que tablas existen. Si el backend no manda una,
        se rellena con [] en vez de dejar un undefined que mata la app entera. */
     const TABLAS = ['usuarios', 'recomendaciones', 'valoraciones', 'reacciones', 'consumido', 'intereses',
-                    'colecciones', 'coleccionItems', 'coleccionVotos'];
+                    'colecciones', 'coleccionItems', 'coleccionVotos',
+                    'catalogo', 'pedidos', 'pedidoApoyos'];
     function normalizar(d) {
       const out = {};
       const src = d || {};
@@ -2200,6 +2344,10 @@
       // no de Novedades: Novedades vive en la campana del home.
       const navDot = document.getElementById('navDot');
       if (navDot) navDot.style.display = coleccionesPendientes().length > 0 ? 'block' : 'none';
+
+      // El de Robflix se enciende si Rob bajó algo desde la última vez que miraste.
+      const navRfx = document.getElementById('navDotRfx');
+      if (navRfx) navRfx.style.display = catNuevasSinVer() > 0 ? 'block' : 'none';
     }
 
     function unreadCountForCategory(categoria) {
@@ -2381,11 +2529,15 @@
         case 'categoria':    renderCategoria(param); break;
         case 'novedades':    renderNovedades(); break;
         case 'colecciones':  renderColecciones(); break;
+        case 'robflix':      renderRobflix(); break;
+        case 'peli':         renderPeli(param); break;
+        case 'pedidos':      renderPedidos(); break;
         case 'coleccion':    renderColeccion(param); break;
         case 'rec':          renderRecDetail(param); break;
         case 'bromendator':  renderBromendator(param); break;
       }
       if (screen === 'novedades') marcarNovedadesVistas();
+      if (screen === 'robflix') marcarRobflixVisto();
       updateBell();
       updateCategoryBadges();
       if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2402,6 +2554,30 @@
       row.innerHTML = recs.length
         ? recs.map(recCardHTML).join('')
         : `<div style="flex:1; color:var(--ink-soft); font-size:14px; padding:var(--s-3) 0;">Aún no hay recomendaciones. ¡Sé el primero! 🎉</div>`;
+
+      // Lo último que bajó Rob. Es el gancho para entrar: cambia solo, sin que
+      // nadie del grupo tenga que hacer nada.
+      const rfxRow = document.getElementById('rfxRow');
+      if (rfxRow) {
+        const ultimas = catalogo()
+          .slice()
+          .sort((a, b) => new Date(b.añadida_en || 0) - new Date(a.añadida_en || 0))
+          .slice(0, 10);
+        rfxRow.innerHTML = ultimas.length
+          ? ultimas.map(c => `
+              <a href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}" class="rfx-mini">
+                <div class="rfx-poster">
+                  ${isTrustedImgUrl(c.poster)
+                    ? `<img src="${escapeHTML(c.poster)}" alt="" loading="lazy">`
+                    : `<span class="rfx-poster-ph">${c.tipo === 'serie' ? '📺' : '🎬'}</span>`}
+                  ${catEsNuevo(c) ? '<span class="rfx-tag nueva">Nueva</span>' : ''}
+                </div>
+                <div class="rfx-card-title">${escapeHTML(c.titulo)}</div>
+              </a>
+            `).join('')
+          : `<div style="flex:1; color:var(--ink-soft); font-size:14px; padding:var(--s-3) 0;">Catálogo sin sincronizar todavía.</div>`;
+      }
+
       updateBell();
       updateCategoryBadges();
     }
@@ -2873,6 +3049,568 @@
     }
     window.toggleInteresa = toggleInteresa;
     
+    /* ========== ROBFLIX ==========
+       El Plex del grupo dentro de la app. El catálogo se sincroniza una vez al
+       día al Sheet (hoja `Catalogo`), así que aquí no se llama a Plex nunca:
+       abre al instante y funciona aunque el servidor esté apagado.
+
+       Decisiones de producto (de Nico):
+        - Valorar una peli del catálogo NO la mete en el muro de recomendaciones.
+          Se ve al abrirla en Robflix. El muro es solo para lo que alguien
+          recomienda de verdad.
+        - Las valoraciones del catálogo reutilizan la tabla de siempre con el id
+          `plex_<tmdb_id>`: así "lo que valoré" sigue funcionando sin inventar
+          una segunda tabla paralela.
+        - Los pedidos se cierran solos cuando el sync ve la peli en el catálogo.
+          Rob no tiene que marcar nada. */
+
+    const PLEX_MACHINE_ID = 'c8bcbd9a4f7a00322a5f7966ae71ba7f6b90ef6c';
+    const CAT_NUEVO_MS = 30 * 24 * 60 * 60 * 1000;   // "añadida hace poco"
+    const CAT_PAGINA = 24;                            // cuántas pinta de golpe
+
+    function catalogo()      { return state.data.catalogo || []; }
+    function pedidos()       { return state.data.pedidos || []; }
+    function pedidoApoyos()  { return state.data.pedidoApoyos || []; }
+
+    /* Las valoraciones del catálogo viven con este id. Un único sitio donde se
+       decide el formato: si cambia, cambia aquí y nada más. */
+    function catRatingId(tmdbId) { return 'plex_' + tmdbId; }
+
+    function catById(tmdbId) {
+      return catalogo().find(c => String(c.tmdb_id) === String(tmdbId));
+    }
+    function catEsNuevo(c) {
+      const t = new Date(c.añadida_en).getTime();
+      return !isNaN(t) && (Date.now() - t) < CAT_NUEVO_MS;
+    }
+    /* ¿Alguien del grupo recomendó esta peli? Sirve para enlazar la ficha del
+       catálogo con la recomendación y no tener dos sitios desconectados. */
+    function recDeTmdb(tmdbId) {
+      if (!tmdbId) return null;
+      return state.data.recomendaciones.find(r =>
+        String(r.tmdb_id || '') === String(tmdbId) &&
+        (r.categoria === 'peliculas' || r.categoria === 'series'));
+    }
+    function plexUrl(plexKey) {
+      return 'https://app.plex.tv/desktop/#!/server/' + PLEX_MACHINE_ID +
+             '/details?key=' + encodeURIComponent('/library/metadata/' + plexKey);
+    }
+
+    /* Normaliza para buscar: sin tildes, sin signos, minúsculas. Así "el padrino"
+       encuentra "El Padrino" y "wall-e" encuentra "WALL·E". */
+    function normTexto(t) {
+      return String(t || '').toLowerCase()
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    /* Títulos que Rob bajó desde la última vez que entré en Robflix.
+       Un único timestamp en localStorage: con un set de ids ya nos quemamos
+       en Novedades, no se sincronizaba y no era fiable. */
+    function rfxSeenKey() { return `br_rfx_seen_${state.currentUser}`; }
+    function catNuevasSinVer() {
+      if (!state.currentUser) return 0;
+      const visto = parseInt(localStorage.getItem(rfxSeenKey()) || '0', 10) || 0;
+      // La primera vez no marcamos 155 como "nuevas": se toma la ventana normal.
+      const corte = visto || (Date.now() - CAT_NUEVO_MS);
+      return catalogo().filter(c => {
+        const t = new Date(c.añadida_en).getTime();
+        return !isNaN(t) && t > corte;
+      }).length;
+    }
+    function marcarRobflixVisto() {
+      try { localStorage.setItem(rfxSeenKey(), String(Date.now())); } catch {}
+      setTimeout(() => {
+        const d = document.getElementById('navDotRfx');
+        if (d) d.style.display = 'none';
+      }, 0);
+    }
+
+    function catAvg(tmdbId)    { return getRecAvgRating(catRatingId(tmdbId)); }
+    function catVals(tmdbId)   { return getRecValoraciones(catRatingId(tmdbId)); }
+    function catMiNota(tmdbId) { return getMyRating(catRatingId(tmdbId)); }
+
+    /* ---------- LISTADO ---------- */
+    function renderRobflix() {
+      const cat = catalogo();
+      const q = state.robflixQuery || '';
+      const filtro = state.robflixFiltro || 'todas';
+      const content = document.getElementById('robflixContent');
+
+      const abiertos = pedidos().filter(p => String(p.estado || 'abierto') !== 'cerrado');
+      document.getElementById('robflixSubtitle').textContent =
+        cat.length ? `${cat.length} títulos en el Plex del grupo` : 'Catálogo todavía sin sincronizar';
+
+      if (!cat.length) {
+        content.innerHTML = emptyStateHTML('🎬', 'Catálogo vacío',
+          'El sync todavía no corrió. Si acabás de montarlo, ejecutá syncRobflix en Apps Script.');
+        return;
+      }
+
+      // --- filtros ---
+      let lista = cat.slice();
+      if (filtro === 'pelis')   lista = lista.filter(c => c.tipo !== 'serie');
+      if (filtro === 'series')  lista = lista.filter(c => c.tipo === 'serie');
+      if (filtro === 'nuevas')  lista = lista.filter(catEsNuevo);
+      if (filtro === 'sinver')  lista = lista.filter(c => !catVals(c.tmdb_id).length);
+      if (filtro === 'top')     lista = lista.filter(c => catVals(c.tmdb_id).length > 0);
+
+      if (q) {
+        const nq = normTexto(q);
+        lista = lista.filter(c => normTexto(c.titulo).indexOf(nq) !== -1);
+      }
+
+      // Orden: las valoradas por nota, el resto por fecha de llegada.
+      if (filtro === 'top') {
+        lista.sort((a, b) => catAvg(b.tmdb_id) - catAvg(a.tmdb_id));
+      } else {
+        lista.sort((a, b) => new Date(b.añadida_en || 0) - new Date(a.añadida_en || 0));
+      }
+
+      const mostrar = state.robflixMostrar || CAT_PAGINA;
+      const trozo = lista.slice(0, mostrar);
+
+      const filtros = [
+        { key: 'todas',  label: 'Todas' },
+        { key: 'nuevas', label: 'Nuevas' },
+        { key: 'top',    label: 'Valoradas' },
+        { key: 'sinver', label: 'Sin estrenar' },
+        { key: 'pelis',  label: 'Pelis' },
+        { key: 'series', label: 'Series' },
+      ];
+
+      content.innerHTML = `
+        <div class="rfx-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="rfxQuery" placeholder="Buscar en Robflix…" value="${escapeHTML(q)}" autocomplete="off">
+          ${q ? '<button type="button" id="rfxClear" aria-label="Limpiar">✕</button>' : ''}
+        </div>
+
+        <a href="#/pedidos" class="rfx-pedidos-cta">
+          <span>🙏 Pedir una peli</span>
+          ${abiertos.length ? `<span class="rfx-count">${abiertos.length} pendiente${abiertos.length === 1 ? '' : 's'}</span>` : ''}
+        </a>
+
+        <div class="estado-seg" id="rfx-filtros">
+          ${filtros.map(f => `<button type="button" data-f="${f.key}" aria-pressed="${filtro === f.key}">${f.label}</button>`).join('')}
+        </div>
+
+        ${trozo.length ? `
+          <div class="rfx-grid">${trozo.map(catCardHTML).join('')}</div>
+          ${lista.length > trozo.length
+            ? `<button class="btn-ghost" id="rfxMas" style="width:100%; margin-top:var(--s-4);">Ver más (${lista.length - trozo.length})</button>`
+            : ''}
+        ` : `<p style="text-align:center; color:var(--ink-soft); padding:var(--s-5) var(--s-3); font-size:14px;">
+              ${q ? `Nada con “${escapeHTML(q)}”. <a href="#/pedidos">¿La pedís?</a>` : 'Nada con este filtro.'}
+             </p>`}
+      `;
+
+      // El buscador no re-pinta en cada tecla: solo filtra la rejilla, para no
+      // perder el foco del teclado en el móvil.
+      const input = document.getElementById('rfxQuery');
+      if (input) {
+        input.addEventListener('input', () => {
+          state.robflixQuery = input.value;
+          state.robflixMostrar = CAT_PAGINA;
+          clearTimeout(state._rfxTimer);
+          state._rfxTimer = setTimeout(() => {
+            renderRobflix();
+            const nuevo = document.getElementById('rfxQuery');
+            if (nuevo) { nuevo.focus(); nuevo.setSelectionRange(nuevo.value.length, nuevo.value.length); }
+          }, 220);
+        });
+      }
+      const clear = document.getElementById('rfxClear');
+      if (clear) clear.addEventListener('click', () => {
+        state.robflixQuery = '';
+        state.robflixMostrar = CAT_PAGINA;
+        renderRobflix();
+      });
+      content.querySelectorAll('#rfx-filtros button').forEach(b => {
+        b.addEventListener('click', () => {
+          state.robflixFiltro = b.dataset.f;
+          state.robflixMostrar = CAT_PAGINA;
+          renderRobflix();
+        });
+      });
+      const mas = document.getElementById('rfxMas');
+      if (mas) mas.addEventListener('click', () => {
+        state.robflixMostrar = mostrar + CAT_PAGINA;
+        renderRobflix();
+      });
+    }
+
+    function catCardHTML(c) {
+      const avg = catAvg(c.tmdb_id);
+      const nVals = catVals(c.tmdb_id).length;
+      const mia = catMiNota(c.tmdb_id);
+      const rec = recDeTmdb(c.tmdb_id);
+      return `
+        <a href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}" class="rfx-card">
+          <div class="rfx-poster">
+            ${isTrustedImgUrl(c.poster)
+              ? `<img src="${escapeHTML(c.poster)}" alt="" loading="lazy">`
+              : `<span class="rfx-poster-ph">${c.tipo === 'serie' ? '📺' : '🎬'}</span>`}
+            ${catEsNuevo(c) ? '<span class="rfx-tag nueva">Nueva</span>' : ''}
+            ${mia ? `<span class="rfx-tag mia">★ ${parseFloat(mia.estrellas)}</span>` : ''}
+            ${rec ? '<span class="rfx-tag rec">Recomendada</span>' : ''}
+          </div>
+          <div class="rfx-card-title">${escapeHTML(c.titulo)}</div>
+          <div class="rfx-card-meta">
+            ${c['año'] ? escapeHTML(String(c['año'])) : ''}
+            ${nVals ? ` · ★ ${avg.toFixed(1)} (${nVals})` : ''}
+          </div>
+        </a>
+      `;
+    }
+
+    /* ---------- FICHA ---------- */
+    function renderPeli(clave) {
+      const c = catById(clave) || catalogo().find(x => String(x.plex_key) === String(clave));
+      const content = document.getElementById('peliContent');
+      if (!c) {
+        document.getElementById('peliTitle').textContent = 'No encontrada';
+        content.innerHTML = emptyStateHTML('❓', 'No está en el catálogo', 'Puede que Rob la haya quitado.');
+        return;
+      }
+
+      const ratingId = catRatingId(c.tmdb_id);
+      const vals = catVals(c.tmdb_id);
+      const avg = catAvg(c.tmdb_id);
+      const mia = catMiNota(c.tmdb_id);
+      const rec = recDeTmdb(c.tmdb_id);
+
+      document.getElementById('peliTitle').textContent = c.titulo;
+      document.getElementById('peliMeta').textContent =
+        [c.tipo === 'serie' ? 'Serie' : 'Película', c['año'], c.generos].filter(Boolean).join(' · ');
+
+      content.innerHTML = `
+        <div class="rfx-hero">
+          ${isTrustedImgUrl(c.poster)
+            ? `<img src="${escapeHTML(c.poster)}" alt="" class="rfx-hero-poster">`
+            : `<div class="rfx-hero-poster rfx-poster-ph">${c.tipo === 'serie' ? '📺' : '🎬'}</div>`}
+          <div class="rfx-hero-info">
+            <div class="robflix-badge"><span class="dot"></span>En Robflix</div>
+            ${c.duracion ? `<div class="rfx-hero-line">${c.duracion} min</div>` : ''}
+            ${c.nota_tmdb ? `<div class="rfx-hero-line">TMDb ${escapeHTML(String(c.nota_tmdb))}/10</div>` : ''}
+            ${vals.length
+              ? `<div class="rfx-hero-line"><strong>El grupo: ★ ${avg.toFixed(1)}</strong> (${vals.length})</div>`
+              : `<div class="rfx-hero-line">Nadie la valoró todavía</div>`}
+            ${catEsNuevo(c) ? `<div class="rfx-hero-line">Añadida ${fmtDate(c.añadida_en)}</div>` : ''}
+          </div>
+        </div>
+
+        ${c.sinopsis ? `<div class="detail-section"><p style="font-size:14px; line-height:1.55; color:var(--ink);">${escapeHTML(c.sinopsis)}</p></div>` : ''}
+
+        <div class="detail-section">
+          <a href="${escapeHTML(plexUrl(c.plex_key))}" target="_blank" rel="noopener" class="btn-primary" style="display:block; text-align:center; text-decoration:none;">
+            ▶︎ Abrir en Plex
+          </a>
+          ${rec ? `
+            <a href="#/rec/${rec.id}" class="btn-ghost" style="display:block; text-align:center; margin-top:var(--s-2); font-size:13px;">
+              La recomendó ${escapeHTML((getUserBy(rec.autor) || {}).nombre || rec.autor)} · ver ficha
+            </a>` : ''}
+        </div>
+
+        <div class="detail-section">
+          <h3>${mia ? 'Tu valoración' : '¿La viste? Valorala'}</h3>
+          <div class="stars-input" id="catStars" data-current="${mia ? mia.estrellas : 0}">
+            ${[1,2,3,4,5].map(n => `
+              <button class="star-btn" data-star="${n}" data-on="${mia && parseFloat(mia.estrellas) >= n}">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
+              </button>
+            `).join('')}
+          </div>
+          <textarea class="form-textarea" id="catComment" placeholder="Tu comentario (opcional)">${escapeHTML(mia ? (mia.comentario || '') : '')}</textarea>
+          <div style="display:flex; gap:var(--s-2); margin-top:var(--s-3);">
+            <button class="btn-primary" id="catSave" style="flex:1;">${mia ? 'Actualizar' : 'Guardar'}</button>
+            ${mia ? `<button class="btn-ghost" id="catDelete">Borrar</button>` : ''}
+          </div>
+        </div>
+
+        ${vals.length ? `
+          <div class="detail-section">
+            <h3>Lo que dice el grupo</h3>
+            ${vals.map(v => {
+              const u = getUserBy(v.usuario);
+              return `
+                <div class="rating-item">
+                  ${avatarHTML(v.usuario)}
+                  <div style="flex:1; min-width:0;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <strong style="font-size:13px;">${escapeHTML(u ? u.nombre : v.usuario)}</strong>
+                      ${starRating(parseFloat(v.estrellas || 0), 12)}
+                    </div>
+                    ${v.comentario ? `<p style="font-size:13px; color:var(--ink-soft); margin:4px 0 0;">${escapeHTML(v.comentario)}</p>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+      `;
+
+      // Estrellas: se marcan al tocar, se guardan al pulsar Guardar.
+      let pendientes = mia ? parseFloat(mia.estrellas) : 0;
+      content.querySelectorAll('#catStars .star-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pendientes = parseFloat(btn.dataset.star);
+          content.querySelectorAll('#catStars .star-btn').forEach(b => {
+            b.dataset.on = parseFloat(b.dataset.star) <= pendientes;
+          });
+        });
+      });
+
+      const save = document.getElementById('catSave');
+      if (save) save.addEventListener('click', async () => {
+        if (!pendientes) { toast('Elegí cuántas estrellas', 'error'); return; }
+        save.disabled = true;
+        const comentario = (document.getElementById('catComment').value || '').trim();
+
+        // Optimista: se ve al instante y se sincroniza detrás.
+        const vs = state.data.valoraciones;
+        const i = vs.findIndex(v => v.recomendacion_id === ratingId && v.usuario === state.currentUser);
+        if (i !== -1) { vs[i].estrellas = pendientes; vs[i].comentario = comentario; }
+        else vs.push({ id: 'tmp_' + Date.now(), recomendacion_id: ratingId, usuario: state.currentUser,
+                       estrellas: pendientes, comentario, timestamp: new Date().toISOString() });
+        saveToCache(state.data);
+        renderPeli(clave);
+        toast('Valoración guardada ⭐', 'success');
+
+        try {
+          await apiGet('rateRec', { recId: ratingId, usuario: state.currentUser,
+                                    estrellas: pendientes, comentario }, { quiet: true });
+          syncInBackground();
+        } catch (err) {
+          toast('Error: ' + err.message, 'error');
+          await loadData({ silent: true, force: true, quiet: true });
+          renderPeli(clave);
+        }
+      });
+
+      const del = document.getElementById('catDelete');
+      if (del) del.addEventListener('click', async () => {
+        const vs = state.data.valoraciones;
+        const i = vs.findIndex(v => v.recomendacion_id === ratingId && v.usuario === state.currentUser);
+        if (i !== -1) vs.splice(i, 1);
+        saveToCache(state.data);
+        renderPeli(clave);
+        try {
+          await apiGet('deleteRating', { recId: ratingId, usuario: state.currentUser }, { quiet: true });
+          syncInBackground();
+        } catch (err) {
+          toast('Error: ' + err.message, 'error');
+          await loadData({ silent: true, force: true, quiet: true });
+          renderPeli(clave);
+        }
+      });
+    }
+
+    /* ---------- PEDIDOS ---------- */
+    function apoyosDe(pedidoId) {
+      return pedidoApoyos().filter(a => String(a.pedido_id) === String(pedidoId));
+    }
+    function leApoyo(pedidoId) {
+      return apoyosDe(pedidoId).some(a => String(a.usuario) === String(state.currentUser));
+    }
+
+    function renderPedidos() {
+      const todos = pedidos();
+      const abiertos = todos.filter(p => String(p.estado || 'abierto') !== 'cerrado');
+      const cerrados = todos.filter(p => String(p.estado) === 'cerrado')
+        .sort((a, b) => new Date(b.cerrado_en || 0) - new Date(a.cerrado_en || 0))
+        .slice(0, 10);
+
+      // Más apoyos primero: es la señal de qué bajar antes.
+      abiertos.sort((a, b) => apoyosDe(b.id).length - apoyosDe(a.id).length
+                            || new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+
+      document.getElementById('pedidosSubtitle').textContent =
+        abiertos.length ? `${abiertos.length} esperando a que Rob las baje` : 'Nada pendiente';
+
+      document.getElementById('pedidosContent').innerHTML = `
+        <button class="btn-primary" id="nuevoPedidoBtn" style="margin-bottom:var(--s-4);">
+          + Pedir una peli
+        </button>
+
+        ${abiertos.length ? `<div class="col-list">${abiertos.map(p => pedidoCardHTML(p)).join('')}</div>`
+          : emptyStateHTML('🙏', 'Sin pedidos', 'Si buscaste algo y no estaba, pedilo acá.')}
+
+        ${cerrados.length ? `
+          <h2 style="font-family:var(--font-display); font-size:18px; margin:var(--s-5) 0 var(--s-3);">Ya están en Robflix</h2>
+          <div class="col-list">${cerrados.map(p => pedidoCardHTML(p, true)).join('')}</div>
+        ` : ''}
+      `;
+
+      document.getElementById('nuevoPedidoBtn').addEventListener('click', abrirModalPedido);
+      document.querySelectorAll('#pedidosContent [data-apoyar]').forEach(b => {
+        b.addEventListener('click', () => apoyarPedidoUI(b.dataset.apoyar));
+      });
+      document.querySelectorAll('#pedidosContent [data-cerrar]').forEach(b => {
+        b.addEventListener('click', () => cerrarPedidoUI(b.dataset.cerrar));
+      });
+      document.querySelectorAll('#pedidosContent [data-borrar-pedido]').forEach(b => {
+        b.addEventListener('click', () => borrarPedidoUI(b.dataset.borrarPedido));
+      });
+    }
+
+    function pedidoCardHTML(p, cerrado) {
+      const quien = getUserBy(p.solicitante);
+      const apoyos = apoyosDe(p.id);
+      const yo = leApoyo(p.id);
+      const esMio = String(p.solicitante) === String(state.currentUser);
+      const enCat = p.tmdb_id ? catById(p.tmdb_id) : null;
+
+      return `
+        <div class="rec-card" style="padding:var(--s-3); display:flex; gap:var(--s-3); align-items:center; ${cerrado ? 'opacity:.72;' : ''}">
+          ${isTrustedImgUrl(p.poster)
+            ? `<img src="${escapeHTML(p.poster)}" class="opt-poster" alt="" loading="lazy">`
+            : `<div class="opt-poster-ph">${p.tipo === 'serie' ? '📺' : '🎬'}</div>`}
+          <div style="flex:1; min-width:0;">
+            <div class="opt-title">${escapeHTML(p.titulo)}${p['año'] ? ` <span style="color:var(--ink-soft); font-weight:400;">(${escapeHTML(String(p['año']))})</span>` : ''}</div>
+            <div class="opt-by">
+              ${avatarHTML(p.solicitante)}
+              <span>${escapeHTML(quien ? quien.nombre : p.solicitante)}${cerrado ? '' : ' · ' + fmtDate(p.timestamp)}</span>
+            </div>
+            ${p.comentario ? `<p style="font-size:12px; color:var(--ink-soft); margin:4px 0 0;">${escapeHTML(p.comentario)}</p>` : ''}
+            ${cerrado
+              ? `<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                   ${enCat ? `<a href="#/peli/${encodeURIComponent(enCat.tmdb_id)}" class="col-state cerrada" style="text-decoration:none;">✓ Ya está — verla</a>`
+                           : '<span class="col-state cerrada">✓ Cerrado</span>'}
+                 </div>`
+              : `<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                   <button type="button" class="interest-chip ${yo ? 'active' : ''}" data-apoyar="${p.id}" aria-pressed="${yo}">
+                     👍 ${apoyos.length ? apoyos.length : ''} ${yo ? 'Yo también' : 'Yo también'}
+                   </button>
+                   <button type="button" class="btn-ghost" data-cerrar="${p.id}" style="font-size:11px; padding:4px 10px;">Ya está</button>
+                   ${esMio || isAdmin() ? `<button type="button" class="btn-ghost" data-borrar-pedido="${p.id}" style="font-size:11px; padding:4px 10px; color:var(--c-danger);">Quitar</button>` : ''}
+                 </div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function abrirModalPedido() {
+      showModal({
+        title: 'Pedir una peli',
+        bodyHtml: `
+          <div class="form-group">
+            <label class="form-label" for="pedTitulo">¿Cuál?</label>
+            <input type="text" id="pedTitulo" class="form-input" placeholder="Ej: Paris, Texas" maxlength="120">
+            <span style="display:block; font-size:11px; color:var(--ink-soft); margin-top:6px;">
+              Buscamos la ficha sola. Si ya está en Robflix te avisamos.
+            </span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">¿Peli o serie?</label>
+            <div class="cat-pick" id="pedTipo">
+              <button type="button" class="cat-pick-btn" data-tipo="pelicula" aria-pressed="true"><span class="cat-emoji">🎬</span> Película</button>
+              <button type="button" class="cat-pick-btn" data-tipo="serie" aria-pressed="false"><span class="cat-emoji">📺</span> Serie</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pedComentario">¿Por qué? (opcional)</label>
+            <input type="text" id="pedComentario" class="form-input" placeholder="Me la recomendaron…" maxlength="200">
+          </div>
+        `,
+        secondaryLabel: 'Cancelar',
+        primaryLabel: 'Pedir',
+        onSubmit: async () => {
+          const titulo = (document.getElementById('pedTitulo').value || '').trim();
+          if (!titulo) { toast('Escribí el título', 'error'); return; }
+          const tipoBtn = document.querySelector('#pedTipo .cat-pick-btn[aria-pressed="true"]');
+          const comentario = (document.getElementById('pedComentario').value || '').trim();
+          closeModal();
+          showBusy('Buscando la ficha…', 'Un momento');
+          try {
+            const res = await apiGet('createPedido', {
+              titulo, tipo: tipoBtn ? tipoBtn.dataset.tipo : 'pelicula',
+              usuario: state.currentUser, comentario,
+            }, { quiet: true });
+            await loadData({ silent: true, force: true, quiet: true });
+            hideBusy();
+            toast(res.yaPedida ? 'Ya la había pedido alguien: te sumé 👍' : 'Pedida 🙏', 'success');
+            renderPedidos();
+          } catch (err) {
+            hideBusy();
+            // "Ya está en Robflix" no es un error del usuario: es una respuesta útil.
+            toast(err.message, /ya está en Robflix/i.test(err.message) ? '' : 'error');
+          }
+        },
+      });
+      document.querySelectorAll('#pedTipo .cat-pick-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#pedTipo .cat-pick-btn').forEach(x => x.setAttribute('aria-pressed', 'false'));
+          b.setAttribute('aria-pressed', 'true');
+        });
+      });
+    }
+
+    async function apoyarPedidoUI(pedidoId) {
+      const apoyos = state.data.pedidoApoyos || (state.data.pedidoApoyos = []);
+      const i = apoyos.findIndex(a => String(a.pedido_id) === String(pedidoId)
+                                   && String(a.usuario) === String(state.currentUser));
+      if (i !== -1) apoyos.splice(i, 1);
+      else apoyos.push({ id: 'tmp_' + Date.now(), pedido_id: pedidoId,
+                         usuario: state.currentUser, timestamp: new Date().toISOString() });
+      saveToCache(state.data);
+      renderPedidos();
+      try {
+        await apiGet('apoyarPedido', { pedidoId, usuario: state.currentUser }, { quiet: true });
+        syncInBackground();
+      } catch (err) {
+        toast('Error: ' + err.message, 'error');
+        await loadData({ silent: true, force: true, quiet: true });
+        renderPedidos();
+      }
+    }
+
+    async function cerrarPedidoUI(pedidoId) {
+      showModal({
+        title: '¿Ya está en Robflix?',
+        bodyHtml: `<p style="font-size:14px; color:var(--ink-soft);">Se marca como cumplido. Si no fuera verdad, se puede volver a pedir.</p>`,
+        secondaryLabel: 'Cancelar',
+        primaryLabel: 'Sí, ya está',
+        onSubmit: async () => {
+          closeModal();
+          const p = pedidos().find(x => String(x.id) === String(pedidoId));
+          if (p) { p.estado = 'cerrado'; p.cerrado_por = state.currentUser; p.cerrado_en = new Date().toISOString(); }
+          saveToCache(state.data);
+          renderPedidos();
+          try {
+            await apiGet('cerrarPedido', { pedidoId, usuario: state.currentUser }, { quiet: true });
+            syncInBackground();
+          } catch (err) {
+            toast('Error: ' + err.message, 'error');
+            await loadData({ silent: true, force: true, quiet: true });
+            renderPedidos();
+          }
+        },
+      });
+    }
+
+    async function borrarPedidoUI(pedidoId) {
+      showModal({
+        title: '¿Quitar el pedido?',
+        bodyHtml: `<p style="font-size:14px; color:var(--ink-soft);">Desaparece de la lista.</p>`,
+        secondaryLabel: 'Cancelar',
+        primaryLabel: 'Quitar',
+        onSubmit: async () => {
+          closeModal();
+          showBusy('Quitando…', 'Un momento');
+          try {
+            await apiGet('deletePedido', { id: pedidoId, usuario: state.currentUser }, { quiet: true });
+            await loadData({ silent: true, force: true, quiet: true });
+            hideBusy();
+            renderPedidos();
+          } catch (err) {
+            hideBusy();
+            toast('Error: ' + err.message, 'error');
+          }
+        },
+      });
+    }
+
     /* ========== COLECCIONES ==========
        Reemplazan a Repertorios. Un tema abierto ("mejores pizzas de Barcelona"),
        una recomendación por persona, votación y ganador.
