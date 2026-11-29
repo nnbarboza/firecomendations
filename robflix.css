@@ -707,3 +707,5 @@ a{color:inherit; text-decoration:none;}
 .pedido .respuesta b{font-weight:800;}
 .pedido.no{opacity:.75;}
 .mas1.si{background:var(--amarillo); color:var(--ink);}
+.fav .et .ico, .form-label .ico{margin-right:6px; vertical-align:-2px;}
+.cat-pick-btn:active{transform:translateY(1px);}
