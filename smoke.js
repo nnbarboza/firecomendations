@@ -121,11 +121,34 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
 
   /* ---------- robflix ---------- */
   ok('isRobflix lee TRUE', w.isRobflix({ categoria: 'peliculas', robflix: 'TRUE' }));
-  ok('isRobflix ignora series', !w.isRobflix({ categoria: 'series', robflix: 'TRUE' }));
+  ok('isRobflix también vale para series', w.isRobflix({ categoria: 'series', robflix: 'TRUE' }));
+  ok('isRobflix ignora música', !w.isRobflix({ categoria: 'musica', robflix: 'TRUE' }));
   await ir('#/rec/r4');
-  ok('toggle de robflix en la peli', !!d.getElementById('robflixToggle'));
+  ok('la peli que está en Robflix no ofrece pedirla', !d.getElementById('pedirParaRobflix'));
+  await ir('#/rec/r1');
+  ok('la peli que no está ofrece pedirla a Robert',
+     !!d.getElementById('pedirParaRobflix') || txt('recDetailContent').includes('Ya está pedida'),
+     txt('recDetailContent').replace(/\s+/g,' ').slice(0,160));
   await ir('#/rec/r3');
-  ok('sin toggle en música', !d.getElementById('robflixToggle'));
+  ok('en música no se ofrece pedir nada', !d.getElementById('pedirParaRobflix'));
+
+  /* ---------- pedidos: el encargado de Robflix ---------- */
+  await ir('#/pedidos');
+  ok('sin encargado, cualquiera puede responder',
+     !!d.querySelector('#pedidosContent [data-responder]'));
+  w.getUserBy('leo').rol = 'robflix';
+  const yoAdmin = w.getUserBy('nico').admin;
+  w.getUserBy('nico').admin = '';       // sin ser admin, Nico es un socio más
+  w.renderPedidos();
+  ok('con encargado, el resto no responde',
+     !d.querySelector('#pedidosContent [data-responder]'),
+     (txt('pedidosContent').match(/Ya está|En ello|No puedo/g) || []).join('|'));
+  ok('pero sí puede sumarse', !!d.querySelector('#pedidosContent [data-apoyar]'));
+  ok('el pie dice a quién se espera', txt('pedidosSubtitle').includes('Leo'), txt('pedidosSubtitle'));
+  ok('el encargado sí manda', w.esEncargadoRobflix('leo'));
+  w.getUserBy('nico').admin = yoAdmin;
+  ok('y el admin también', w.esEncargadoRobflix('nico'));
+  w.getUserBy('leo').rol = '';
 
   /* ---------- colecciones: estados ---------- */
   ok('c1 está abierta (2 recs)', w.estadoColeccion(DATA.colecciones[0]) === 'abierta');
@@ -315,9 +338,7 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   ok('FICHA: sinopsis', peli.includes('Un hacker descubre'));
   ok('FICHA: nota de TMDb', peli.includes('8.2'));
   ok('FICHA: dice que nadie la valoró', peli.includes('Nadie la valoró'));
-  const plexLink = d.querySelector('#peliContent a[href*="app.plex.tv"]');
-  ok('FICHA: botón Abrir en Plex', !!plexLink);
-  ok('FICHA: el enlace lleva al título concreto', plexLink && plexLink.href.includes('library%2Fmetadata%2F7'), plexLink && plexLink.href);
+  ok('FICHA: ya no manda a Plex', !d.querySelector('#peliContent a[href*="app.plex.tv"]'));
   ok('FICHA: hay estrellas para valorar', d.querySelectorAll('#catStars [data-star]').length === 5);
 
   // Valorar

@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=6">
+  <link rel="stylesheet" href="robflix.css?v=7">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,7 +80,8 @@
       min-height: 100vh;
       max-width: var(--max-w);
       margin: 0 auto;
-      padding-bottom: calc(120px + env(safe-area-inset-bottom));
+      /* El hueco del nav lo pone .screen; aquí sobraba y dejaba un palmo
+         de negro debajo del pie. */
       position: relative;
     }
     .screen { display: none; padding: var(--s-5) var(--s-4) 0; animation: fadeIn 0.3s ease; }
@@ -1893,7 +1894,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '1.1.0';
+    const APP_VERSION = '1.2.0';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -2073,6 +2074,24 @@
     function isAdmin() {
       const u = getUserBy(state.currentUser);
       return u && String(u.admin).toUpperCase() === 'TRUE';
+    }
+
+    /* El encargado de Robflix (Robert) es quien contesta los pedidos: lleva
+       rol 'robflix' en la hoja de usuarios. Mientras nadie lo tenga, la app se
+       comporta como antes y cualquiera puede cerrar. */
+    function hayEncargadoRobflix() {
+      return (state.data.usuarios || []).some(u => String(u.rol || '').toLowerCase() === 'robflix');
+    }
+    function esEncargadoRobflix(username) {
+      if (!hayEncargadoRobflix()) return true;
+      const u = getUserBy(username || state.currentUser);
+      if (!u) return false;
+      return String(u.rol || '').toLowerCase() === 'robflix'
+          || String(u.admin).toUpperCase() === 'TRUE';
+    }
+    function nombreEncargado() {
+      const u = (state.data.usuarios || []).find(x => String(x.rol || '').toLowerCase() === 'robflix');
+      return u ? u.nombre : 'Rob';
     }
     function getCreadorLabel(categoria) {
       switch (categoria) {
@@ -2269,6 +2288,13 @@
     }
 
     /* Extraer ID de YouTube de cualquier formato de URL */
+    /* Los iconos del set propio en vez de emojis: los emojis los pinta cada
+       sistema a su manera y rompen el aire ochentoso del resto. */
+    function ico(nombre, tam) {
+      return `<img class="ico" src="img/iconos/${nombre}.png" alt=""${
+        tam ? ` style="width:${tam}px;height:${tam}px;"` : ''} onerror="this.remove()">`;
+    }
+
     function extractYouTubeId(url) {
       if (!url) return null;
       try {
@@ -2699,7 +2725,8 @@
       const out = [];
       const porFecha = cat.slice().sort((x, y) => new Date(y.añadida_en || 0) - new Date(x.añadida_en || 0));
 
-      if (porFecha[0]) out.push({ c: porFecha[0], et: 'Recién llegada a Robflix', txt: '' });
+      // Las tres últimas en llegar: es lo que más mueve a abrir la app.
+      porFecha.slice(0, 3).forEach(c => out.push({ c, et: 'Recién llegada a Robflix', txt: '' }));
 
       const valoradas = cat.filter(c => catVals(c.tmdb_id).length)
         .sort((x, y) => catAvg(y.tmdb_id) - catAvg(x.tmdb_id));
@@ -2717,20 +2744,32 @@
         if (gan) out.push({ c: gan, et: 'Ganó la lista', txt: `La más votada en «${ult.titulo}».` });
       }
 
-      const sinVer = cat.filter(c => !catVals(c.tmdb_id).length && c.poster);
-      if (sinVer.length) {
-        // Semilla del día: la misma sugerencia durante toda la jornada.
-        const semilla = Math.floor(Date.now() / 86400000);
-        out.push({ c: sinVer[semilla % sinVer.length], et: 'Nadie la estrenó todavía', txt: '' });
+      const recomendadas = (state.data.recomendaciones || [])
+        .filter(r => isRobflix(r) && r.tmdb_id)
+        .sort((x, y) => new Date(y.timestamp || 0) - new Date(x.timestamp || 0));
+      if (recomendadas[0]) {
+        const c = catById(recomendadas[0].tmdb_id);
+        const quien = getUserBy(recomendadas[0].autor);
+        if (c) out.push({ c, et: 'Recomendada por el grupo',
+                          txt: quien ? `${quien.nombre} dice que hay que verla.` : '' });
       }
 
-      // Sin repetir la misma peli en dos posiciones
+      const sinVer = cat.filter(c => !catVals(c.tmdb_id).length && c.poster);
+      if (sinVer.length) {
+        // Semilla del día: las mismas sugerencias durante toda la jornada.
+        const semilla = Math.floor(Date.now() / 86400000);
+        for (let n = 0; n < 2 && n < sinVer.length; n++) {
+          out.push({ c: sinVer[(semilla + n * 7) % sinVer.length], et: 'Nadie la estrenó todavía', txt: '' });
+        }
+      }
+
+      // Sin repetir la misma peli en dos posiciones, y como mucho seis.
       const vistos = {};
       return out.filter(x => {
         const k = String(x.c.tmdb_id || x.c.plex_key);
         if (vistos[k]) return false;
         vistos[k] = 1; return true;
-      });
+      }).slice(0, 6);
     }
 
     function renderHero() {
@@ -2761,10 +2800,50 @@
       cont.querySelectorAll('[data-hero]').forEach(p => {
         p.addEventListener('click', e => {
           e.preventDefault(); e.stopPropagation();
-          state.heroIdx = Number(p.dataset.hero);
-          renderHero();
+          irAlHero(Number(p.dataset.hero));
         });
       });
+
+      // Arrastrar de lado para pasar de una a otra.
+      if (lista.length > 1) {
+        const marco = cont.querySelector('.hero-marco');
+        let x0 = null, y0 = null;
+        marco.addEventListener('touchstart', e => {
+          x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+        }, { passive: true });
+        marco.addEventListener('touchend', e => {
+          if (x0 === null) return;
+          const dx = e.changedTouches[0].clientX - x0;
+          const dy = e.changedTouches[0].clientY - y0;
+          x0 = null;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            e.preventDefault();
+            irAlHero(i + (dx < 0 ? 1 : -1), lista.length);
+          }
+        });
+      }
+
+      programarHero(lista.length);
+    }
+
+    function irAlHero(n, total) {
+      const largo = total || heroCandidatos().length;
+      if (largo < 1) return;
+      state.heroIdx = ((n % largo) + largo) % largo;
+      renderHero();
+    }
+
+    /* La galería pasa sola, pero solo mientras el inicio está a la vista: si
+       no, el temporizador seguiría girando en segundo plano por nada. */
+    function programarHero(total) {
+      clearTimeout(state._heroTimer);
+      if (total < 2) return;
+      state._heroTimer = setTimeout(() => {
+        const home = document.getElementById('screen-home');
+        const visible = home && home.classList.contains('active') && !document.hidden;
+        if (!visible) { programarHero(total); return; }
+        irAlHero((state.heroIdx || 0) + 1, total);
+      }, 7000);
     }
 
     /* Chimentos: actividad del grupo, derivada de los timestamps que ya
@@ -3418,7 +3497,8 @@
        cualquiera desde el detalle: si alguien sube la peli al Plex, la marca.
        Es un dato del grupo, no del autor. */
     function isRobflix(r) {
-      if (!r || r.categoria !== 'peliculas') return false;
+      // Robflix tiene pelis y series: la sincronización marca las dos.
+      if (!r || (r.categoria !== 'peliculas' && r.categoria !== 'series')) return false;
       const v = r.robflix;
       if (v === true) return true;
       const t = String(v == null ? '' : v).trim().toLowerCase();
@@ -3757,6 +3837,7 @@
 
       document.getElementById('peliMeta').textContent = c.tipo === 'serie' ? 'Serie' : 'Película';
       const autorRec = rec ? (getUserBy(rec.autor) || {}) : null;
+      const ytCat = extractYouTubeId(c.trailer_url);
 
       content.innerHTML = `
         <div class="hoja">
@@ -3793,6 +3874,30 @@
 
           ${c.sinopsis ? `<div class="bloque"><h4>De qué va</h4><p>${escapeHTML(c.sinopsis)}</p></div>` : ''}
 
+          ${ytCat ? `
+            <div class="bloque">
+              <h4>${ico('pelicula')}Tráiler</h4>
+              <div class="trailer-wrap">
+                <iframe src="https://www.youtube-nocookie.com/embed/${escapeHTML(ytCat)}"
+                        title="Tráiler" loading="lazy" allowfullscreen
+                        allow="accelerometer; encrypted-media; picture-in-picture"></iframe>
+              </div>
+            </div>
+          ` : ''}
+
+          ${(c.direccion || c.reparto) ? `
+            <div class="bloque">
+              <h4>Ficha técnica</h4>
+              <div class="tecnica">
+                ${c.direccion ? `<div><span class="et">${c.tipo === 'serie' ? 'Creada por' : 'Dirección'}</span><span class="vl">${escapeHTML(c.direccion)}</span></div>` : ''}
+                ${c.reparto ? `<div><span class="et">Reparto</span><span class="vl">${escapeHTML(c.reparto)}</span></div>` : ''}
+                ${c.generos ? `<div><span class="et">Géneros</span><span class="vl">${escapeHTML(c.generos)}</span></div>` : ''}
+                ${c.duracion ? `<div><span class="et">Duración</span><span class="vl">${escapeHTML(String(c.duracion))} min</span></div>` : ''}
+                ${c.añadida_en ? `<div><span class="et">En Robflix</span><span class="vl">${fmtDate(c.añadida_en)}</span></div>` : ''}
+              </div>
+            </div>
+          ` : ''}
+
           <div class="bloque">
             <h4>${mia ? 'Tu voto' : '¿La viste? Votala'}</h4>
             <div class="estrellas" id="catStars">
@@ -3809,11 +3914,6 @@
             </div>
           </div>
 
-          <div class="bloque">
-            <h4>Verla</h4>
-            <a href="${escapeHTML(plexUrl(c.plex_key))}" target="_blank" rel="noopener"
-               class="bpill" style="display:block; text-align:center; text-decoration:none;">▶︎ Abrir en Plex</a>
-          </div>
 
           ${vals.length ? `
             <div class="bloque">
@@ -3913,7 +4013,7 @@
                             || new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
 
       document.getElementById('pedidosSubtitle').textContent =
-        abiertos.length ? `${abiertos.length} esperando a Rob` : 'Nada pendiente';
+        abiertos.length ? `${abiertos.length} esperando a ${nombreEncargado()}` : 'Nada pendiente';
 
       document.getElementById('pedidosContent').innerHTML = `
         <div class="cupon simple" style="margin-top:var(--s3);">
@@ -3939,8 +4039,8 @@
       document.querySelectorAll('#pedidosContent [data-apoyar]').forEach(b => {
         b.addEventListener('click', () => apoyarPedidoUI(b.dataset.apoyar));
       });
-      document.querySelectorAll('#pedidosContent [data-cerrar]').forEach(b => {
-        b.addEventListener('click', () => cerrarPedidoUI(b.dataset.cerrar));
+      document.querySelectorAll('#pedidosContent [data-responder]').forEach(b => {
+        b.addEventListener('click', () => responderPedidoUI(b.dataset.responder, b.dataset.estado));
       });
       document.querySelectorAll('#pedidosContent [data-borrar-pedido]').forEach(b => {
         b.addEventListener('click', () => borrarPedidoUI(b.dataset.borrarPedido));
@@ -3953,9 +4053,11 @@
       const yo = leApoyo(p.id);
       const esMio = String(p.solicitante) === String(state.currentUser);
       const enCat = p.tmdb_id ? catById(p.tmdb_id) : null;
+      const mando = esEncargadoRobflix();
+      const estado = String(p.estado || 'abierto');
 
       return `
-        <div class="pedido${cerrado ? ' ok' : ''}">
+        <div class="pedido${cerrado ? ' ok' : ''}${estado === 'no_puedo' ? ' no' : ''}">
           <span class="mini">
             ${isTrustedImgUrl(p.poster)
               ? `<img src="${escapeHTML(p.poster)}" alt="" loading="lazy">`
@@ -3965,12 +4067,19 @@
             <span class="t">${escapeHTML(p.titulo)}${p['año'] ? ` <span style="color:var(--tx-dim2); font-weight:400;">(${escapeHTML(String(p['año']))})</span>` : ''}</span>
             <span class="d">${cerrado
               ? (enCat ? `✓ Rob la bajó · <a href="#/peli/${encodeURIComponent(enCat.tmdb_id)}" style="color:var(--amarillo);">verla</a>` : '✓ Rob la bajó')
-              : `Pidió ${escapeHTML(quien ? quien.nombre : p.solicitante)} · ${fmtDate(p.timestamp)}${
+              : `${estado === 'en_ello' ? '<b style="color:var(--amarillo);">En ello</b> · '
+                   : estado === 'no_puedo' ? '<b style="color:var(--rojo);">No puede</b> · ' : ''}Pidió ${
+                  escapeHTML(quien ? quien.nombre : p.solicitante)} · ${fmtDate(p.timestamp)}${
                   p.comentario ? ` · «${escapeHTML(p.comentario)}»` : ''}`}</span>
+            ${p.respuesta ? `<span class="respuesta">${ico('socios', 14)}<b>${escapeHTML(nombreEncargado())}:</b> «${escapeHTML(p.respuesta)}»</span>` : ''}
             ${cerrado ? '' : `
               <span style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <button type="button" class="mas1" data-apoyar="${p.id}" aria-pressed="${yo}">👍 ${apoyos.length || ''} Yo también</button>
-                <button type="button" class="mas1" data-cerrar="${p.id}">Ya está</button>
+                <button type="button" class="mas1" data-apoyar="${p.id}" aria-pressed="${yo}">${apoyos.length || ''} Yo también</button>
+                ${mando ? `
+                  <button type="button" class="mas1 si" data-responder="${p.id}" data-estado="cerrado">Ya está</button>
+                  <button type="button" class="mas1" data-responder="${p.id}" data-estado="en_ello">En ello</button>
+                  <button type="button" class="mas1" data-responder="${p.id}" data-estado="no_puedo" style="color:var(--rojo);">No puedo</button>
+                ` : ''}
                 ${esMio || isAdmin() ? `<button type="button" class="mas1" data-borrar-pedido="${p.id}" style="color:var(--rojo);">Quitar</button>` : ''}
               </span>`}
           </span>
@@ -4053,20 +4162,48 @@
       }
     }
 
-    async function cerrarPedidoUI(pedidoId) {
+    /* Responder un pedido es cosa del encargado de Robflix: puede darlo por
+       hecho, decir que está en ello o que no puede, con una nota para el grupo. */
+    const RESPUESTAS = {
+      cerrado:  { titulo: '¿Ya está en Robflix?', ok: 'Sí, ya está',
+                  ayuda: 'Se marca como cumplido y el que la pidió lo ve en Pedidos.',
+                  ph: 'Nota para el grupo (opcional)' },
+      en_ello:  { titulo: 'Avisar de que está en ello', ok: 'Avisar',
+                  ayuda: 'Queda en la cola, pero el grupo ve que la estás bajando.',
+                  ph: 'Ej: la bajo el finde' },
+      no_puedo: { titulo: 'No la podés conseguir', ok: 'Avisar',
+                  ayuda: 'Queda en la cola marcada, para que nadie la vuelva a pedir.',
+                  ph: 'Ej: no la encuentro en ningún lado' },
+    };
+
+    async function responderPedidoUI(pedidoId, estado) {
+      const cfg = RESPUESTAS[estado];
+      if (!cfg) return;
       showModal({
-        title: '¿Ya está en Robflix?',
-        bodyHtml: `<p style="font-size:14px; color:var(--ink-soft);">Se marca como cumplido. Si no fuera verdad, se puede volver a pedir.</p>`,
+        title: cfg.titulo,
+        bodyHtml: `
+          <p style="font-size:14px; color:var(--ink-soft); margin:0 0 var(--s-3);">${cfg.ayuda}</p>
+          <div class="form-group">
+            <input type="text" id="pedNota" class="form-input" placeholder="${cfg.ph}" maxlength="200">
+          </div>`,
         secondaryLabel: 'Cancelar',
-        primaryLabel: 'Sí, ya está',
+        primaryLabel: cfg.ok,
         onSubmit: async () => {
+          const nota = (document.getElementById('pedNota') || {}).value || '';
           closeModal();
           const p = pedidos().find(x => String(x.id) === String(pedidoId));
-          if (p) { p.estado = 'cerrado'; p.cerrado_por = state.currentUser; p.cerrado_en = new Date().toISOString(); }
+          if (p) {
+            p.estado = estado;
+            p.respuesta = nota.trim();
+            p.respondido_en = new Date().toISOString();
+            if (estado === 'cerrado') { p.cerrado_por = state.currentUser; p.cerrado_en = p.respondido_en; }
+          }
           saveToCache(state.data);
           renderPedidos();
           try {
-            await apiGet('cerrarPedido', { pedidoId, usuario: state.currentUser }, { quiet: true });
+            await apiGet('responderPedido', {
+              pedidoId, usuario: state.currentUser, estado, nota: nota.trim(),
+            }, { quiet: true });
             syncInBackground();
           } catch (err) {
             toast('Error: ' + err.message, 'error');
@@ -4515,7 +4652,7 @@
               ${mio ? '🔄 Cambiar mi recomendación' : '+ Poner mi recomendación'}
             </button>
             ${waButtonHTML(col.id, est === 'votacion' ? 'Avisar por WhatsApp que se vota' : 'Invitar por WhatsApp')}
-            ${puedeBorrar ? `<button class="btn-ghost" id="delColBtn" style="font-size:13px; color:var(--c-danger);">🗑️ Borrar colección</button>` : ''}
+            ${puedeBorrar ? `<button class="btn-ghost" id="delColBtn" style="font-size:13px; color:var(--rojo);">${ico('borrar', 14)}Borrar lista</button>` : ''}
           </div>
         `;
       } else {
@@ -5444,7 +5581,7 @@
       const ytId = aplicaTrailer ? extractYouTubeId(r.trailer_url) : null;
       const trailerSection = ytId ? `
         <div class="detail-section">
-          <h3>${r.categoria === 'musica' ? '🎬 Video' : '🎬 Trailer'}</h3>
+          <h3>${ico('pelicula')}${r.categoria === 'musica' ? 'Vídeo' : 'Tráiler'}</h3>
           <div class="trailer-wrap">
             <iframe src="https://www.youtube-nocookie.com/embed/${ytId}" 
                     title="Video" 
@@ -5499,17 +5636,37 @@
             </div>
           ` : ''}
 
-        ${r.categoria === 'peliculas' ? `
-          <div class="detail-section" style="padding-top:var(--s-3); padding-bottom:var(--s-3);">
-            <button type="button" class="check-row" id="robflixToggle" aria-pressed="${isRobflix(r)}" style="width:100%;">
-              <span class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
-              <span class="check-text">
-                <span class="check-title">${isRobflix(r) ? 'Está en Robflix' : 'No está en Robflix'}</span>
-                <span class="check-sub">${isRobflix(r) ? 'Tocá para quitarla si ya no está.' : 'Si la subís al Plex, marcala acá.'}</span>
-              </span>
-            </button>
-          </div>
-        ` : ''}
+        ${(!isRobflix(r) && (r.categoria === 'peliculas' || r.categoria === 'series')) ? (() => {
+          // En Robflix se marcan solas al sincronizar: lo único que falta aquí
+          // es poder pedirla si todavía no está.
+          const ped = (state.data.pedidos || []).find(x =>
+            String(x.estado) !== 'cerrado' && (
+              (r.tmdb_id && String(x.tmdb_id) === String(r.tmdb_id)) ||
+              normTexto(x.titulo) === normTexto(r.titulo)));
+          if (ped) {
+            const apoyos = apoyosDe(ped.id);
+            const yo = apoyos.includes(state.currentUser) || ped.solicitante === state.currentUser;
+            return `
+              <div class="detail-section">
+                <h3>${ico('pedir')}Ya está pedida</h3>
+                <p>La pidió ${escapeHTML((getUserBy(ped.solicitante) || {}).nombre || ped.solicitante)}${
+                  apoyos.length ? ` y la apoyan ${apoyos.length} más` : ''}. Robert la verá en Pedidos.</p>
+                <div class="acciones">
+                  ${yo ? '<span class="bpill si" style="pointer-events:none;">Ya te sumaste</span>'
+                       : `<button class="bpill" type="button" data-apoyar-ficha="${ped.id}">Yo también la quiero</button>`}
+                  <a class="bpill" href="#/pedidos">Ver pedidos</a>
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="detail-section">
+              <h3>${ico('pedir')}No está en Robflix</h3>
+              <p>Pedísela a Robert y te avisamos acá cuando la baje.</p>
+              <div class="acciones">
+                <button class="bpill si" type="button" id="pedirParaRobflix">Pedirla para Robflix</button>
+              </div>
+            </div>`;
+        })() : ''}
 
         ${destinatarios.length ? `
           <div class="recipients-strip">
@@ -5536,7 +5693,7 @@
             ${r.plataformas && r.categoria !== 'restauracion' && r.categoria !== 'musica' ? `<p><strong>Disponible en:</strong> ${escapeHTML(r.plataformas)}</p>` : ''}
             ${r.rotten_tomatoes ? `<p><strong>${puntuacionLabel(r.rotten_tomatoes)}:</strong> ${formatRT(r.rotten_tomatoes)}</p>` : ''}
             ${showLink ? `<p style="margin-top:var(--s-3);"><a href="${r.enlace_principal}" target="_blank" rel="noopener" style="color:var(--c-action); font-weight:600;">${linkLabel(r.enlace_principal)} →</a></p>` : ''}
-            ${(isMine || isAdmin()) ? `<p style="margin-top:var(--s-3); text-align:right;"><button class="btn-ghost" id="reEnrichBtn" style="font-size:12px;">🔄 Regenerar info</button></p>` : ''}
+            ${(isMine || isAdmin()) ? `<p style="margin-top:var(--s-3); text-align:right;"><button class="btn-ghost" id="reEnrichBtn" style="font-size:12px;">${ico('actualizar', 14)}Regenerar info</button></p>` : ''}
           </div>
           ${trailerSection}
           ${spotifyEmbed}
@@ -5544,7 +5701,7 @@
           <div class="detail-section aviso-ia">
             <h3>🤔 La IA no encontró información</h3>
             <p>No hemos podido enriquecer automáticamente esta recomendación. Puedes regenerar añadiendo más detalles (autor, año, plataforma...).</p>
-            ${(isMine || isAdmin()) ? `<div style="text-align:center; margin-top:var(--s-3);"><button class="btn-primary" id="reEnrichBtn" style="max-width:280px;">🔄 Regenerar con detalles</button></div>` : ''}
+            ${(isMine || isAdmin()) ? `<div style="text-align:center; margin-top:var(--s-3);"><button class="btn-primary" id="reEnrichBtn" style="max-width:280px;">${ico('actualizar', 15)}Regenerar con detalles</button></div>` : ''}
           </div>
         ` : (String(r.estado_enriquecimiento || '').startsWith('error') ? `
           <div class="detail-section">
@@ -5559,7 +5716,7 @@
           <div class="detail-section aviso-ia">
             <h3>Info no encontrada :(</h3>
             <p>La IA no logró encontrar información sobre esta obra. Probá editarla con más detalles (autor, año, artista...) o regenerar.</p>
-            ${(isMine || isAdmin()) ? `<div style="text-align:center; margin-top:var(--s-3);"><button class="btn-primary" id="reEnrichBtn" style="max-width:280px;">🔄 Regenerar info</button></div>` : ''}
+            ${(isMine || isAdmin()) ? `<div style="text-align:center; margin-top:var(--s-3);"><button class="btn-primary" id="reEnrichBtn" style="max-width:280px;">${ico('actualizar', 15)}Regenerar info</button></div>` : ''}
           </div>
         `))) }
 
@@ -5568,19 +5725,17 @@
           ${!isMine ? `
             <div class="reactions">
               <button class="react-btn like" data-react="like" aria-pressed="${myReaction?.tipo === 'like'}">
-                <svg viewBox="0 0 24 24" fill="${myReaction?.tipo === 'like' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3M14 9V5a3 3 0 0 0-6 0v6h2l-1 8h7a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3z"/></svg>
-                Me gustó
+                ${ico('pulgar-arriba', 17)}Me gustó
               </button>
               <button class="react-btn dislike" data-react="dislike" aria-pressed="${myReaction?.tipo === 'dislike'}">
-                <svg viewBox="0 0 24 24" fill="${myReaction?.tipo === 'dislike' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleY(-1)"><path d="M7 11v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3M14 9V5a3 3 0 0 0-6 0v6h2l-1 8h7a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3z"/></svg>
-                No me gustó
+                ${ico('pulgar-abajo', 17)}No me gustó
               </button>
             </div>
           ` : ''}
           ${(likes.length || dislikes.length) ? `
             <div class="react-counts" ${isMine ? 'style="margin-top:0;"' : ''}>
-              ${likes.length ? `<div class="react-count-group">👍 <div class="react-count-avatars">${likes.slice(0, 5).map(x => avatarHTML(x.usuario)).join('')}</div> ${likes.length}</div>` : ''}
-              ${dislikes.length ? `<div class="react-count-group">👎 <div class="react-count-avatars">${dislikes.slice(0, 5).map(x => avatarHTML(x.usuario)).join('')}</div> ${dislikes.length}</div>` : ''}
+              ${likes.length ? `<div class="react-count-group">${ico('pulgar-arriba', 15)}<div class="react-count-avatars">${likes.slice(0, 5).map(x => avatarHTML(x.usuario)).join('')}</div> ${likes.length}</div>` : ''}
+              ${dislikes.length ? `<div class="react-count-group">${ico('pulgar-abajo', 15)}<div class="react-count-avatars">${dislikes.slice(0, 5).map(x => avatarHTML(x.usuario)).join('')}</div> ${dislikes.length}</div>` : ''}
             </div>
           ` : (isMine ? `<p style="font-size:13px; color:var(--ink-soft); text-align:center; margin:0;">Aún nadie ha reaccionado.</p>` : '')}
         </div>
@@ -5589,16 +5744,16 @@
           <div class="detail-section">
             <p style="font-size:13px; text-align:center;">Esta es tu propia recomendación.</p>
             <div style="display:flex; gap:var(--s-2); margin-top:var(--s-3); justify-content:center;">
-              <button class="btn-ghost" id="editRec">✏️ Editar</button>
-              <button class="btn-ghost" id="deleteRec" style="color:var(--c-danger);">🗑️ Borrar</button>
+              <button class="btn-ghost" id="editRec">${ico('editar', 14)}Editar</button>
+              <button class="btn-ghost" id="deleteRec" style="color:var(--rojo);">${ico('borrar', 14)}Borrar</button>
             </div>
           </div>
         ` : isAdmin() ? `
           <div class="detail-section aviso-ia">
             <p style="font-size:13px; text-align:center; color: #8B6500;">⭐ Acciones de administrador</p>
             <div style="display:flex; gap:var(--s-2); margin-top:var(--s-3); justify-content:center;">
-              <button class="btn-ghost" id="editRec">✏️ Editar</button>
-              <button class="btn-ghost" id="deleteRec" style="color:var(--c-danger);">🗑️ Borrar</button>
+              <button class="btn-ghost" id="editRec">${ico('editar', 14)}Editar</button>
+              <button class="btn-ghost" id="deleteRec" style="color:var(--rojo);">${ico('borrar', 14)}Borrar</button>
             </div>
           </div>
         ` : ''}
@@ -5795,10 +5950,35 @@
         }
       }
 
-      const robflixToggle = document.getElementById('robflixToggle');
-      if (robflixToggle) {
-        robflixToggle.addEventListener('click', () => toggleRobflix(r.id));
+      const pedirBtn = document.getElementById('pedirParaRobflix');
+      if (pedirBtn) {
+        pedirBtn.addEventListener('click', async () => {
+          pedirBtn.disabled = true;
+          showBusy('Pidiéndosela a Robert…', 'Un momento');
+          try {
+            const res = await apiGet('createPedido', {
+              titulo: r.titulo,
+              tipo: r.categoria === 'series' ? 'serie' : 'pelicula',
+              usuario: state.currentUser,
+              comentario: 'Desde la reco de ' + ((getUserBy(r.autor) || {}).nombre || r.autor),
+            }, { quiet: true });
+            await loadData({ silent: true, force: true, quiet: true });
+            hideBusy();
+            toast(res.yaPedida ? 'Ya la había pedido alguien: te sumé' : 'Pedida a Robert', 'success');
+            renderRecDetail(r.id);
+          } catch (err) {
+            hideBusy();
+            pedirBtn.disabled = false;
+            toast(err.message, /ya está en Robflix/i.test(err.message) ? '' : 'error');
+          }
+        });
       }
+      document.querySelectorAll('[data-apoyar-ficha]').forEach(b => {
+        b.addEventListener('click', async () => {
+          await apoyarPedidoUI(b.dataset.apoyarFicha);
+          renderRecDetail(r.id);
+        });
+      });
 
       const editBtn = document.getElementById('editRec');
       if (editBtn) {
@@ -6008,7 +6188,7 @@
               </p>
             `,
             secondaryLabel: 'Cancelar',
-            primaryLabel: '🗑️ Sí, borrar',
+            primaryLabel: 'Sí, borrar',
             onSubmit: async () => {
               closeModal();
               showBusy('Borrando recomendación…', 'Un momento por favor');
@@ -6046,7 +6226,7 @@
               </div>
             `,
             secondaryLabel: 'Cancelar',
-            primaryLabel: '🔄 Regenerar',
+            primaryLabel: 'Regenerar',
             onSubmit: async () => {
               const detalles = document.getElementById('reDetalles').value.trim();
               closeModal();
@@ -6060,7 +6240,7 @@
               } catch (err) {
                 toast('Error: ' + err.message, 'error');
                 reEnrichBtn.disabled = false;
-                reEnrichBtn.textContent = '🔄 Regenerar info';
+                reEnrichBtn.innerHTML = ico('actualizar', 14) + 'Regenerar info';
               }
             },
           });
