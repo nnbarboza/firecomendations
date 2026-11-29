@@ -109,7 +109,13 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   ok('el punto rojo del nav avisa de recs nuevas ajenas',
      d.getElementById('navDotRecos').style.display !== 'none');
   await ir('#/novedades');
-  ok('novedades no lista lo de hace 30 días', !txt('novedadesList').includes('Serie vieja'));
+  ok('Recos lista también lo viejo', txt('novedadesList').includes('Serie vieja'));
+  d.querySelector('#novedades-alcance [data-alcance="semana"]').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(60);
+  ok('el filtro de la semana deja fuera lo de hace 30 días',
+     !txt('novedadesList').includes('Serie vieja'), txt('novedadesList').replace(/\s+/g,' ').slice(0,140));
+  d.querySelector('#novedades-alcance [data-alcance="todas"]').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(60);
   await espera(80);
   ok('al abrir novedades se apaga el punto', d.getElementById('navDotRecos').style.display === 'none');
 

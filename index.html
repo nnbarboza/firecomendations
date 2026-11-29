@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=5">
+  <link rel="stylesheet" href="robflix.css?v=6">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1405,31 +1405,25 @@
 
     .splash {
       position: fixed; inset: 0;
-      background: var(--bg);
+      background: #140F0A;
       display: flex; align-items: center; justify-content: center;
       z-index: 1000;
       transition: opacity 0.4s;
     }
     .splash.hide { opacity: 0; pointer-events: none; }
     .splash-content { text-align: center; }
-    .splash h1 {
-      font-family: var(--font-display);
-      font-size: 38px; margin: 0 0 var(--s-3);
-      letter-spacing: -0.5px;
-    }
-    .splash .accent {
-      background: linear-gradient(135deg, var(--c-peliculas), var(--c-musica));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+    .splash-logo { width: 215px; max-width: 68vw; display: block; margin: 0 auto 28px; }
+    /* El aro de carga lleva los tres colores del filete: el degradado va en el
+       fondo y una máscara cónica deja ver solo el anillo girando. */
     .splash-spinner {
-      width: 28px; height: 28px;
-      border: 3px solid var(--gray-100);
-      border-top-color: var(--c-action);
+      width: 34px; height: 34px; margin: 0 auto;
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto;
+      background: conic-gradient(from 0deg,
+        rgba(243,231,210,.1) 0deg, rgba(243,231,210,.1) 90deg,
+        #D70816 160deg, #F7830B 240deg, #FDCE1A 320deg, rgba(243,231,210,.1) 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 4px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 4px));
+      animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -1528,7 +1522,7 @@
 
   <div class="splash" id="splash">
     <div class="splash-content">
-      <h1><span class="accent">Robflix</span></h1>
+      <img class="splash-logo" src="img/logo-robflix.png?v=14" alt="Robflix">
       <div class="splash-spinner"></div>
     </div>
   </div>
@@ -1819,20 +1813,12 @@
       <div class="cab-int">
         <div style="flex:1;">
           <h1>Socios</h1>
-          <div class="sub">Porque un amigo es una luz brillando en la oscuridad</div>
+          <div class="sub">Tocá un carnet para ver su perfil artístico</div>
         </div>
       </div>
-      <div class="familia-hero">
-        <picture>
-          <source srcset="img/familia.avif" type="image/avif">
-          <source srcset="img/familia.webp" type="image/webp">
-          <img id="familiaHeroImg" src="img/familia.png" alt="" data-fallback="🤘" data-fallback-class="hero-placeholder">
-        </picture>
-      </div>
       <div id="bromendatorsList"></div>
-      <footer class="familia-credits">
-        <p>Robflix© 2026 · v<span id="familiaVersion">0.1</span></p>
-        <p>Diseñada y desarrollada en Barcelona por Nico con 🔥</p>
+      <footer class="pie">
+        <p class="legal">v<span id="familiaVersion">0.1</span><br>© 2026 Robflix · Hecha en Barcelona</p>
       </footer>
     </section>
 
@@ -1907,7 +1893,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '1.0.1';
+    const APP_VERSION = '1.1.0';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -3069,49 +3055,43 @@
     }
 
     /* ========== RENDER: NOVEDADES ========== */
+    /* Recos: el catálogo entero de recomendaciones del grupo. El recorte de
+       los últimos 7 días pasó a ser un filtro más, no la pantalla entera: si
+       no, todo lo de hace más de una semana quedaba inalcanzable. */
+    const ALCANCES = [
+      { key: 'todas',   label: 'Todas' },
+      { key: 'semana',  label: 'Esta semana' },
+      { key: 'parami',  label: 'Para vos' },
+      { key: 'interes', label: 'Me interesan' },
+      { key: 'robflix', label: 'En Robflix' },
+    ];
+
     function renderNovedades() {
       const filter = state.novedadesFilter || 'all';
       const sortKey = state.novedadesSort || 'date';
+      const alcance = state.novedadesAlcance || 'todas';
+      const q = (state.novedadesQuery || '').trim().toLowerCase();
 
-      // Misma ventana que los badges: ultimos 7 dias. Aqui si entran las mias
-      // (es el resumen de la semana del grupo), pero no cuentan para la campana.
+      const todas = state.data.recomendaciones || [];
       const semana = recsDeLaSemana();
-      const forMeRaw = semana.filter(r => isRecForUser(r, state.currentUser) && r.autor !== state.currentUser);
 
-      const allFiltered   = filter === 'all' ? semana   : semana.filter(r => r.categoria === filter);
-      const forMeFiltered = filter === 'all' ? forMeRaw : forMeRaw.filter(r => r.categoria === filter);
+      let base = todas;
+      if (alcance === 'semana') base = semana;
+      else if (alcance === 'parami') base = todas.filter(r => isRecForUser(r, state.currentUser) && r.autor !== state.currentUser);
+      else if (alcance === 'interes') base = filterByInteres(todas, true);
+      else if (alcance === 'robflix') base = todas.filter(r => isRobflix(r));
 
-      const allRecs = sortRecs(allFiltered, sortKey);
-      const forMe   = sortRecs(forMeFiltered, sortKey);
+      if (filter !== 'all') base = base.filter(r => r.categoria === filter);
+      if (q) base = base.filter(r =>
+        String(r.titulo || '').toLowerCase().includes(q) ||
+        String(r.subcategoria || '').toLowerCase().includes(q) ||
+        String(r.comentario_autor || '').toLowerCase().includes(q));
 
+      const recs = sortRecs(base, sortKey);
       const list = document.getElementById('novedadesList');
-      const headerSlot = document.getElementById('novedadesHeaderActions');
 
-      if (semana.length === 0) {
-        if (headerSlot) headerSlot.innerHTML = '';
-        const sub0 = document.getElementById('novedadesSubtitle');
-        if (sub0) sub0.textContent = 'Semana tranquila';
-        list.innerHTML = emptyStateHTML('✨', 'Semana tranquila',
-          'Acá aparece lo que recomiende el grupo en los últimos 7 días.')
-          + `<div class="cupon simple" style="margin-top:var(--s5);">
-               <a class="cupon-fila" href="#/recomendar">
-                 <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
-                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-               </a>
-             </div>`;
-        return;
-      }
-
-      const forYouHTML = forMe.length ? `
-        <div class="seccion"><h2>Para vos</h2><span class="tri"></span></div>
-        ${forMe.map(recListItemHTML).join('')}
-      ` : '';
-
-      const generalHTML = allRecs.length ? `
-        ${forMe.length ? '<div class="seccion"><h2>Toda la semana</h2><span class="tri"></span></div>' : ''}
-        ${allRecs.map(recListItemHTML).join('')}
-      ` : `<div class="vacio"><img src="img/iconos/estrella-vacia.png" alt="">
-             <p>No hay recomendaciones en esta categoría esta semana.</p></div>`;
+      const sub = document.getElementById('novedadesSubtitle');
+      if (sub) sub.textContent = `${todas.length} del grupo · ${semana.length} esta semana`;
 
       const cupon = `
         <div class="cupon simple" style="margin-top:var(--s5);">
@@ -3121,10 +3101,28 @@
           </a>
         </div>`;
 
-      const sub = document.getElementById('novedadesSubtitle');
-      if (sub) sub.textContent = `${semana.length} de la última semana`;
+      const vacio = `<div class="vacio"><img src="img/iconos/estrella-vacia.png" alt="">
+        <p>${q ? `Nada con “${escapeHTML(q)}”.`
+            : alcance === 'semana' ? 'Semana tranquila: nadie recomendó nada en los últimos 7 días.'
+            : alcance === 'parami' ? 'Todavía no te dedicaron ninguna.'
+            : alcance === 'interes' ? 'No marcaste ninguna como «quiero verla».'
+            : alcance === 'robflix' ? 'Ninguna recomendación está en Robflix todavía.'
+            : 'No hay recomendaciones con estos filtros.'}</p></div>`;
 
-      list.innerHTML = categoryFilterHTML(filter, 'novedades') + forYouHTML + generalHTML + cupon;
+      list.innerHTML = `
+        <div class="buscador">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="recosQuery" placeholder="Buscar entre las recos…" value="${escapeHTML(state.novedadesQuery || '')}" autocomplete="off">
+          ${q ? '<button type="button" id="recosClear" aria-label="Limpiar" style="background:none;border:0;color:var(--tx-dim2);font-size:16px;">✕</button>' : ''}
+        </div>
+        <div class="chips" id="novedades-alcance">
+          ${ALCANCES.map(a => `<button type="button" class="chip" data-alcance="${a.key}" aria-pressed="${alcance === a.key}">${a.label}${
+            a.key === 'todas' ? ` · ${todas.length}` : a.key === 'semana' && semana.length ? ` · ${semana.length}` : ''}</button>`).join('')}
+        </div>
+        ${categoryFilterHTML(filter, 'novedades')}
+        ${recs.length ? recs.map(recListItemHTML).join('') : vacio}
+        ${cupon}
+      `;
 
       list.querySelectorAll('#novedades-filter .cat-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3132,10 +3130,89 @@
           renderNovedades();
         });
       });
+      list.querySelectorAll('#novedades-alcance [data-alcance]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.novedadesAlcance = btn.dataset.alcance;
+          renderNovedades();
+        });
+      });
+      const input = document.getElementById('recosQuery');
+      if (input) {
+        input.addEventListener('input', () => {
+          state.novedadesQuery = input.value;
+          clearTimeout(state._recosTimer);
+          state._recosTimer = setTimeout(() => {
+            renderNovedades();
+            const nuevo = document.getElementById('recosQuery');
+            if (nuevo) { nuevo.focus(); nuevo.setSelectionRange(nuevo.value.length, nuevo.value.length); }
+          }, 220);
+        });
+      }
+      const limpiar = document.getElementById('recosClear');
+      if (limpiar) limpiar.addEventListener('click', () => {
+        state.novedadesQuery = '';
+        renderNovedades();
+      });
       renderHeaderSort('novedadesHeaderActions', 'novedades', sortKey, (sort) => {
         state.novedadesSort = sort;
         renderNovedades();
       });
+    }
+
+    /* El carnet de socio: el mismo en Mi carnet y en el de los demás.
+       Las cifras se calculan acá para que valgan para cualquier socio. */
+    function carnetHTML(u, opciones) {
+      const o = opciones || {};
+      const nSocio = (state.data.usuarios || []).findIndex(x => x.username === u.username) + 1;
+      const listasGanadas = (tablaPuntos().find(p => p.username === u.username) || {}).puntos || 0;
+      const alta = u.alta ? String(u.alta).slice(0, 4) : '';
+      const avatarFile = u.avatar && String(u.avatar).trim();
+      const esAdmin = String(u.admin).toUpperCase() === 'TRUE';
+      const recs = (state.data.recomendaciones || []).filter(r => r.autor === u.username).length;
+      const vistas = (state.data.valoraciones || []).filter(v => v.usuario === u.username).length
+                   + (state.data.catalogo_valoraciones || []).filter(v => v.usuario === u.username).length;
+
+      return `
+        <div class="carnet">
+          <div class="tira"><i></i><i></i><i></i></div>
+          <div class="club">Robflix · Club de vídeo</div>
+          <div class="dentro">
+            <div class="fila">
+              <span class="foto" style="background:${escapeHTML(u.color || 'var(--rojo)')}">${avatarFile
+                ? `<img src="img/avatars/${escapeHTML(avatarFile)}" alt="" onerror="this.remove()">`
+                : escapeHTML(getInitials(u.nombre))}</span>
+              <div class="campos">
+                <div class="campo"><div class="et">Socio</div><div class="vl">${escapeHTML(u.nombre)}</div></div>
+                <div class="campo"><div class="et">Nº de carnet</div>
+                  <div class="vl chico">${String(nSocio).padStart(3, '0')}${alta ? ' · ALTA ' + alta : ''}${esAdmin ? ' · ADMIN' : ''}</div></div>
+              </div>
+            </div>
+            <div class="cifras">
+              <div class="cifra"><b>${vistas}</b><span>Vistas</span></div>
+              <div class="cifra"><b>${recs}</b><span>Recos</span></div>
+              <div class="cifra"><b>${listasGanadas}</b><span>Listas</span></div>
+            </div>
+          </div>
+          <div class="perfil">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s2);">
+              <div class="tit" style="margin:0;">Perfil artístico</div>
+              ${o.editable ? '<button class="mas1" id="editFavsBtn" style="background:rgba(35,16,12,.08); color:var(--ink-soft);">Editar</button>' : ''}
+            </div>
+            <div class="favs" style="margin-top:var(--s3);">
+              ${FAVORITOS.map(f => {
+                const v = String(u[f.campo] || '').trim();
+                return `<div class="fav${f.wide ? ' ancho' : ''}">
+                  <div class="et">${f.emoji} ${escapeHTML(f.label)}</div>
+                  <div class="vl${f.campo === 'fav_frase' ? ' frase' : ''}">${v
+                    ? escapeHTML(f.campo === 'fav_frase' ? '«' + v + '»' : v)
+                    : '<span style="color:var(--ink-dim);">—</span>'}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="banda"></div>
+        </div>
+      `;
     }
 
     /* ========== RENDER: BROMENDATORS ========== */
@@ -3146,18 +3223,19 @@
       const list = document.getElementById('bromendatorsList');
       const usuarios = (state.data.usuarios || []).filter(u => String(u.activo).toUpperCase() !== 'FALSE');
       list.innerHTML = `
-        <div style="display:grid; gap: var(--s-3);">
-          ${usuarios.map(u => {
+        <div class="socios">
+          ${usuarios.map((u, i) => {
             const recs = state.data.recomendaciones.filter(r => r.autor === u.username).length;
-            const isAdmin = String(u.admin).toUpperCase() === 'TRUE';
+            const avatarFile = u.avatar && String(u.avatar).trim();
             return `
-              <a href="#/bromendator/${u.username}" class="rec-card" style="flex-direction:row; align-items:center; gap: var(--s-4); padding: var(--s-4);">
-                ${avatarHTML(u.username, 'lg', 56)}
-                <div style="flex:1; min-width:0;">
-                  <h3 style="font-family:var(--font-display); margin:0 0 4px; font-size:18px;">${u.nombre}${isAdmin ? ' ⭐' : ''}</h3>
-                  <p style="margin:0; color:var(--ink-soft); font-size:13px;">${recs} recomendacion${recs === 1 ? '' : 'es'}</p>
-                </div>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray-300)"><path d="M9 18l6-6-6-6"/></svg>
+              <a href="#/bromendator/${u.username}" class="socio-card">
+                <span class="foto" style="background:${escapeHTML(u.color || '#888')}">${avatarFile
+                  ? `<img src="img/avatars/${escapeHTML(avatarFile)}" alt="" onerror="this.remove()">`
+                  : escapeHTML(getInitials(u.nombre))}</span>
+                <span>
+                  <span class="nom">${escapeHTML(u.nombre)}</span>
+                  <span class="num">Nº ${String(i + 1).padStart(3, '0')} · ${recs} reco${recs === 1 ? '' : 's'}</span>
+                </span>
               </a>
             `;
           }).join('')}
@@ -3181,17 +3259,18 @@
       
       if (baseRecs.length === 0) {
         if (headerSlot) headerSlot.innerHTML = '';
-        content.innerHTML = favoritosHTML(u, false) +
-          emptyStateHTML('🤔', `${u.nombre} aún no recomienda nada`, '¡Anímalo a compartir!');
+        content.innerHTML = carnetHTML(u, { editable: false }) +
+          emptyStateHTML('🤔', `${u.nombre} todavía no recomienda nada`, 'Picalo en el grupo.');
         return;
       }
       
-      content.innerHTML = `
-        ${favoritosHTML(u, false)}
+      content.innerHTML = carnetHTML(u, { editable: false }) + `
+        <div class="seccion"><h2>Lo que recomendó</h2><span class="tri"></span></div>
         ${categoryFilterHTML(filter, 'bromendator')}
         ${recs.length
-          ? `<div class="rec-list">${recs.map(recListItemHTML).join('')}</div>`
-          : `<p style="text-align:center; color:var(--ink-soft); padding: var(--s-5) var(--s-3); font-size:14px;">${u.nombre} no tiene recomendaciones en esta categoría.</p>`}
+          ? recs.map(recListItemHTML).join('')
+          : `<div class="vacio"><img src="img/iconos/estrella-vacia.png" alt="">
+               <p>${escapeHTML(u.nombre)} no tiene recomendaciones en esta categoría.</p></div>`}
       `;
       
       content.querySelectorAll('#bromendator-filter .cat-filter-btn').forEach(btn => {
@@ -3301,7 +3380,7 @@
 
     function categoryFilterHTML(activeFilter, idPrefix) {
       const cats = [
-        { key: 'all',          label: 'Todas',        emoji: '✨' },
+        { key: 'all',          label: 'Todo',         emoji: '✨' },
         { key: 'peliculas',    label: 'Películas',    emoji: '🍿' },
         { key: 'series',       label: 'Series',       emoji: '📺' },
         { key: 'musica',       label: 'Música',       emoji: '🎧' },
@@ -4784,52 +4863,11 @@
       }
       
       const content = document.getElementById('perfilContent');
-
-      const nSocio = (state.data.usuarios || []).findIndex(x => x.username === u.username) + 1;
-      const listasGanadas = (tablaPuntos().find(p => p.username === u.username) || {}).puntos || 0;
-      const alta = u.alta ? String(u.alta).slice(0, 4) : '';
-      const avatarFile = u.avatar && String(u.avatar).trim();
-
-      content.innerHTML = `
-        <div class="carnet">
-          <div class="tira"><i></i><i></i><i></i></div>
-          <div class="club">Robflix · Club de vídeo</div>
-          <div class="dentro">
-            <div class="fila">
-              <span class="foto" style="background:${escapeHTML(u.color || 'var(--rojo)')}">${avatarFile
-                ? `<img src="img/avatars/${escapeHTML(avatarFile)}" alt="" onerror="this.remove()">`
-                : escapeHTML(getInitials(u.nombre))}</span>
-              <div class="campos">
-                <div class="campo"><div class="et">Socio</div><div class="vl">${escapeHTML(u.nombre)}</div></div>
-                <div class="campo"><div class="et">Nº de carnet</div>
-                  <div class="vl chico">${String(nSocio).padStart(3, '0')}${alta ? ' · ALTA ' + alta : ''}${isUserAdmin ? ' · ADMIN' : ''}</div></div>
-              </div>
-            </div>
-            <div class="cifras">
-              <div class="cifra"><b>${touchedBase.length}</b><span>Vistas</span></div>
-              <div class="cifra"><b>${myRecsBase.length}</b><span>Recos</span></div>
-              <div class="cifra"><b>${listasGanadas}</b><span>Listas</span></div>
-            </div>
-          </div>
-          <div class="perfil">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s2);">
-              <div class="tit" style="margin:0;">Perfil artístico</div>
-              <button class="mas1" id="editFavsBtn" style="background:rgba(35,16,12,.08); color:var(--ink-soft);">Editar</button>
-            </div>
-            <div class="favs" style="margin-top:var(--s3);">
-              ${FAVORITOS.map(f => {
-                const v = String(u[f.campo] || '').trim();
-                return `<div class="fav${f.wide ? ' ancho' : ''}">
-                  <div class="et">${f.emoji} ${escapeHTML(f.label)}</div>
-                  <div class="vl${f.campo === 'fav_frase' ? ' frase' : ''}">${v
-                    ? escapeHTML(f.campo === 'fav_frase' ? '«' + v + '»' : v)
-                    : '<span style="color:var(--ink-dim);">—</span>'}</div>
-                </div>`;
-              }).join('')}
-            </div>
-          </div>
-          <div class="banda"></div>
-        </div>
+      content.innerHTML = carnetHTML(u, { editable: true }) + `
+        <a class="ver-socios" href="#/bromendators">
+          <img src="img/iconos/socios.png" alt="">
+          Ver el carnet de los demás socios ›
+        </a>
 
         <div class="seccion"><h2>Mi actividad</h2><span class="tri"></span></div>
         ${tabsHTML}
