@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140F0A">
+<title>Robflix — cabecera nueva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="robflix.css?v=9">
+<style>
+/* ===== Cabecera nueva ===== */
+.cab2{position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:10px;
+  padding:calc(env(safe-area-inset-top) + 10px) var(--s4) 10px;
+  background:linear-gradient(180deg, var(--night) 72%, rgba(20,15,10,0));}
+.cab2 .marca{height:30px; width:auto; margin-right:auto;}
+.cab2 .acc{position:relative; width:38px; height:38px; flex:0 0 auto; border:0; border-radius:50%;
+  background:rgba(243,231,210,.08); color:var(--tx); display:grid; place-items:center;}
+.cab2 .acc svg{width:20px; height:20px;}
+.cab2 .acc .pip{position:absolute; top:7px; right:8px; width:9px; height:9px; border-radius:50%;
+  background:var(--rojo); box-shadow:0 0 0 2.5px var(--night);}
+.cab2 .yo{width:38px; height:38px; flex:0 0 auto; border:0; padding:0; border-radius:50%;
+  overflow:hidden; background:var(--rojo); box-shadow:0 0 0 2px rgba(243,231,210,.25);}
+.cab2 .yo img{width:100%; height:100%; object-fit:cover; display:block;}
+
+/* fila secundaria (solo la versión B) */
+.sub{display:flex; gap:var(--s4); padding:0 var(--s4) 12px; overflow-x:auto;
+  scrollbar-width:none; position:sticky; top:62px; z-index:59; background:var(--night);}
+.sub::-webkit-scrollbar{display:none;}
+.sub a{flex:0 0 auto; font-size:14px; font-weight:700; color:var(--tx-dim2);
+  padding-bottom:5px; border-bottom:2.5px solid transparent;}
+.sub a.on{color:var(--tx); border-bottom-color:var(--rojo);}
+
+/* ===== Buscador a pantalla completa ===== */
+.lupa{position:fixed; inset:0; z-index:400; background:var(--night); display:none;
+  overflow-y:auto; padding:calc(env(safe-area-inset-top) + 12px) var(--s4) var(--s6);}
+.lupa.show{display:block;}
+.lupa .fila{display:flex; gap:10px; align-items:center;}
+.lupa input{flex:1; background:var(--night-2); border:0; border-radius:var(--pill);
+  padding:13px var(--s4); color:var(--tx); font-family:var(--ui); font-size:16px;
+  box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.14);}
+.lupa input::placeholder{color:var(--tx-dim2);}
+.lupa .cancelar{border:0; background:none; color:var(--amarillo);
+  font-family:var(--ui); font-size:14px; font-weight:700;}
+.lupa .grupo{margin-top:var(--s5);}
+.lupa .grupo h3{font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--tx-dim2); margin:0 0 var(--s3);}
+
+/* ===== Hoja del socio ===== */
+.velo-h{position:fixed; inset:0; z-index:380; background:rgba(0,0,0,.6); display:none;}
+.velo-h.show{display:block;}
+.hoja-socio{position:fixed; left:0; right:0; bottom:0; z-index:390; display:none;
+  background:var(--paper); color:var(--ink); border-radius:18px 18px 0 0;
+  padding:var(--s4) var(--s4) calc(env(safe-area-inset-bottom) + var(--s4));
+  transform:translateY(100%); transition:transform .25s cubic-bezier(.2,.9,.3,1);}
+.hoja-socio.show{display:block; transform:translateY(0);}
+.hoja-socio .tirador{width:38px; height:4px; border-radius:2px; background:rgba(35,16,12,.22);
+  margin:0 auto var(--s4);}
+.hoja-socio .quien{display:flex; align-items:center; gap:var(--s3); padding-bottom:var(--s4);
+  border-bottom:1.5px solid rgba(35,16,12,.14);}
+.hoja-socio .quien img{width:52px; height:65px; border-radius:3px; object-fit:cover;
+  box-shadow:0 0 0 1.5px rgba(35,16,12,.4);}
+.hoja-socio .quien b{display:block; font-family:var(--head); font-weight:800; font-size:19px;}
+.hoja-socio .quien span{display:block; font-size:10px; font-weight:800; letter-spacing:.13em;
+  text-transform:uppercase; color:var(--ink-dim); margin-top:3px;}
+.hoja-socio a{display:flex; align-items:center; gap:var(--s3); padding:13px 0;
+  border-bottom:1.5px solid rgba(35,16,12,.1); color:var(--ink);
+  font-size:15px; font-weight:700;}
+.hoja-socio a:last-of-type{border-bottom:0;}
+.hoja-socio a img{width:21px; height:21px; object-fit:contain;}
+.hoja-socio a .flechita{margin-left:auto; color:var(--ink-dim);}
+
+/* ===== Campana ===== */
+.avisos{position:fixed; inset:0; z-index:400; background:var(--night); display:none;
+  overflow-y:auto; padding:calc(env(safe-area-inset-top) + 12px) var(--s4) var(--s6);}
+.avisos.show{display:block;}
+.avisos .cab-x{display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--s5);}
+.avisos .cab-x h2{font-family:var(--head); font-style:italic; font-weight:900; font-size:24px;
+  color:var(--tx); margin:0;}
+.aviso{display:flex; gap:var(--s3); padding:var(--s3) 0;
+  border-bottom:1.5px solid rgba(243,231,210,.08);}
+.aviso .ic{width:34px; height:34px; flex:0 0 auto; border-radius:50%; display:grid;
+  place-items:center; background:rgba(243,231,210,.07);}
+.aviso .ic img{width:18px; height:18px; object-fit:contain;}
+.aviso .t{font-size:14px; line-height:1.45; color:var(--tx);}
+.aviso .t b{font-weight:800;}
+.aviso .c{font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--tx-dim2); margin-top:4px;}
+.aviso.nuevo .ic{background:rgba(215,8,22,.22);}
+
+.cambiar{position:fixed; left:50%; transform:translateX(-50%); bottom:106px; z-index:70;
+  display:flex; gap:0; background:var(--night-2); border-radius:var(--pill); padding:4px;
+  box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.16), 0 8px 22px rgba(0,0,0,.5);}
+.cambiar button{border:0; background:none; color:var(--tx-dim2); border-radius:var(--pill);
+  padding:8px 15px; font-family:var(--ui); font-size:12px; font-weight:800;}
+.cambiar button.on{background:var(--amarillo); color:var(--ink);}
+.nota-p{text-align:center; font-size:11px; color:var(--tx-dim2); padding:var(--s5) var(--s4) 90px;}
+</style>
+</head>
+<body>
+
+<header class="cab2">
+  <img class="marca" src="img/logo-robflix.png?v=14" alt="Robflix">
+  <button class="acc" id="bBuscar" aria-label="Buscar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+  </button>
+  <button class="acc" id="bCampana" aria-label="Avisos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    <span class="pip"></span>
+  </button>
+  <button class="yo" id="bYo" aria-label="Mi carnet"><img src="img/avatars/nico.webp" alt=""></button>
+</header>
+
+<nav class="sub" id="filaB" style="display:none;">
+  <a class="on" href="#">Inicio</a><a href="#">Mi lista</a><a href="#">Socios</a><a href="#">Ayuda</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-marco">
+    <img src="img/demo/hero.jpg" alt="">
+    <div class="grano"></div><div class="velo"></div>
+    <div class="hero-txt">
+      <div class="cat">Recién llegada a Robflix</div>
+      <h2>Independence Day</h2>
+      <p class="bajada">En víspera del 4 de julio, unas gigantescas naves espaciales aparecen en el cielo.</p>
+      <button class="hero-cta">Ver ficha ›</button>
+    </div>
+    <div class="puntos"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="seccion"><h2>Novedades</h2><span class="tri"></span><a href="#">Ver todas ›</a></div>
+  <div class="rail" id="rail"></div>
+  <p class="nota-p">Muestra de la cabecera · tocá la lupa, la campana y tu foto</p>
+</div>
+
+<!-- Buscador -->
+<div class="lupa" id="lupa">
+  <div class="fila">
+    <input type="search" id="q" placeholder="Buscar en todo Robflix…" value="matrix">
+    <button class="cancelar" id="cerrarLupa">Cancelar</button>
+  </div>
+  <div class="grupo">
+    <h3>En Robflix · 2</h3>
+    <a class="reco-fila" href="#"><span class="mini"><img src="img/demo/p1.jpg" alt=""></span>
+      <span class="cuerpo"><span class="t">Matrix</span><span class="d">1999 · <span style="color:var(--naranja)">★★★★</span> 4 votos</span></span></a>
+    <a class="reco-fila" href="#"><span class="mini"><img src="img/demo/p2.jpg" alt=""></span>
+      <span class="cuerpo"><span class="t">Matrix Reloaded</span><span class="d">2003 · sin valorar</span></span></a>
+  </div>
+  <div class="grupo">
+    <h3>En las recos · 1</h3>
+    <a class="reco-fila" href="#"><span class="mini"><img src="img/demo/p4.jpg" alt=""></span>
+      <span class="cuerpo"><span class="t">Matrix</span><span class="d"><span class="tag pelicula">Película</span> Por Robert · <span style="color:var(--naranja)">★★★★★</span></span></span></a>
+  </div>
+  <div class="grupo">
+    <h3>Socios · 1</h3>
+    <a class="reco-fila" href="#"><span class="mini"><img src="img/avatars/cele.webp" alt=""></span>
+      <span class="cuerpo"><span class="t">Cele</span><span class="d">Socio Nº 003 · 7 recos</span></span></a>
+  </div>
+</div>
+
+<!-- Avisos -->
+<div class="avisos" id="avisos">
+  <div class="cab-x">
+    <h2>Avisos</h2>
+    <button class="cancelar" id="cerrarAvisos" style="border:0;background:none;color:var(--amarillo);font-family:var(--ui);font-weight:700;">Cerrar</button>
+  </div>
+  <div class="aviso nuevo"><span class="ic"><img src="img/iconos/check.png" alt=""></span>
+    <div><div class="t"><b>Robert</b> bajó <b>Paris, Texas</b>. Ya la podés ver.</div><div class="c">Hace 2 h</div></div></div>
+  <div class="aviso nuevo"><span class="ic"><img src="img/iconos/regalo.png" alt=""></span>
+    <div><div class="t"><b>Cele</b> te dedicó una reco: <b>Perfect Days</b></div><div class="c">Ayer</div></div></div>
+  <div class="aviso"><span class="ic"><img src="img/iconos/votar.png" alt=""></span>
+    <div><div class="t">Te falta votar en <b>Pelis argentinas</b></div><div class="c">Hace 3 días</div></div></div>
+  <div class="aviso"><span class="ic"><img src="img/iconos/pedir.png" alt=""></span>
+    <div><div class="t"><b>Robert</b> dijo «la bajo el finde» sobre <b>Wings of Desire</b></div><div class="c">Hace 4 días</div></div></div>
+</div>
+
+<!-- Hoja del socio -->
+<div class="velo-h" id="velo"></div>
+<div class="hoja-socio" id="hoja">
+  <div class="tirador"></div>
+  <div class="quien">
+    <img src="img/avatars/nico.webp" alt="">
+    <div><b>Nico</b><span>Socio Nº 004 · 23 vistas</span></div>
+  </div>
+  <a href="#"><img src="img/iconos/carnet.png" alt="">Mi carnet<span class="flechita">›</span></a>
+  <a href="#"><img src="img/iconos/corazon.png" alt="">Mi lista<span class="flechita">8 ›</span></a>
+  <a href="#"><img src="img/iconos/socios.png" alt="">Socios<span class="flechita">›</span></a>
+  <a href="#"><img src="img/iconos/frase.png" alt="">Ayuda<span class="flechita">›</span></a>
+  <a href="#"><img src="img/iconos/salir.png" alt="">Cambiar de socio<span class="flechita">›</span></a>
+</div>
+
+<nav class="nav">
+  <div class="filas">
+    <a href="#" class="on"><span class="ic-nav"><img src="img/iconos/inicio-r.png" alt=""></span>Inicio</a>
+    <a href="#"><span class="ic-nav"><img src="img/iconos/vhs.png" alt=""></span>Robflix</a>
+    <a href="#"><span class="ic-nav"><img src="img/iconos/estrella-llena.png" alt=""></span>Recos</a>
+    <a href="#"><span class="ic-nav"><img src="img/iconos/listas.png" alt=""></span>Listas</a>
+    <a href="#"><span class="ic-nav"><img src="img/iconos/carnet.png" alt=""></span>Carnet</a>
+  </div>
+  <div class="tri-nav"></div>
+</nav>
+
+<div class="cambiar">
+  <button class="on" data-v="a">A · solo arriba</button>
+  <button data-v="b">B · con fila</button>
+</div>
+
+<script>
+rail.innerHTML = [['Independence Day','1996','4,5'],['You Can See…','2026',''],['The Social Reckoning','2026','3,5'],['Río eléctrico','1985',''],['Calle Mayor','1983','4,0'],['Neón','1988','']]
+  .map((p,i)=>`<a class="vhs" href="#"><div class="funda">
+    <img src="img/demo/p${(i%6)+1}.jpg" alt="">
+    <div class="grano"></div><div class="velo"></div><div class="brillo"></div>
+    <span class="cinta">Nueva</span>
+    <div class="pie"><h3>${p[0]}</h3><div class="m">${p[1]}${p[2]?' · <b>★ '+p[2]+'</b>':''}</div></div>
+  </div></a>`).join('');
+
+const abrir = (el) => el.classList.add('show');
+const cerrar = (el) => el.classList.remove('show');
+bBuscar.onclick = () => { abrir(lupa); q.focus(); q.select(); };
+cerrarLupa.onclick = () => cerrar(lupa);
+bCampana.onclick = () => abrir(avisos);
+cerrarAvisos.onclick = () => cerrar(avisos);
+bYo.onclick = () => { abrir(velo); abrir(hoja); };
+velo.onclick = () => { cerrar(velo); cerrar(hoja); };
+
+document.querySelectorAll('.cambiar button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.cambiar button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    filaB.style.display = b.dataset.v === 'b' ? 'flex' : 'none';
+  };
+});
+</script>
+</body>
+</html>
