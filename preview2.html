@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140F0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<title>Robflix — resto de pantallas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="robflix.css?v=1">
+<style>
+/* ===== Añadidos propios de estas pantallas ===== */
+.pantalla{display:none;} .pantalla.on{display:block;}
+
+/* Selector de la muestra */
+.elige{position:sticky; top:0; z-index:70; display:flex; gap:6px; overflow-x:auto;
+  scrollbar-width:none; padding:calc(env(safe-area-inset-top) + 10px) var(--s3) 10px;
+  background:rgba(20,15,10,.92); backdrop-filter:blur(12px);}
+.elige::-webkit-scrollbar{display:none;}
+.elige button{flex:0 0 auto; padding:7px 13px; border-radius:var(--pill);
+  border:1.5px solid var(--night-3); background:var(--night-2); color:var(--tx-dim);
+  font-family:var(--ui); font-size:11px; font-weight:800;}
+.elige button[aria-pressed="true"]{background:var(--amarillo); color:var(--ink); border-color:var(--amarillo);}
+
+/* Cabecera interior */
+.cab-int{display:flex; align-items:center; gap:var(--s3); padding:var(--s4) 0 var(--s2);}
+.cab-int .volver{width:34px; height:34px; flex:0 0 auto; display:grid; place-items:center;
+  border-radius:50%; background:var(--night-2); color:var(--tx-dim);
+  box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.12);}
+.cab-int .volver svg{width:17px; height:17px;}
+.cab-int h1{font-family:var(--head); font-style:italic; font-weight:900; font-size:27px;
+  margin:0; line-height:1; flex:1;}
+.cab-int .sub{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--tx-dim2); margin-top:5px;}
+
+/* Buscador */
+.buscador{display:flex; align-items:center; gap:var(--s2); background:var(--night-2);
+  border-radius:var(--pill); padding:11px var(--s4); margin:var(--s3) 0;
+  box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.1);}
+.buscador svg{width:17px; height:17px; color:var(--tx-dim2); flex:0 0 auto;}
+.buscador input{flex:1; min-width:0; background:transparent; border:0; outline:none;
+  color:var(--tx); font-family:inherit; font-size:15px;}
+.buscador input::placeholder{color:var(--tx-dim2);}
+
+/* Chips */
+.chips{display:flex; gap:7px; overflow-x:auto; scrollbar-width:none;
+  margin:0 calc(var(--s4)*-1) var(--s4); padding:0 var(--s4);}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:0 0 auto; border:1.5px solid var(--night-3); background:var(--night-2);
+  color:var(--tx-dim); border-radius:var(--pill); padding:7px 14px;
+  font-family:var(--ui); font-size:11.5px; font-weight:800;}
+.chip[aria-pressed="true"]{background:var(--rojo); border-color:var(--rojo); color:#fff;}
+
+/* Rejilla de catálogo */
+.rejilla{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s4) var(--s3);}
+.rejilla .vhs{flex:none; width:auto;}
+
+/* Hoja de ficha */
+.hoja{position:relative; background:var(--paper); color:var(--ink); border-radius:var(--r-lg);
+  padding:var(--s4); box-shadow:0 10px 26px rgba(0,0,0,.5); overflow:hidden; margin-top:var(--s3);}
+.hoja::before{content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:url('img/tex-carton.png'); background-size:300px;
+  mix-blend-mode:multiply; opacity:.28;}
+.hoja > *{position:relative; z-index:1;}
+.hoja .cab{display:flex; gap:var(--s4);}
+.hoja .cartel{width:112px; flex:0 0 112px; aspect-ratio:2/3; border-radius:10px; overflow:hidden;
+  background:var(--paper-2); box-shadow:inset 0 0 0 1px rgba(35,16,12,.2), 0 3px 8px rgba(35,16,12,.22);}
+.hoja .cartel img{width:100%; height:100%; object-fit:cover;}
+.hoja h1{font-family:var(--head); font-style:italic; font-weight:900; font-size:24px;
+  line-height:1.04; margin:0 0 5px;}
+.hoja .meta{font-size:12px; color:var(--ink-soft); font-weight:600;}
+.nota-grande{font-family:var(--head); font-weight:900; font-size:27px; color:var(--rojo); line-height:1;}
+.sello{display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:800;
+  letter-spacing:.07em; text-transform:uppercase; color:var(--verde);
+  box-shadow:0 0 0 2px var(--verde); border-radius:5px; padding:4px 9px;
+  transform:rotate(-2.5deg); margin-top:10px;}
+.cita{font-size:14.5px; line-height:1.6; color:var(--ink); margin:var(--s4) 0 0;
+  border-left:3px solid var(--amarillo); padding-left:var(--s3); font-style:italic;}
+.bloque{margin-top:var(--s5);}
+.bloque h4{font-family:var(--head); font-style:italic; font-weight:800; font-size:17px; margin:0 0 var(--s2);}
+.bloque p{font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0;}
+.estrellas{display:flex; gap:7px;}
+.estrellas svg{width:31px; height:31px; color:rgba(35,16,12,.16);
+  transition:transform .18s cubic-bezier(.2,.9,.3,1.4);}
+.estrellas svg.on{color:var(--amarillo); filter:drop-shadow(0 1px 0 rgba(35,16,12,.45));}
+.estrellas svg:active{transform:scale(1.25);}
+.acciones{display:flex; gap:var(--s2); margin-top:var(--s4);}
+.bpill{flex:1; border:0; border-radius:var(--pill); padding:11px; font-family:var(--ui);
+  font-size:13px; font-weight:800; background:rgba(35,16,12,.07); color:var(--ink);
+  box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.22);}
+.bpill.si{background:var(--amarillo); box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.45);}
+.opinion{display:flex; gap:var(--s3); padding:var(--s3) 0; border-top:1.5px solid rgba(35,16,12,.14);}
+.opinion .quien{font-size:13px; font-weight:800;}
+.opinion p{font-size:13px; color:var(--ink-soft); margin:3px 0 0;}
+
+/* Lista de recos en vertical */
+.reco-fila{display:flex; gap:var(--s3); align-items:center; padding:var(--s3) 0;
+  border-bottom:1px solid rgba(243,231,210,.08);}
+.reco-fila:last-child{border-bottom:0;}
+.reco-fila .mini{width:52px; height:74px; flex:0 0 auto; border-radius:6px; overflow:hidden;
+  background:var(--night-3); box-shadow:0 3px 8px rgba(0,0,0,.45);}
+.reco-fila .mini img{width:100%; height:100%; object-fit:cover;}
+.reco-fila .cuerpo{flex:1; min-width:0;}
+.reco-fila .t{font-family:var(--head); font-style:italic; font-weight:800; font-size:17px;
+  line-height:1.15; margin-bottom:5px;}
+.reco-fila .d{font-size:11.5px; color:var(--tx-dim2); display:flex; align-items:center;
+  gap:6px; flex-wrap:wrap;}
+.tag{display:inline-block; font-size:10px; font-weight:800; padding:2px 9px; border-radius:var(--pill);}
+.tag.pelicula{background:#F7B2B6; color:#5C0A10;} .tag.serie{background:#A8C8F0; color:#10294A;}
+.tag.musica{background:#CBB6EC; color:#2C1A4A;}  .tag.rincon{background:var(--amarillo); color:#4A3B05;}
+
+/* Listas */
+.lista-card{position:relative; display:block; background:var(--night-2); border-radius:var(--r);
+  padding:var(--s4); margin-bottom:var(--s3); overflow:hidden;
+  box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.09);}
+.lista-card .estado{position:absolute; top:0; right:0; font-size:9px; font-weight:800;
+  letter-spacing:.08em; text-transform:uppercase; padding:4px 10px; border-radius:0 0 0 10px;}
+.estado.votando{background:var(--amarillo); color:var(--ink);}
+.estado.abierta{background:var(--night-3); color:var(--tx-dim);}
+.estado.cerrada{background:var(--verde); color:#fff;}
+.lista-card h3{font-family:var(--head); font-style:italic; font-weight:800; font-size:20px;
+  margin:0 0 6px; padding-right:80px;}
+.lista-card .d{font-size:11.5px; color:var(--tx-dim2);}
+.barra{height:4px; border-radius:2px; background:rgba(243,231,210,.1); margin-top:var(--s3); overflow:hidden;}
+.barra i{display:block; height:100%; border-radius:2px;
+  background:linear-gradient(90deg, var(--amarillo), var(--rojo));}
+.caras{display:flex; margin-top:var(--s3);}
+.caras .av{margin-left:-7px; box-shadow:0 0 0 2.5px var(--night-2);}
+.caras .av:first-child{margin-left:0;}
+
+/* Carnet */
+.carnet{position:relative; background:var(--paper); color:var(--ink); border-radius:var(--r-lg);
+  overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.55); margin-top:var(--s3);}
+.carnet::before{content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:url('img/tex-carton.png'); background-size:300px;
+  mix-blend-mode:multiply; opacity:.3;}
+.carnet .tira{height:6px; background:linear-gradient(90deg, var(--amarillo), var(--naranja) 52%, var(--rojo));}
+.carnet .dentro{position:relative; z-index:1; padding:var(--s4);}
+.carnet .fila{display:flex; gap:var(--s4); align-items:center;}
+.carnet .foto{width:76px; height:76px; border-radius:10px; display:grid; place-items:center;
+  font-family:var(--head); font-weight:900; font-size:32px; color:#fff; flex:0 0 auto;
+  box-shadow:0 0 0 2px rgba(35,16,12,.5);}
+.carnet h2{font-family:var(--head); font-style:italic; font-weight:900; font-size:26px; margin:0;}
+.carnet .num{font-size:10.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-soft); margin-top:3px;}
+.cifras{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2); margin-top:var(--s4);
+  padding-top:var(--s4); border-top:1.5px solid rgba(35,16,12,.18);}
+.cifra{text-align:center;}
+.cifra b{display:block; font-family:var(--head); font-weight:900; font-size:25px; color:var(--rojo); line-height:1;}
+.cifra span{font-size:9.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-soft);}
+.favs{display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); margin-top:var(--s4);}
+.fav{background:rgba(35,16,12,.05); border-radius:10px; padding:var(--s3);}
+.fav.ancho{grid-column:1 / -1;}
+.fav .et{font-size:9px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-soft);}
+.fav .vl{font-size:13.5px; font-weight:700; margin-top:3px;}
+.fav .vl.frase{font-family:var(--head); font-style:italic; font-weight:700; font-size:15px;}
+
+/* Pedidos */
+.pedido{display:flex; gap:var(--s3); align-items:center; background:var(--night-2);
+  border-radius:var(--r); padding:var(--s3); margin-bottom:var(--s2);
+  box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.08);}
+.pedido .mini{width:46px; height:66px; flex:0 0 auto; border-radius:6px; overflow:hidden;
+  background:var(--night-3);}
+.pedido .mini img{width:100%; height:100%; object-fit:cover;}
+.pedido .cuerpo{flex:1; min-width:0;}
+.pedido .t{font-weight:700; font-size:14.5px; line-height:1.2;}
+.pedido .d{font-size:11px; color:var(--tx-dim2); margin-top:3px;}
+.mas1{display:inline-flex; align-items:center; gap:5px; margin-top:8px; border:0;
+  border-radius:var(--pill); padding:5px 12px; font-family:var(--ui); font-size:11px;
+  font-weight:800; background:rgba(243,231,210,.1); color:var(--tx-dim);}
+.mas1[aria-pressed="true"]{background:var(--amarillo); color:var(--ink);}
+.pedido.ok{opacity:.6;}
+</style>
+</head>
+<body>
+
+<div class="elige" id="elige">
+  <button data-p="robflix" aria-pressed="true">Robflix</button>
+  <button data-p="ficha" aria-pressed="false">Ficha</button>
+  <button data-p="recos" aria-pressed="false">Recos</button>
+  <button data-p="listas" aria-pressed="false">Listas</button>
+  <button data-p="pedidos" aria-pressed="false">Pedidos</button>
+  <button data-p="carnet" aria-pressed="false">Carnet</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ ROBFLIX ============ -->
+  <section class="pantalla on" id="p-robflix">
+    <div class="cab-int">
+      <div style="flex:1;">
+        <h1>Robflix</h1>
+        <div class="sub">155 cintas en la estantería</div>
+      </div>
+    </div>
+    <div class="buscador">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input placeholder="Buscar en las estanterías…">
+    </div>
+    <div class="chips">
+      <button class="chip" aria-pressed="true">Todas</button>
+      <button class="chip" aria-pressed="false">Nuevas</button>
+      <button class="chip" aria-pressed="false">Votadas</button>
+      <button class="chip" aria-pressed="false">Sin estrenar</button>
+      <button class="chip" aria-pressed="false">Series</button>
+    </div>
+    <div class="rejilla" id="rejilla"></div>
+  </section>
+
+  <!-- ============ FICHA ============ -->
+  <section class="pantalla" id="p-ficha">
+    <div class="cab-int">
+      <span class="volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span>
+      <div style="flex:1;"><div class="sub">Película</div></div>
+    </div>
+    <div class="hoja">
+      <div class="cab">
+        <div class="cartel"><img src="img/demo/p3.jpg" alt=""></div>
+        <div style="flex:1; min-width:0;">
+          <h1>Perfect Days</h1>
+          <div class="meta">2023 · Drama · 124 min</div>
+          <div style="margin-top:9px;"><span class="tag pelicula">Película</span></div>
+          <div style="display:flex; align-items:baseline; gap:6px; margin-top:11px;">
+            <span class="nota-grande">4,0</span>
+            <span style="font-size:11px; color:var(--ink-dim); font-weight:600;">del grupo · 2 votos</span>
+          </div>
+          <span class="sello">● Está en Robflix</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:var(--s2); margin-top:var(--s4);
+                  padding-top:var(--s3); border-top:1.5px solid rgba(35,16,12,.16);
+                  font-size:12.5px; color:var(--ink-soft);">
+        <span class="av" style="background:#6BA4FF">L</span>
+        La recomendó <b style="color:var(--ink);">Leo</b> · hace 2 días
+      </div>
+      <p class="cita">«Es una peli sobre limpiar baños y es la cosa más bonita que vi este año. Confíen.»</p>
+
+      <div class="acciones">
+        <button class="bpill si">♡ Me interesa</button>
+        <button class="bpill">👍 12</button>
+        <button class="bpill">👎</button>
+      </div>
+
+      <div class="bloque">
+        <h4>De qué va</h4>
+        <p>Un limpiador de baños públicos de Tokio encuentra belleza en la rutina, los árboles y los casetes de los setenta.</p>
+      </div>
+      <div class="bloque">
+        <h4>Tu voto</h4>
+        <div class="estrellas" id="st"></div>
+      </div>
+      <div class="bloque">
+        <h4>Lo que dice el grupo</h4>
+        <div class="opinion">
+          <span class="av" style="background:var(--rojo)">N</span>
+          <div><div class="quien">Nico <span style="color:var(--naranja);">★★★★☆</span></div>
+            <p>Me dormí la primera vez. La segunda, enorme.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RECOS ============ -->
+  <section class="pantalla" id="p-recos">
+    <div class="cab-int">
+      <div style="flex:1;">
+        <h1>BROmendations</h1>
+        <div class="sub">47 del grupo</div>
+      </div>
+    </div>
+    <button class="cta" style="margin-top:var(--s3);">
+      <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <div class="chips" style="margin-top:var(--s4);">
+      <button class="chip" aria-pressed="true">Todas</button>
+      <button class="chip" aria-pressed="false">Para mí</button>
+      <button class="chip" aria-pressed="false">Pelis</button>
+      <button class="chip" aria-pressed="false">Series</button>
+      <button class="chip" aria-pressed="false">Música</button>
+      <button class="chip" aria-pressed="false">Rincones</button>
+    </div>
+    <div id="recos"></div>
+  </section>
+
+  <!-- ============ LISTAS ============ -->
+  <section class="pantalla" id="p-listas">
+    <div class="cab-int">
+      <div style="flex:1;">
+        <h1>Listas</h1>
+        <div class="sub">2 esperan algo tuyo</div>
+      </div>
+    </div>
+
+    <div class="seccion" style="margin-top:var(--s4);">
+      <h2>Ganadas</h2><span class="tri"></span>
+    </div>
+    <div class="ticket">
+      <div class="act"><span class="av" style="background:var(--naranja)">A</span><span class="txt"><b>Ana</b></span><span class="cuando">3</span></div>
+      <div class="act"><span class="av" style="background:var(--rojo)">N</span><span class="txt"><b>Nico</b></span><span class="cuando">2</span></div>
+      <div class="act"><span class="av" style="background:#6BA4FF">L</span><span class="txt"><b>Leo</b></span><span class="cuando">1</span></div>
+    </div>
+
+    <div class="seccion"><h2>En marcha</h2><span class="tri"></span></div>
+
+    <a class="lista-card" href="#">
+      <span class="estado votando">Votando</span>
+      <h3>Pelis de terror</h3>
+      <div class="d">Propuesta por Nico · 4 opciones · faltan 2 votos</div>
+      <div class="barra"><i style="width:60%"></i></div>
+      <div class="caras">
+        <span class="av" style="background:var(--rojo)">N</span>
+        <span class="av" style="background:var(--naranja)">A</span>
+        <span class="av" style="background:#6BA4FF">L</span>
+      </div>
+    </a>
+
+    <a class="lista-card" href="#">
+      <span class="estado abierta">Recogiendo</span>
+      <h3>Pelis argentinas</h3>
+      <div class="d">Propuesta por Ana · faltan 1 para abrir la votación</div>
+      <div class="barra"><i style="width:66%"></i></div>
+      <div class="caras">
+        <span class="av" style="background:var(--naranja)">A</span>
+        <span class="av" style="background:#B99AE6">S</span>
+      </div>
+    </a>
+
+    <a class="lista-card" href="#">
+      <span class="estado cerrada">Cerrada</span>
+      <h3>Series noventeras</h3>
+      <div class="d">🏆 Ganó <b style="color:var(--amarillo);">The Wire</b>, de Ana</div>
+    </a>
+  </section>
+
+  <!-- ============ PEDIDOS ============ -->
+  <section class="pantalla" id="p-pedidos">
+    <div class="cab-int">
+      <span class="volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span>
+      <div style="flex:1;">
+        <h1>Pedidos</h1>
+        <div class="sub">2 esperando a Rob</div>
+      </div>
+    </div>
+    <button class="cta" style="margin-top:var(--s3);">
+      <span class="t"><b>¿No está en Robflix?</b><span>Pedíla y Rob la baja</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+    <div class="seccion"><h2>En cola</h2><span class="tri"></span></div>
+    <div class="pedido">
+      <span class="mini"><img src="img/demo/p4.jpg" alt=""></span>
+      <span class="cuerpo">
+        <span class="t">Paris, Texas <span style="color:var(--tx-dim2); font-weight:400;">(1984)</span></span>
+        <span class="d">Pidió Ana · hace 2 días · «Me la recomendaron»</span>
+        <button class="mas1" aria-pressed="true">👍 2 · Yo también</button>
+      </span>
+    </div>
+    <div class="pedido">
+      <span class="mini"><img src="img/demo/p5.jpg" alt=""></span>
+      <span class="cuerpo">
+        <span class="t">Stalker <span style="color:var(--tx-dim2); font-weight:400;">(1979)</span></span>
+        <span class="d">Pidió Nico · hace 5 días</span>
+        <button class="mas1">👍 Yo también</button>
+      </span>
+    </div>
+
+    <div class="seccion"><h2>Ya están</h2><span class="tri"></span></div>
+    <div class="pedido ok">
+      <span class="mini"><img src="img/demo/p6.jpg" alt=""></span>
+      <span class="cuerpo">
+        <span class="t">Matrix</span>
+        <span class="d">✓ Rob la bajó · ayer</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- ============ CARNET ============ -->
+  <section class="pantalla" id="p-carnet">
+    <div class="cab-int"><div style="flex:1;"><h1>Carnet</h1></div></div>
+
+    <div class="carnet">
+      <div class="tira"></div>
+      <div class="dentro">
+        <div class="fila">
+          <span class="foto" style="background:var(--rojo)">N</span>
+          <div>
+            <h2>Nico</h2>
+            <div class="num">Socio Nº 004 · desde 2025</div>
+          </div>
+        </div>
+        <div class="cifras">
+          <div class="cifra"><b>23</b><span>Vistas</span></div>
+          <div class="cifra"><b>12</b><span>Recos</span></div>
+          <div class="cifra"><b>2</b><span>Listas</span></div>
+        </div>
+        <div class="favs">
+          <div class="fav"><div class="et">🍿 Peli favorita</div><div class="vl">Pizza, birra, faso</div></div>
+          <div class="fav"><div class="et">📺 Serie favorita</div><div class="vl">Los Soprano</div></div>
+          <div class="fav"><div class="et">🎤 Artista</div><div class="vl">Spinetta</div></div>
+          <div class="fav"><div class="et">🎸 Mejor concierto</div><div class="vl">Pearl Jam, 2018</div></div>
+          <div class="fav ancho"><div class="et">💬 Frase de peli</div><div class="vl frase">«Que la fuerza te acompañe»</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="seccion"><h2>Lo mío</h2><span class="tri"></span></div>
+    <div class="chips">
+      <button class="chip" aria-pressed="true">Mis recos</button>
+      <button class="chip" aria-pressed="false">Voté</button>
+      <button class="chip" aria-pressed="false">Me interesan</button>
+    </div>
+    <div id="mias"></div>
+
+    <footer class="pie">
+      <button class="btn-refrescar" id="refrescar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 0 0 6.3 6.3L3.5 9"/><path d="M3.5 3.5V9H9"/><path d="M4 12.5a8 8 0 0 0 13.7 5.2l2.8-2.7"/><path d="M20.5 20.5V15H15"/></svg>
+        Actualizar
+      </button>
+      <p class="legal">v0.9.0<br>© 2026 Robflix · Todos los derechos reservados</p>
+    </footer>
+  </section>
+
+  <p class="nota">Muestra estática · pantallas para iterar antes de desplegar</p>
+</div>
+
+<nav class="nav">
+  <div class="filas">
+    <a href="preview.html"><span class="ic-nav"><img src="img/iconos/inicio-r.png" alt=""></span>Inicio</a>
+    <a href="#"><span class="ic-nav"><img src="img/iconos/listas.png" alt=""></span>Listas</a>
+    <a href="#"><span class="ic-nav"><img src="img/iconos/estrella.png" alt=""></span>Recos</a>
+    <a href="#" class="on"><span class="ic-nav"><img src="img/iconos/vhs.png" alt=""></span>Robflix</a>
+    <a href="#"><span class="ic-nav"><img src="img/iconos/carnet.png" alt=""></span>Carnet</a>
+  </div>
+  <div class="tri-nav"></div>
+</nav>
+
+<script>
+const CAT = [
+  ['Blade Runner','1982','4,5',1],['Los Cazafantasmas','1984','4,0',0],
+  ['Alien','1979','5,0',0],['Regreso al futuro','1985','4,5',0],
+  ['Mad Max 2','1981','3,5',0],['La cosa','1982','4,5',1],
+  ['Depredador','1987','4,0',0],['Terminator','1984','4,5',0],
+  ['Gremlins','1984','3,0',0],['El laberinto','1986','3,5',0],
+  ['Top Gun','1986','',0],['Único testigo','1985','4,0',0],
+];
+rejilla.innerHTML = CAT.map((p,i) => `
+  <a class="vhs" href="#"><div class="funda">
+    <img src="img/demo/p${(i%6)+1}.jpg" alt="" loading="lazy">
+    <div class="grano"></div><div class="velo"></div><div class="brillo"></div>
+    ${p[3] ? '<span class="cinta">Nueva</span>' : ''}
+    <div class="pie"><h3>${p[0]}</h3><div class="m">${p[1]}${p[2] ? ' · <b>★ '+p[2]+'</b>' : ''}</div></div>
+  </div></a>`).join('');
+
+const RECOS = [
+  ['Perfect Days','pelicula','Película','Leo','#6BA4FF','L','★★★★☆ · 2 votos','En Robflix'],
+  ['Los Mitchell contra las máquinas','pelicula','Película','Nico','var(--rojo)','N','★★★★★ · 3 votos','En Robflix'],
+  ['Bar Marsella','rincon','Rincón','Ana','var(--naranja)','A','Sin valorar aún',''],
+  ['Seguir viviendo sin tu amor','musica','Música','Sol','#B99AE6','S','★★★★☆ · 1 voto',''],
+  ['Los Soprano','serie','Serie','Nico','var(--rojo)','N','★★★★★ · 4 votos',''],
+];
+const filaReco = (r,i) => `
+  <a class="reco-fila" href="#">
+    <span class="mini"><img src="img/demo/p${(i%6)+1}.jpg" alt="" loading="lazy"></span>
+    <span class="cuerpo">
+      <span class="t" style="display:block;">${r[0]}</span>
+      <span class="d">
+        <span class="tag ${r[1]}">${r[2]}</span>
+        <span class="av" style="background:${r[4]}; width:18px; height:18px; font-size:9px;">${r[5]}</span>
+        ${r[3]} · ${r[6]}
+        ${r[7] ? '<span class="tag" style="background:var(--night-3); color:var(--amarillo);">'+r[7]+'</span>' : ''}
+      </span>
+    </span>
+  </a>`;
+recos.innerHTML = RECOS.map(filaReco).join('');
+mias.innerHTML  = RECOS.slice(0,3).map(filaReco).join('');
+
+const estrella = on => `<svg viewBox="0 0 24 24" fill="currentColor" class="${on?'on':''}"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>`;
+st.innerHTML = [1,1,1,1,0].map(estrella).join('');
+
+document.querySelectorAll('#elige button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#elige button').forEach(x => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('on'));
+    document.getElementById('p-' + b.dataset.p).classList.add('on');
+    window.scrollTo(0,0);
+  });
+});
+const btn = document.getElementById('refrescar');
+btn.addEventListener('click', () => {
+  btn.classList.add('girando');
+  setTimeout(() => btn.classList.remove('girando'), 1500);
+});
+</script>
+</body>
+</html>
