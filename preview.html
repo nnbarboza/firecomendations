@@ -61,10 +61,17 @@
     <div class="act"><span class="av" style="background:#B99AE6">S</span><span class="txt"><b>Sol</b> votó en la lista <span class="obra">Pelis argentinas</span></span><span class="cuando">ayer</span></div>
   </div>
 
-  <button class="cta">
-    <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-  </button>
+  <div class="cupon" id="cupon">
+    <span class="muesca i"></span><span class="muesca d"></span>
+    <button class="cupon-fila">
+      <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="cupon-fila">
+      <span class="t"><b>¿No encontrás lo que buscás?</b><span>Pedíla a Robflix y te avisamos cuando esté</span></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
 
   <footer class="pie">
     <button class="btn-refrescar" id="refrescar">
@@ -122,6 +129,18 @@ document.addEventListener('error', e => {
   const el = e.target;
   if (el.tagName === 'IMG' && el.closest('.ic-nav')) el.classList.add('falla');
 }, true);
+
+/* Las muescas del cupón se alinean con el troquel. */
+(function(){
+  const c = document.getElementById('cupon');
+  if (!c) return;
+  const colocar = () => {
+    const primera = c.querySelector('.cupon-fila');
+    const y = primera.offsetHeight - 8;
+    c.querySelectorAll('.muesca').forEach(m => m.style.top = y + 'px');
+  };
+  colocar(); window.addEventListener('resize', colocar);
+})();
 
 const btn = document.getElementById('refrescar');
 btn.addEventListener('click', () => {
