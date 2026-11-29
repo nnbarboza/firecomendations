@@ -226,6 +226,17 @@ a{color:inherit; text-decoration:none;}
 .cupon .muesca{position:absolute; width:16px; height:16px; border-radius:50%;
   background:var(--night); z-index:2;}
 .cupon .muesca.i{left:-8px;} .cupon .muesca.d{right:-8px;}
+/* Cupón de una sola parte: sin troquel, pero con la misma piel. */
+.cupon.simple .muesca{display:none;}
+
+/* ================= DISPONIBILIDAD ================= */
+/* Etiqueta con borde, con la R del logo dentro. */
+.disp{display:inline-flex; align-items:center; gap:6px; margin-top:11px;
+  font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink); border-radius:var(--pill); padding:4px 11px 4px 5px;
+  box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.45);}
+.disp img{width:18px; height:18px; object-fit:contain;}
+.disp.oscuro{color:var(--tx); box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.3);}
 
 /* ================= PIE ================= */
 .pie{text-align:center; margin-top:var(--s6); padding-top:var(--s4);
@@ -260,7 +271,8 @@ a{color:inherit; text-decoration:none;}
 .tri-nav{height:5px;
   background:linear-gradient(90deg, var(--amarillo), var(--naranja) 52%, var(--rojo));}
 .nav a{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center;
-  gap:4px; font-size:9.5px; font-weight:700; color:var(--ink-dim);}
+  gap:4px; font-size:9px; font-weight:700; color:var(--ink-dim);
+  letter-spacing:-.01em; text-align:center; line-height:1.1;}
 .nav a svg{width:22px; height:22px;}
 .nav a.on{color:var(--rojo);}   /* solo la etiqueta: el icono se queda como está */
 .nav .nd{position:absolute; top:-2px; right:50%; margin-right:-15px; width:9px; height:9px;

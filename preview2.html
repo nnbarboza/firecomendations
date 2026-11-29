@@ -74,13 +74,10 @@
   line-height:1.04; margin:0 0 5px;}
 .hoja .meta{font-size:12px; color:var(--ink-soft); font-weight:600;}
 .nota-grande{font-family:var(--head); font-weight:900; font-size:27px; color:var(--rojo); line-height:1;}
-/* Disponibilidad: la R del logo y una línea, sin recuadro */
-.disp{display:inline-flex; align-items:center; gap:7px; margin-top:11px;
-  font-size:10.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
-  color:var(--ink);}
-.disp img{width:19px; height:19px; object-fit:contain;}
+
 .cita{font-size:14.5px; line-height:1.6; color:var(--ink); margin:var(--s4) 0 0;
-  border-left:3px solid var(--amarillo); padding-left:var(--s3); font-style:italic;}
+  padding-left:var(--s3); font-style:italic;
+  box-shadow:inset 3px 0 0 rgba(35,16,12,.2);}
 .bloque{margin-top:var(--s5);}
 .bloque h4{font-family:var(--head); font-style:italic; font-weight:800; font-size:17px; margin:0 0 var(--s2);}
 .bloque p{font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0;}
@@ -144,14 +141,14 @@
 /* brillo del plástico */
 .carnet::after{content:''; position:absolute; inset:0; pointer-events:none; z-index:4;
   background:linear-gradient(116deg, rgba(255,255,255,.3) 0 22%, transparent 40%);}
-.carnet .tira{height:22px; display:flex; position:relative;}
+.carnet .tira{height:9px; display:flex;}
 .carnet .tira i{flex:1;}
 .carnet .tira i:nth-child(1){background:var(--rojo);}
 .carnet .tira i:nth-child(2){background:var(--naranja);}
 .carnet .tira i:nth-child(3){background:var(--amarillo);}
-.carnet .tira span{position:absolute; inset:0; display:grid; place-items:center;
-  font-family:var(--ui); font-size:9.5px; font-weight:800; letter-spacing:.3em;
-  text-transform:uppercase; color:rgba(35,16,12,.8);}
+/* El nombre del club va bajo la tira, no dentro */
+.carnet .club{font-size:9.5px; font-weight:800; letter-spacing:.3em; text-transform:uppercase;
+  color:var(--ink-soft); text-align:center; padding:11px var(--s4) 0;}
 .carnet .dentro{position:relative; z-index:2; padding:var(--s4);}
 .carnet .fila{display:flex; gap:var(--s4); align-items:flex-start;}
 /* la foto va como una foto de carnet: recuadro, no círculo */
@@ -173,19 +170,15 @@
   color:var(--rojo); line-height:1;}
 .cifra span{font-size:8.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
   color:var(--ink-soft);}
-/* banda magnética y firma */
-.carnet .banda{height:26px; background:repeating-linear-gradient(90deg,
-  rgba(35,16,12,.88) 0 3px, rgba(35,16,12,.72) 3px 5px); margin-top:var(--s4);}
-.carnet .firma{display:flex; align-items:flex-end; justify-content:space-between;
-  gap:var(--s3); padding:var(--s3) var(--s4) var(--s4);
-  position:relative; z-index:2;}
-.carnet .firma .linea{flex:1; border-bottom:1.5px solid rgba(35,16,12,.4); padding-bottom:3px;}
-.carnet .firma .linea i{font-family:var(--head); font-style:italic; font-weight:700;
-  font-size:19px; color:rgba(35,16,12,.75);}
-.carnet .firma .et{font-size:8px; font-weight:800; letter-spacing:.16em;
-  text-transform:uppercase; color:var(--ink-dim); white-space:nowrap;}
+.carnet .banda{height:22px; background:repeating-linear-gradient(90deg,
+  rgba(35,16,12,.88) 0 3px, rgba(35,16,12,.72) 3px 5px);}
+/* Perfil artístico: dentro del carnet, tras el troquel */
+.perfil{position:relative; z-index:2; padding:var(--s4);
+  border-top:2px dashed rgba(35,16,12,.28);}
+.perfil .tit{font-size:9px; font-weight:800; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-dim); margin-bottom:var(--s3);}
 
-.favs{display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); margin-top:var(--s4);}
+.favs{display:grid; grid-template-columns:1fr 1fr; gap:var(--s2);}
 .fav{background:rgba(35,16,12,.05); border-radius:8px; padding:var(--s3);}
 .fav.ancho{grid-column:1 / -1;}
 .fav .et{font-size:9px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-soft);}
@@ -241,13 +234,14 @@
       <button class="chip" aria-pressed="false">Sin estrenar</button>
       <button class="chip" aria-pressed="false">Series</button>
     </div>
-    <div class="cupon" style="margin-top:0; margin-bottom:var(--s4);">
+    <div class="rejilla" id="rejilla"></div>
+
+    <div class="cupon simple" style="margin-top:var(--s5);">
       <button class="cupon-fila">
         <span class="t"><b>¿No encontrás lo que buscás?</b><span>2 pedidos en cola · pedí la tuya</span></span>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
       </button>
     </div>
-    <div class="rejilla" id="rejilla"></div>
   </section>
 
   <!-- ============ FICHA ============ -->
@@ -312,11 +306,7 @@
         <div class="sub">47 del grupo</div>
       </div>
     </div>
-    <button class="cta" style="margin-top:var(--s3);">
-      <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
-    <div class="chips" style="margin-top:var(--s4);">
+    <div class="chips" style="margin-top:var(--s3);">
       <button class="chip" aria-pressed="true">Todas</button>
       <button class="chip" aria-pressed="false">Para mí</button>
       <button class="chip" aria-pressed="false">Pelis</button>
@@ -325,6 +315,13 @@
       <button class="chip" aria-pressed="false">Rincones</button>
     </div>
     <div id="recos"></div>
+
+    <div class="cupon simple" style="margin-top:var(--s5);">
+      <button class="cupon-fila">
+        <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
   </section>
 
   <!-- ============ LISTAS ============ -->
@@ -389,10 +386,12 @@
         <div class="sub">2 esperando a Rob</div>
       </div>
     </div>
-    <button class="cta" style="margin-top:var(--s3);">
-      <span class="t"><b>¿No está en Robflix?</b><span>Pedíla y Rob la baja</span></span>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
+    <div class="cupon simple" style="margin-top:var(--s3);">
+      <button class="cupon-fila">
+        <span class="t"><b>¿No está en Robflix?</b><span>Pedíla y te avisamos cuando esté</span></span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
 
     <div class="seccion"><h2>En cola</h2><span class="tri"></span></div>
     <div class="pedido">
@@ -427,7 +426,8 @@
     <div class="cab-int"><div style="flex:1;"><h1>Carnet de socio</h1></div></div>
 
     <div class="carnet">
-      <div class="tira"><i></i><i></i><i></i><span>Robflix · Club de vídeo</span></div>
+      <div class="tira"><i></i><i></i><i></i></div>
+      <div class="club">Robflix · Club de vídeo</div>
       <div class="dentro">
         <div class="fila">
           <span class="foto" style="background:var(--rojo)">N</span>
@@ -442,20 +442,17 @@
           <div class="cifra"><b>2</b><span>Listas</span></div>
         </div>
       </div>
-      <div class="banda"></div>
-      <div class="firma">
-        <span class="linea"><i>Nico</i></span>
-        <span class="et">Firma del socio</span>
+      <div class="perfil">
+        <div class="tit">Perfil artístico</div>
+        <div class="favs">
+          <div class="fav"><div class="et">🍿 Peli favorita</div><div class="vl">Pizza, birra, faso</div></div>
+          <div class="fav"><div class="et">📺 Serie favorita</div><div class="vl">Los Soprano</div></div>
+          <div class="fav"><div class="et">🎤 Artista</div><div class="vl">Spinetta</div></div>
+          <div class="fav"><div class="et">🎸 Mejor concierto</div><div class="vl">Pearl Jam, 2018</div></div>
+          <div class="fav ancho"><div class="et">💬 Frase de peli</div><div class="vl frase">«Que la fuerza te acompañe»</div></div>
+        </div>
       </div>
-    </div>
-
-    <div class="seccion"><h2>Mis cosas</h2><span class="tri"></span></div>
-    <div class="favs">
-      <div class="fav"><div class="et">🍿 Peli favorita</div><div class="vl">Pizza, birra, faso</div></div>
-      <div class="fav"><div class="et">📺 Serie favorita</div><div class="vl">Los Soprano</div></div>
-      <div class="fav"><div class="et">🎤 Artista</div><div class="vl">Spinetta</div></div>
-      <div class="fav"><div class="et">🎸 Mejor concierto</div><div class="vl">Pearl Jam, 2018</div></div>
-      <div class="fav ancho"><div class="et">💬 Frase de peli</div><div class="vl frase">«Que la fuerza te acompañe»</div></div>
+      <div class="banda"></div>
     </div>
 
     <div class="seccion"><h2>Lo mío</h2><span class="tri"></span></div>
@@ -482,7 +479,7 @@
   <div class="filas">
     <a href="preview.html"><span class="ic-nav"><img src="img/iconos/inicio-r.png" alt=""></span>Inicio</a>
     <a href="#"><span class="ic-nav"><img src="img/iconos/listas.png" alt=""></span>Listas</a>
-    <a href="#"><span class="ic-nav"><img src="img/iconos/estrella.png" alt=""></span>Recos</a>
+    <a href="#"><span class="ic-nav"><img src="img/iconos/estrella.png" alt=""></span>BROmendations</a>
     <a href="#" class="on"><span class="ic-nav"><img src="img/iconos/vhs.png" alt=""></span>Robflix</a>
     <a href="#"><span class="ic-nav"><img src="img/iconos/carnet.png" alt=""></span>Carnet</a>
   </div>
