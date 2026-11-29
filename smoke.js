@@ -215,8 +215,17 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   // Simular un móvil que nunca abrió la app: sin usuario guardado.
   w.localStorage.removeItem('br_user');
   w.eval('state.currentUser = null');
+  w.localStorage.removeItem('br_bienvenida');
   await ir('#/coleccion/c3');
-  ok('sin usuario sale el selector', d.getElementById('userPicker').classList.contains('show'));
+  ok('la primera vez sale la bienvenida', d.getElementById('bienvenida').classList.contains('show'));
+  ok('la bienvenida trae pasos de instalación', d.querySelectorAll('#bvPasosLista li').length >= 3,
+     d.querySelectorAll('#bvPasosLista li').length);
+  d.getElementById('bvEntrar').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(80);
+  ok('tras la bienvenida sale el selector', d.getElementById('userPicker').classList.contains('show'));
+  ok('la bienvenida no vuelve a salir', w.localStorage.getItem('br_bienvenida') === '1');
+  ok('el selector lista a los socios', d.querySelectorAll('#userGrid .socio-card').length >= 2,
+     d.querySelectorAll('#userGrid .socio-card').length);
   d.querySelector('#userGrid [data-username="nico"]').dispatchEvent(new w.Event('click', { bubbles: true }));
   await espera(200);
   ok('tras elegir usuario aterriza en la colección', d.getElementById('screen-coleccion').classList.contains('active'), w.location.hash);
@@ -254,11 +263,11 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   await ir('#/robflix');
   const rfx = txt('robflixContent');
   ok('ROBFLIX: dice cuántos títulos hay', txt('robflixSubtitle').includes('4'), txt('robflixSubtitle'));
-  ok('ROBFLIX: pinta la rejilla', d.querySelectorAll('#robflixContent .rfx-card').length === 4,
-     d.querySelectorAll('#robflixContent .rfx-card').length);
+  ok('ROBFLIX: pinta la rejilla', d.querySelectorAll('#robflixContent .rejilla .vhs').length === 4,
+     d.querySelectorAll('#robflixContent .rejilla .vhs').length);
   ok('ROBFLIX: hay buscador', !!d.getElementById('rfxQuery'));
   ok('ROBFLIX: hay acceso a pedidos', !!d.querySelector('#robflixContent a[href="#/pedidos"]'));
-  ok('ROBFLIX: cuenta los pedidos abiertos', rfx.includes('2 pendientes'), rfx.slice(0, 120));
+  ok('ROBFLIX: cuenta los pedidos abiertos', rfx.includes('2 pedidos en cola'), rfx.replace(/\s+/g,' ').slice(0, 160));
   ok('ROBFLIX: marca la recién añadida', rfx.includes('Nueva'));
   ok('ROBFLIX: marca la que además está recomendada', rfx.includes('Recomendada'));
 
@@ -285,30 +294,32 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   input2.value = 'zzzz';
   input2.dispatchEvent(new w.Event('input', { bubbles: true }));
   await espera(320);
-  ok('ROBFLIX: sin resultados ofrece pedirla', txt('robflixContent').includes('¿La pedís?'));
+  ok('ROBFLIX: sin resultados lo dice y ofrece pedirla',
+     txt('robflixContent').includes('Nada con') && !!d.querySelector('#robflixContent a[href="#/pedidos"]'));
   d.getElementById('rfxClear').dispatchEvent(new w.Event('click', { bubbles: true }));
   await espera(60);
 
   /* ---------- robflix: ficha ---------- */
   await ir('#/peli/603');
   const peli = txt('peliContent');
-  ok('FICHA: título', txt('peliTitle') === 'Matrix');
-  ok('FICHA: meta con año y género', txt('peliMeta').includes('1999') && txt('peliMeta').includes('Acción'));
+  ok('FICHA: título', !!d.querySelector('#peliContent .hoja h1') &&
+     d.querySelector('#peliContent .hoja h1').textContent.trim() === 'Matrix');
+  ok('FICHA: meta con año y género', peli.includes('1999') && peli.includes('Acción'), peli.slice(0, 120));
   ok('FICHA: sinopsis', peli.includes('Un hacker descubre'));
   ok('FICHA: nota de TMDb', peli.includes('8.2'));
   ok('FICHA: dice que nadie la valoró', peli.includes('Nadie la valoró'));
   const plexLink = d.querySelector('#peliContent a[href*="app.plex.tv"]');
   ok('FICHA: botón Abrir en Plex', !!plexLink);
   ok('FICHA: el enlace lleva al título concreto', plexLink && plexLink.href.includes('library%2Fmetadata%2F7'), plexLink && plexLink.href);
-  ok('FICHA: hay estrellas para valorar', d.querySelectorAll('#catStars .star-btn').length === 5);
+  ok('FICHA: hay estrellas para valorar', d.querySelectorAll('#catStars [data-star]').length === 5);
 
   // Valorar
   d.querySelector('#catStars [data-star="4"]').dispatchEvent(new w.Event('click', { bubbles: true }));
   d.getElementById('catComment').value = 'Un clásico';
   // Sin await: el repintado optimista es síncrono, antes de tocar la red.
   d.getElementById('catSave').dispatchEvent(new w.Event('click', { bubbles: true }));
-  ok('FICHA: la valoración se ve al instante', txt('peliContent').includes('Tu valoración'));
-  ok('FICHA: y aparece la nota del grupo al momento', txt('peliContent').includes('El grupo'));
+  ok('FICHA: la valoración se ve al instante', txt('peliContent').includes('Tu voto'));
+  ok('FICHA: y aparece la nota del grupo al momento', txt('peliContent').includes('del grupo'));
   await espera(80);
   ok('FICHA: usa el id plex_<tmdb>', w.__calls.some(u => u.includes('recId=plex_603')),
      w.__calls.filter(u => u.includes('rateRec'))[0]);
@@ -324,12 +335,12 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   const ped = txt('pedidosContent');
   ok('PEDIDOS: cuenta los abiertos', txt('pedidosSubtitle').includes('2'), txt('pedidosSubtitle'));
   ok('PEDIDOS: lista los abiertos', ped.includes('Paris, Texas') && ped.includes('Otra pedida'));
-  ok('PEDIDOS: separa los ya cumplidos', ped.includes('Ya están en Robflix') && ped.includes('Matrix'));
+  ok('PEDIDOS: separa los ya cumplidos', ped.includes('Ya están') && ped.includes('Matrix'));
   ok('PEDIDOS: el cerrado enlaza a la ficha', !!d.querySelector('#pedidosContent a[href="#/peli/603"]'));
   ok('PEDIDOS: hay botón de pedir', !!d.getElementById('nuevoPedidoBtn'));
 
   // El más apoyado va primero
-  const titulos = [...d.querySelectorAll('#pedidosContent .opt-title')].map(e => e.textContent.trim());
+  const titulos = [...d.querySelectorAll('#pedidosContent .pedido .t')].map(e => e.textContent.trim());
   ok('PEDIDOS: ordena por apoyos', titulos[0].includes('Paris, Texas'), titulos.join(' | '));
 
   // Apoyar es toggle y optimista
@@ -342,7 +353,7 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   ok('PEDIDOS: llama a apoyarPedido', w.__calls.some(u => u.includes('action=apoyarPedido')));
 
   ok('PEDIDOS: ningún abierto se pinta como cerrado',
-     !txt('pedidosContent').split('Ya están en Robflix')[0].includes('✓ Cerrado'),
+     !txt('pedidosContent').split('Ya están')[0].includes('Rob la bajó'),
      txt('pedidosContent').replace(/\s+/g, ' ').slice(0, 160));
 
   // Solo el dueño (o admin) puede quitar; nico es admin en los datos de prueba

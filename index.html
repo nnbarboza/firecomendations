@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=2">
+  <link rel="stylesheet" href="robflix.css?v=3">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1526,11 +1526,48 @@
 
   <div class="toast" id="toast"></div>
 
-  <div class="user-picker" id="userPicker">
-    <div class="user-picker-inner">
-      <h1><span class="accent">Robflix</span></h1>
-      <p>¿Quién eres?</p>
-      <div class="user-grid" id="userGrid"></div>
+  <!-- Landing de invitación: lo primero que ve alguien que abre el enlace en el
+       navegador y todavía no se identificó. Si la app ya corre instalada se
+       salta sola. -->
+  <div class="bienvenida" id="bienvenida">
+    <div class="dentro">
+      <header class="cabecera"><img src="img/logo-robflix.png?v=14" alt="Robflix"></header>
+
+      <span class="bv-sello">Te invitaron al videoclub</span>
+      <h1 class="bv-titulo">El Plex de Rob, en el bolsillo</h1>
+      <p class="bv-bajada">Robflix es el catálogo del servidor de Rob más lo que el grupo
+        recomienda, puntúa y pide. Sin cuentas ni contraseñas: elegís tu nombre y listo.</p>
+
+      <ul class="bv-puntos">
+        <li><span class="ic"><img src="img/iconos/vhs.png" alt=""></span>
+          <span><b>Mirá qué hay</b><span>Todo lo que Rob tiene bajado, con portada y sinopsis</span></span></li>
+        <li><span class="ic"><img src="img/iconos/pedir.png" alt=""></span>
+          <span><b>Pedí lo que falte</b><span>Rob lo ve y te avisamos cuando esté</span></span></li>
+        <li><span class="ic"><img src="img/iconos/estrella-llena.png" alt=""></span>
+          <span><b>Puntuá y recomendá</b><span>Para que el resto sepa qué vale la pena</span></span></li>
+      </ul>
+
+      <div class="cupon simple pasos" id="bvPasos">
+        <div class="cabeza">
+          <b id="bvPasosTitulo">Instalala en el móvil</b>
+          <span id="bvPasosSub">Tarda diez segundos y queda como una app más</span>
+        </div>
+        <ol id="bvPasosLista"></ol>
+        <button class="bv-instalar" id="bvInstalar" style="display:none;">Instalar Robflix</button>
+      </div>
+
+      <button class="bv-entrar" id="bvEntrar">Entrar al videoclub ›</button>
+      <p class="bv-pie">Robflix · Club de vídeo · Socios solamente</p>
+    </div>
+  </div>
+
+  <div class="picker" id="userPicker">
+    <div class="dentro">
+      <header class="cabecera"><img src="img/logo-robflix.png?v=14" alt="Robflix"></header>
+      <h1 class="pregunta">¿Quién sos?</h1>
+      <p class="ayuda">Elegí tu nombre para sacar el carnet. Solo hace falta una vez.</p>
+      <div class="socios" id="userGrid"></div>
+      <p class="aviso">¿No estás en la lista? Decile a Rob que te dé de alta.</p>
     </div>
   </div>
 
@@ -1585,34 +1622,31 @@
     </section>
 
     <section class="screen" id="screen-robflix">
-      <header class="screen-header">
-        <div class="title-block">
+      <div class="cab-int">
+        <div style="flex:1;">
           <h1>Robflix</h1>
-          <p id="robflixSubtitle"></p>
+          <div class="sub" id="robflixSubtitle"></div>
         </div>
-      </header>
+      </div>
       <div id="robflixContent"></div>
     </section>
 
     <section class="screen" id="screen-peli">
-      <header class="screen-header">
-        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="title-block">
-          <h1 id="peliTitle">Película</h1>
-          <p id="peliMeta"></p>
-        </div>
-      </header>
+      <div class="cab-int">
+        <button class="volver" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div style="flex:1;"><div class="sub" id="peliMeta">Película</div></div>
+      </div>
       <div id="peliContent"></div>
     </section>
 
     <section class="screen" id="screen-pedidos">
-      <header class="screen-header">
-        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="title-block">
+      <div class="cab-int">
+        <button class="volver" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div style="flex:1;">
           <h1>Pedidos</h1>
-          <p id="pedidosSubtitle"></p>
+          <div class="sub" id="pedidosSubtitle"></div>
         </div>
-      </header>
+      </div>
       <div id="pedidosContent"></div>
     </section>
 
@@ -1837,7 +1871,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '0.9.0';
+    const APP_VERSION = '0.10.0';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -2392,20 +2426,124 @@
       return `<div class="empty-state"><div class="emoji">${emoji}</div><h3>${title}</h3><p>${msg}</p></div>`;
     }
 
+    /* ========== BIENVENIDA (landing de invitación) ========== */
+    function esStandalone() {
+      return (typeof window.matchMedia === 'function'
+                && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone === true;
+    }
+    function plataforma() {
+      const ua = navigator.userAgent || '';
+      // iPadOS 13+ se hace pasar por Mac: lo delata el soporte táctil.
+      if (/iPhone|iPad|iPod/i.test(ua) ||
+          (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+      if (/Android/i.test(ua)) return 'android';
+      return 'otro';
+    }
+
+    const PASOS_INSTALAR = {
+      ios: {
+        titulo: 'Instalala en el iPhone',
+        sub: 'Tarda diez segundos y queda como una app más',
+        pasos: [
+          'Abrí este enlace en <b>Safari</b> (si estás en el navegador de WhatsApp, tocá los tres puntos y «Abrir en Safari»).',
+          'Tocá el botón <b>Compartir</b>, el cuadradito con la flecha hacia arriba.',
+          'Bajá y elegí <b>Añadir a pantalla de inicio</b>.',
+          'Abrí Robflix desde el icono nuevo.',
+        ],
+      },
+      android: {
+        titulo: 'Instalala en el móvil',
+        sub: 'Tarda diez segundos y queda como una app más',
+        pasos: [
+          'Abrí este enlace en <b>Chrome</b>.',
+          'Tocá el <b>menú ⋮</b> de arriba a la derecha.',
+          'Elegí <b>Instalar aplicación</b> (o «Añadir a pantalla de inicio»).',
+          'Abrí Robflix desde el icono nuevo.',
+        ],
+      },
+      otro: {
+        titulo: 'Mejor desde el móvil',
+        sub: 'Robflix está pensada para el teléfono',
+        pasos: [
+          'Abrí este mismo enlace en el móvil.',
+          'En iPhone: <b>Compartir</b> › <b>Añadir a pantalla de inicio</b>.',
+          'En Android: <b>menú ⋮</b> › <b>Instalar aplicación</b>.',
+        ],
+      },
+    };
+
+    // Chrome deja instalar de verdad con un botón; iOS no, de ahí los pasos.
+    let promptInstalar = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      promptInstalar = e;
+      const btn = document.getElementById('bvInstalar');
+      if (btn) btn.style.display = 'block';
+    });
+
+    function showBienvenida() {
+      const info = PASOS_INSTALAR[plataforma()];
+      document.getElementById('bvPasosTitulo').textContent = info.titulo;
+      document.getElementById('bvPasosSub').textContent = info.sub;
+      document.getElementById('bvPasosLista').innerHTML =
+        info.pasos.map(p => `<li>${p}</li>`).join('');
+
+      const btnInst = document.getElementById('bvInstalar');
+      btnInst.style.display = promptInstalar ? 'block' : 'none';
+      btnInst.onclick = async () => {
+        if (!promptInstalar) return;
+        promptInstalar.prompt();
+        await promptInstalar.userChoice;
+        promptInstalar = null;
+        btnInst.style.display = 'none';
+      };
+
+      const btnEntrar = document.getElementById('bvEntrar');
+      btnEntrar.textContent = state.currentUser ? 'Volver a Robflix ›' : 'Entrar al videoclub ›';
+      btnEntrar.onclick = () => {
+        try { localStorage.setItem('br_bienvenida', '1'); } catch (e) {}
+        document.getElementById('bienvenida').classList.remove('show');
+        if (state.currentUser) navigate();
+        else showUserPicker();
+      };
+      document.getElementById('bienvenida').classList.add('show');
+    }
+
+    function yaVioBienvenida() {
+      try { return localStorage.getItem('br_bienvenida') === '1'; } catch (e) { return true; }
+    }
+
+    /* Quien llega sin carnet: si viene del enlace de invitación y sigue en el
+       navegador, primero la bienvenida; si ya la vio o la app está instalada,
+       directo a elegir socio. */
+    function pedirIdentidad() {
+      if (!esStandalone() && !yaVioBienvenida()) showBienvenida();
+      else showUserPicker();
+    }
+
     /* ========== USER PICKER ========== */
     function showUserPicker() {
       const grid = document.getElementById('userGrid');
       const usuarios = (state.data.usuarios || []).filter(u => String(u.activo).toUpperCase() !== 'FALSE');
       if (!usuarios.length) {
-        grid.innerHTML = '<p style="color:var(--c-danger); grid-column: 1/-1;">No se pudieron cargar usuarios. Revisa la conexión.</p>';
+        grid.innerHTML = '<p style="color:var(--rojo); grid-column: 1/-1;">No se pudieron cargar los socios. Revisá la conexión.</p>';
       } else {
-        grid.innerHTML = usuarios.map(u => `
-          <button class="user-pill" data-username="${u.username}">
-            ${avatarHTML(u.username, 'lg')}
-            <span>${u.nombre}</span>
-          </button>
-        `).join('');
-        grid.querySelectorAll('.user-pill').forEach(btn => {
+        grid.innerHTML = usuarios.map((u, i) => {
+          const avatar = u.avatar && String(u.avatar).trim();
+          const foto = avatar
+            ? `<img src="img/avatars/${escapeHTML(avatar)}" alt="" onerror="this.remove();">`
+            : escapeHTML(getInitials(u.nombre));
+          return `
+          <button class="socio-card" data-username="${escapeHTML(u.username)}">
+            <span class="foto" style="background:${escapeHTML(u.color || '#888')}">${foto}</span>
+            <span>
+              <span class="nom">${escapeHTML(u.nombre)}</span>
+              <span class="num">Socio Nº ${String(i + 1).padStart(3, '0')}</span>
+            </span>
+          </button>`;
+        }).join('');
+        grid.querySelectorAll('.socio-card').forEach(btn => {
           btn.addEventListener('click', () => {
             const username = btn.dataset.username;
             localStorage.setItem('br_user', username);
@@ -2450,6 +2588,13 @@
         history.replaceState(null, '', '#/');
         return navigate({ scroll });
       }
+      // El enlace que se comparte para invitar: enseña la bienvenida siempre,
+      // aunque quien lo abra ya tenga carnet.
+      if (rawScreen === 'invitacion' || rawScreen === 'instalar') {
+        history.replaceState(null, '', '#/');
+        showBienvenida();
+        return;
+      }
       const screen = rawScreen;
       // Salir del formulario suelta el contexto de la colección: si no, la
       // siguiente recomendación suelta entraría en ella sin que nadie lo pida.
@@ -2462,7 +2607,9 @@
         // Guardar a dónde quería ir antes de pedirle que se identifique.
         const destino = path.join('/');
         if (destino && destino !== 'home') state.rutaPendiente = destino;
-        showUserPicker();
+        // Si llega por el enlace de invitación y todavía está en el navegador,
+        // primero le explicamos qué es esto y cómo instalarla.
+        pedirIdentidad();
         return;
       }
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -3307,7 +3454,7 @@
 
       const abiertos = pedidos().filter(p => String(p.estado || 'abierto') !== 'cerrado');
       document.getElementById('robflixSubtitle').textContent =
-        cat.length ? `${cat.length} títulos en el Plex del grupo` : 'Catálogo todavía sin sincronizar';
+        cat.length ? `${cat.length} cintas en la estantería` : 'Catálogo todavía sin sincronizar';
 
       if (!cat.length) {
         content.innerHTML = emptyStateHTML('🎬', 'Catálogo vacío',
@@ -3348,29 +3495,34 @@
       ];
 
       content.innerHTML = `
-        <div class="rfx-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input type="search" id="rfxQuery" placeholder="Buscar en Robflix…" value="${escapeHTML(q)}" autocomplete="off">
-          ${q ? '<button type="button" id="rfxClear" aria-label="Limpiar">✕</button>' : ''}
+        <div class="buscador">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="rfxQuery" placeholder="Buscar en las estanterías…" value="${escapeHTML(q)}" autocomplete="off">
+          ${q ? '<button type="button" id="rfxClear" aria-label="Limpiar" style="background:none;border:0;color:var(--tx-dim2);font-size:16px;">✕</button>' : ''}
         </div>
 
-        <a href="#/pedidos" class="rfx-pedidos-cta">
-          <span>🙏 Pedir una peli</span>
-          ${abiertos.length ? `<span class="rfx-count">${abiertos.length} pendiente${abiertos.length === 1 ? '' : 's'}</span>` : ''}
-        </a>
-
-        <div class="estado-seg" id="rfx-filtros">
-          ${filtros.map(f => `<button type="button" data-f="${f.key}" aria-pressed="${filtro === f.key}">${f.label}</button>`).join('')}
+        <div class="chips" id="rfx-filtros">
+          ${filtros.map(f => `<button type="button" class="chip" data-f="${f.key}" aria-pressed="${filtro === f.key}">${f.label}</button>`).join('')}
         </div>
 
         ${trozo.length ? `
-          <div class="rfx-grid">${trozo.map(catCardHTML).join('')}</div>
+          <div class="rejilla">${trozo.map(catCardHTML).join('')}</div>
           ${lista.length > trozo.length
-            ? `<button class="btn-ghost" id="rfxMas" style="width:100%; margin-top:var(--s-4);">Ver más (${lista.length - trozo.length})</button>`
+            ? `<button class="bpill" id="rfxMas" style="width:100%; margin-top:var(--s5); background:var(--night-2); color:var(--tx); box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.14);">Ver más (${lista.length - trozo.length})</button>`
             : ''}
-        ` : `<p style="text-align:center; color:var(--ink-soft); padding:var(--s-5) var(--s-3); font-size:14px;">
-              ${q ? `Nada con “${escapeHTML(q)}”. <a href="#/pedidos">¿La pedís?</a>` : 'Nada con este filtro.'}
-             </p>`}
+        ` : `<div class="vacio">
+               <img src="img/iconos/vacio-buscar.png" alt="">
+               <p>${q ? `Nada con “${escapeHTML(q)}”.` : 'Nada con este filtro.'}</p>
+             </div>`}
+
+        <div class="cupon simple" style="margin-top:var(--s5);">
+          <a class="cupon-fila" href="#/pedidos">
+            <span class="t"><b>¿No encontrás lo que buscás?</b><span>${abiertos.length
+              ? `${abiertos.length} pedido${abiertos.length === 1 ? '' : 's'} en cola · pedí la tuya`
+              : 'Pedíla a Robflix y te avisamos cuando esté'}</span></span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </a>
+        </div>
       `;
 
       // El buscador no re-pinta en cada tecla: solo filtra la rejilla, para no
@@ -3414,19 +3566,20 @@
       const mia = catMiNota(c.tmdb_id);
       const rec = recDeTmdb(c.tmdb_id);
       return `
-        <a href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}" class="rfx-card">
-          <div class="rfx-poster">
+        <a class="vhs" href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}">
+          <div class="funda">
             ${isTrustedImgUrl(c.poster)
               ? `<img src="${escapeHTML(c.poster)}" alt="" loading="lazy">`
-              : `<span class="rfx-poster-ph">${c.tipo === 'serie' ? '📺' : '🎬'}</span>`}
-            ${catEsNuevo(c) ? '<span class="rfx-tag nueva">Nueva</span>' : ''}
-            ${mia ? `<span class="rfx-tag mia">★ ${parseFloat(mia.estrellas)}</span>` : ''}
-            ${rec ? '<span class="rfx-tag rec">Recomendada</span>' : ''}
-          </div>
-          <div class="rfx-card-title">${escapeHTML(c.titulo)}</div>
-          <div class="rfx-card-meta">
-            ${c['año'] ? escapeHTML(String(c['año'])) : ''}
-            ${nVals ? ` · ★ ${avg.toFixed(1)} (${nVals})` : ''}
+              : `<div class="ph">${c.tipo === 'serie' ? '📺' : '🎬'}</div>`}
+            <div class="grano"></div><div class="velo"></div><div class="brillo"></div>
+            ${catEsNuevo(c) ? '<span class="cinta">Nueva</span>'
+              : rec ? '<span class="cinta reco">Recomendada</span>' : ''}
+            <div class="pie">
+              <h3>${escapeHTML(c.titulo)}</h3>
+              <div class="m">${c['año'] ? escapeHTML(String(c['año'])) : ''}${
+                nVals ? ` · <b>★ ${avg.toFixed(1)}</b>` : ''}${
+                mia ? ` · <i>tu ★${parseFloat(mia.estrellas)}</i>` : ''}</div>
+            </div>
           </div>
         </a>
       `;
@@ -3437,8 +3590,9 @@
       const c = catById(clave) || catalogo().find(x => String(x.plex_key) === String(clave));
       const content = document.getElementById('peliContent');
       if (!c) {
-        document.getElementById('peliTitle').textContent = 'No encontrada';
-        content.innerHTML = emptyStateHTML('❓', 'No está en el catálogo', 'Puede que Rob la haya quitado.');
+        document.getElementById('peliMeta').textContent = 'No encontrada';
+        content.innerHTML = `<div class="vacio"><img src="img/iconos/error.png" alt="">
+          <p>No está en el catálogo. Puede que Rob la haya quitado.</p></div>`;
         return;
       }
 
@@ -3448,83 +3602,95 @@
       const mia = catMiNota(c.tmdb_id);
       const rec = recDeTmdb(c.tmdb_id);
 
-      document.getElementById('peliTitle').textContent = c.titulo;
-      document.getElementById('peliMeta').textContent =
-        [c.tipo === 'serie' ? 'Serie' : 'Película', c['año'], c.generos].filter(Boolean).join(' · ');
+      document.getElementById('peliMeta').textContent = c.tipo === 'serie' ? 'Serie' : 'Película';
+      const autorRec = rec ? (getUserBy(rec.autor) || {}) : null;
 
       content.innerHTML = `
-        <div class="rfx-hero">
-          ${isTrustedImgUrl(c.poster)
-            ? `<img src="${escapeHTML(c.poster)}" alt="" class="rfx-hero-poster">`
-            : `<div class="rfx-hero-poster rfx-poster-ph">${c.tipo === 'serie' ? '📺' : '🎬'}</div>`}
-          <div class="rfx-hero-info">
-            <div class="robflix-badge"><span class="dot"></span>En Robflix</div>
-            ${c.duracion ? `<div class="rfx-hero-line">${c.duracion} min</div>` : ''}
-            ${c.nota_tmdb ? `<div class="rfx-hero-line">TMDb ${escapeHTML(String(c.nota_tmdb))}/10</div>` : ''}
-            ${vals.length
-              ? `<div class="rfx-hero-line"><strong>El grupo: ★ ${avg.toFixed(1)}</strong> (${vals.length})</div>`
-              : `<div class="rfx-hero-line">Nadie la valoró todavía</div>`}
-            ${catEsNuevo(c) ? `<div class="rfx-hero-line">Añadida ${fmtDate(c.añadida_en)}</div>` : ''}
+        <div class="hoja">
+          <div class="cab">
+            <div class="cartel">
+              ${isTrustedImgUrl(c.poster)
+                ? `<img src="${escapeHTML(c.poster)}" alt="">`
+                : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:30px;opacity:.4;">${c.tipo === 'serie' ? '📺' : '🎬'}</div>`}
+            </div>
+            <div style="flex:1; min-width:0;">
+              <h1>${escapeHTML(c.titulo)}</h1>
+              <div class="meta">${[c['año'], c.generos, c.duracion ? c.duracion + ' min' : '']
+                .filter(Boolean).map(x => escapeHTML(String(x))).join(' · ')}</div>
+              <div style="display:flex; align-items:baseline; gap:6px; margin-top:11px;">
+                ${vals.length
+                  ? `<span class="nota-grande">${avg.toFixed(1).replace('.', ',')}</span>
+                     <span style="font-size:11px; color:var(--ink-dim); font-weight:600;">del grupo · ${vals.length} voto${vals.length === 1 ? '' : 's'}</span>`
+                  : `<span style="font-size:12px; color:var(--ink-dim); font-weight:600;">Nadie la valoró todavía</span>`}
+              </div>
+              ${c.nota_tmdb ? `<div class="meta" style="margin-top:5px;">TMDb ${escapeHTML(String(c.nota_tmdb))}/10</div>` : ''}
+              <span class="disp"><img src="img/iconos/inicio-r.png" alt="">Disponible en Robflix</span>
+            </div>
           </div>
-        </div>
 
-        ${c.sinopsis ? `<div class="detail-section"><p style="font-size:14px; line-height:1.55; color:var(--ink);">${escapeHTML(c.sinopsis)}</p></div>` : ''}
-
-        <div class="detail-section">
-          <a href="${escapeHTML(plexUrl(c.plex_key))}" target="_blank" rel="noopener" class="btn-primary" style="display:block; text-align:center; text-decoration:none;">
-            ▶︎ Abrir en Plex
-          </a>
           ${rec ? `
-            <a href="#/rec/${rec.id}" class="btn-ghost" style="display:block; text-align:center; margin-top:var(--s-2); font-size:13px;">
-              La recomendó ${escapeHTML((getUserBy(rec.autor) || {}).nombre || rec.autor)} · ver ficha
-            </a>` : ''}
-        </div>
+            <a href="#/rec/${rec.id}" style="display:flex; align-items:center; gap:var(--s2); margin-top:var(--s4);
+                      padding-top:var(--s3); border-top:1.5px solid rgba(35,16,12,.16);
+                      font-size:12.5px; color:var(--ink-soft);">
+              ${avatarHTML(rec.autor)}
+              <span>La recomendó <b style="color:var(--ink);">${escapeHTML(autorRec.nombre || rec.autor)}</b> · ver ficha ›</span>
+            </a>
+            ${rec.comentario ? `<p class="cita">«${escapeHTML(rec.comentario)}»</p>` : ''}
+          ` : ''}
 
-        <div class="detail-section">
-          <h3>${mia ? 'Tu valoración' : '¿La viste? Valorala'}</h3>
-          <div class="stars-input" id="catStars" data-current="${mia ? mia.estrellas : 0}">
-            ${[1,2,3,4,5].map(n => `
-              <button class="star-btn" data-star="${n}" data-on="${mia && parseFloat(mia.estrellas) >= n}">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
-              </button>
-            `).join('')}
-          </div>
-          <textarea class="form-textarea" id="catComment" placeholder="Tu comentario (opcional)">${escapeHTML(mia ? (mia.comentario || '') : '')}</textarea>
-          <div style="display:flex; gap:var(--s-2); margin-top:var(--s-3);">
-            <button class="btn-primary" id="catSave" style="flex:1;">${mia ? 'Actualizar' : 'Guardar'}</button>
-            ${mia ? `<button class="btn-ghost" id="catDelete">Borrar</button>` : ''}
-          </div>
-        </div>
+          ${c.sinopsis ? `<div class="bloque"><h4>De qué va</h4><p>${escapeHTML(c.sinopsis)}</p></div>` : ''}
 
-        ${vals.length ? `
-          <div class="detail-section">
-            <h3>Lo que dice el grupo</h3>
-            ${vals.map(v => {
-              const u = getUserBy(v.usuario);
-              return `
-                <div class="rating-item">
-                  ${avatarHTML(v.usuario)}
-                  <div style="flex:1; min-width:0;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                      <strong style="font-size:13px;">${escapeHTML(u ? u.nombre : v.usuario)}</strong>
-                      ${starRating(parseFloat(v.estrellas || 0), 12)}
+          <div class="bloque">
+            <h4>${mia ? 'Tu voto' : '¿La viste? Votala'}</h4>
+            <div class="estrellas" id="catStars">
+              ${[1,2,3,4,5].map(n => `
+                <svg viewBox="0 0 24 24" fill="currentColor" data-star="${n}"
+                     class="${mia && parseFloat(mia.estrellas) >= n ? 'on' : ''}">
+                  <path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg>
+              `).join('')}
+            </div>
+            <textarea class="form-textarea" id="catComment" placeholder="Tu comentario (opcional)">${escapeHTML(mia ? (mia.comentario || '') : '')}</textarea>
+            <div class="acciones">
+              <button class="bpill si" id="catSave">${mia ? 'Actualizar' : 'Guardar'}</button>
+              ${mia ? `<button class="bpill" id="catDelete">Borrar</button>` : ''}
+            </div>
+          </div>
+
+          <div class="bloque">
+            <h4>Verla</h4>
+            <a href="${escapeHTML(plexUrl(c.plex_key))}" target="_blank" rel="noopener"
+               class="bpill" style="display:block; text-align:center; text-decoration:none;">▶︎ Abrir en Plex</a>
+          </div>
+
+          ${vals.length ? `
+            <div class="bloque">
+              <h4>Lo que dice el grupo</h4>
+              ${vals.map(v => {
+                const u = getUserBy(v.usuario);
+                return `
+                  <div class="opinion">
+                    ${avatarHTML(v.usuario)}
+                    <div style="flex:1; min-width:0;">
+                      <div class="quien">${escapeHTML(u ? u.nombre : v.usuario)}
+                        <span style="color:var(--naranja);">${'★'.repeat(Math.round(parseFloat(v.estrellas || 0)))}${'☆'.repeat(5 - Math.round(parseFloat(v.estrellas || 0)))}</span>
+                      </div>
+                      ${v.comentario ? `<p>${escapeHTML(v.comentario)}</p>` : ''}
                     </div>
-                    ${v.comentario ? `<p style="font-size:13px; color:var(--ink-soft); margin:4px 0 0;">${escapeHTML(v.comentario)}</p>` : ''}
                   </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        ` : ''}
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
       `;
 
       // Estrellas: se marcan al tocar, se guardan al pulsar Guardar.
       let pendientes = mia ? parseFloat(mia.estrellas) : 0;
-      content.querySelectorAll('#catStars .star-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          pendientes = parseFloat(btn.dataset.star);
-          content.querySelectorAll('#catStars .star-btn').forEach(b => {
-            b.dataset.on = parseFloat(b.dataset.star) <= pendientes;
+      content.querySelectorAll('#catStars [data-star]').forEach(st => {
+        st.addEventListener('click', () => {
+          pendientes = parseFloat(st.dataset.star);
+          content.querySelectorAll('#catStars [data-star]').forEach(b => {
+            b.classList.toggle('on', parseFloat(b.dataset.star) <= pendientes);
           });
         });
       });
@@ -3594,19 +3760,25 @@
                             || new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
 
       document.getElementById('pedidosSubtitle').textContent =
-        abiertos.length ? `${abiertos.length} esperando a que Rob las baje` : 'Nada pendiente';
+        abiertos.length ? `${abiertos.length} esperando a Rob` : 'Nada pendiente';
 
       document.getElementById('pedidosContent').innerHTML = `
-        <button class="btn-primary" id="nuevoPedidoBtn" style="margin-bottom:var(--s-4);">
-          + Pedir una peli
-        </button>
+        <div class="cupon simple" style="margin-top:var(--s3);">
+          <button class="cupon-fila" id="nuevoPedidoBtn">
+            <span class="t"><b>¿No está en Robflix?</b><span>Pedíla y te avisamos cuando esté</span></span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
 
-        ${abiertos.length ? `<div class="col-list">${abiertos.map(p => pedidoCardHTML(p)).join('')}</div>`
-          : emptyStateHTML('🙏', 'Sin pedidos', 'Si buscaste algo y no estaba, pedilo acá.')}
+        ${abiertos.length ? `
+          <div class="seccion"><h2>En cola</h2><span class="tri"></span></div>
+          ${abiertos.map(p => pedidoCardHTML(p)).join('')}`
+          : `<div class="vacio"><img src="img/iconos/vacio-cinta.png" alt="">
+               <p>Nada pendiente. Si buscaste algo y no estaba, pedilo acá.</p></div>`}
 
         ${cerrados.length ? `
-          <h2 style="font-family:var(--font-display); font-size:18px; margin:var(--s-5) 0 var(--s-3);">Ya están en Robflix</h2>
-          <div class="col-list">${cerrados.map(p => pedidoCardHTML(p, true)).join('')}</div>
+          <div class="seccion"><h2>Ya están</h2><span class="tri"></span></div>
+          ${cerrados.map(p => pedidoCardHTML(p, true)).join('')}
         ` : ''}
       `;
 
@@ -3630,30 +3802,25 @@
       const enCat = p.tmdb_id ? catById(p.tmdb_id) : null;
 
       return `
-        <div class="rec-card" style="padding:var(--s-3); display:flex; gap:var(--s-3); align-items:center; ${cerrado ? 'opacity:.72;' : ''}">
-          ${isTrustedImgUrl(p.poster)
-            ? `<img src="${escapeHTML(p.poster)}" class="opt-poster" alt="" loading="lazy">`
-            : `<div class="opt-poster-ph">${p.tipo === 'serie' ? '📺' : '🎬'}</div>`}
-          <div style="flex:1; min-width:0;">
-            <div class="opt-title">${escapeHTML(p.titulo)}${p['año'] ? ` <span style="color:var(--ink-soft); font-weight:400;">(${escapeHTML(String(p['año']))})</span>` : ''}</div>
-            <div class="opt-by">
-              ${avatarHTML(p.solicitante)}
-              <span>${escapeHTML(quien ? quien.nombre : p.solicitante)}${cerrado ? '' : ' · ' + fmtDate(p.timestamp)}</span>
-            </div>
-            ${p.comentario ? `<p style="font-size:12px; color:var(--ink-soft); margin:4px 0 0;">${escapeHTML(p.comentario)}</p>` : ''}
-            ${cerrado
-              ? `<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                   ${enCat ? `<a href="#/peli/${encodeURIComponent(enCat.tmdb_id)}" class="col-state cerrada" style="text-decoration:none;">✓ Ya está — verla</a>`
-                           : '<span class="col-state cerrada">✓ Cerrado</span>'}
-                 </div>`
-              : `<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                   <button type="button" class="interest-chip ${yo ? 'active' : ''}" data-apoyar="${p.id}" aria-pressed="${yo}">
-                     👍 ${apoyos.length ? apoyos.length : ''} ${yo ? 'Yo también' : 'Yo también'}
-                   </button>
-                   <button type="button" class="btn-ghost" data-cerrar="${p.id}" style="font-size:11px; padding:4px 10px;">Ya está</button>
-                   ${esMio || isAdmin() ? `<button type="button" class="btn-ghost" data-borrar-pedido="${p.id}" style="font-size:11px; padding:4px 10px; color:var(--c-danger);">Quitar</button>` : ''}
-                 </div>`}
-          </div>
+        <div class="pedido${cerrado ? ' ok' : ''}">
+          <span class="mini">
+            ${isTrustedImgUrl(p.poster)
+              ? `<img src="${escapeHTML(p.poster)}" alt="" loading="lazy">`
+              : `<span style="display:grid;place-items:center;width:100%;height:100%;font-size:20px;opacity:.4;">${p.tipo === 'serie' ? '📺' : '🎬'}</span>`}
+          </span>
+          <span class="cuerpo">
+            <span class="t">${escapeHTML(p.titulo)}${p['año'] ? ` <span style="color:var(--tx-dim2); font-weight:400;">(${escapeHTML(String(p['año']))})</span>` : ''}</span>
+            <span class="d">${cerrado
+              ? (enCat ? `✓ Rob la bajó · <a href="#/peli/${encodeURIComponent(enCat.tmdb_id)}" style="color:var(--amarillo);">verla</a>` : '✓ Rob la bajó')
+              : `Pidió ${escapeHTML(quien ? quien.nombre : p.solicitante)} · ${fmtDate(p.timestamp)}${
+                  p.comentario ? ` · «${escapeHTML(p.comentario)}»` : ''}`}</span>
+            ${cerrado ? '' : `
+              <span style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="mas1" data-apoyar="${p.id}" aria-pressed="${yo}">👍 ${apoyos.length || ''} Yo también</button>
+                <button type="button" class="mas1" data-cerrar="${p.id}">Ya está</button>
+                ${esMio || isAdmin() ? `<button type="button" class="mas1" data-borrar-pedido="${p.id}" style="color:var(--rojo);">Quitar</button>` : ''}
+              </span>`}
+          </span>
         </div>
       `;
     }
@@ -5805,7 +5972,7 @@
         // pedir usuario, para no aterrizar en el inicio.
         const destino = parseRoute(location.hash).path.join('/');
         if (destino && destino !== 'home') state.rutaPendiente = destino;
-        showUserPicker();
+        pedirIdentidad();
       } else navigate();
     }
 
