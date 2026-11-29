@@ -97,7 +97,7 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
 
   /* ---------- arranque ---------- */
   ok('el splash se fue', !d.getElementById('splash') || d.getElementById('splash').classList.contains('hide'));
-  ok('saluda al usuario', txt('userName') === 'Nico', txt('userName'));
+  ok('el carnet de socio nombra al usuario', txt('socioTxt').includes('Nico'), txt('socioTxt'));
   ok('hay botón de actualizar', !!d.getElementById('homeRefresh'));
 
   const navScreens = [...d.querySelectorAll('.nav-item')].map(a => a.dataset.screen);
@@ -106,11 +106,12 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
 
   /* ---------- novedades ---------- */
   // Ajenas y de menos de 7 días: r1 (Ana), r4 (Ana), r5 (Leo). r6 es mía, r2 es vieja.
-  ok('campana cuenta 3 recs nuevas ajenas', txt('bellDot') === '3', txt('bellDot'));
+  ok('el punto rojo del nav avisa de recs nuevas ajenas',
+     d.getElementById('navDotRecos').style.display !== 'none');
   await ir('#/novedades');
   ok('novedades no lista lo de hace 30 días', !txt('novedadesList').includes('Serie vieja'));
   await espera(80);
-  ok('al abrir novedades se apaga la campana', d.getElementById('bellDot').style.display === 'none');
+  ok('al abrir novedades se apaga el punto', d.getElementById('navDotRecos').style.display === 'none');
 
   /* ---------- robflix ---------- */
   ok('isRobflix lee TRUE', w.isRobflix({ categoria: 'peliculas', robflix: 'TRUE' }));
@@ -248,7 +249,7 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   const navs = [...d.querySelectorAll('.nav-item')].map(a => a.dataset.screen);
   ok('ROBFLIX: está en el nav', navs.includes('robflix'), navs.join(','));
   ok('ROBFLIX: Amigos salió del nav', !navs.includes('bromendators'));
-  ok('ROBFLIX: pero se llega desde Home', !!d.querySelector('#screen-home a[href="#/bromendators"]'));
+  ok('ROBFLIX: el inicio enlaza al catálogo', !!d.querySelector('#screen-home a[href="#/robflix"]'));
 
   await ir('#/robflix');
   const rfx = txt('robflixContent');
@@ -350,10 +351,18 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
 
   /* ---------- home ---------- */
   await ir('#/');
-  ok('HOME: carrusel de Robflix', d.querySelectorAll('#rfxRow .rfx-mini').length === 4,
-     d.querySelectorAll('#rfxRow .rfx-mini').length);
-  ok('HOME: lo más nuevo primero', d.querySelector('#rfxRow .rfx-mini').getAttribute('href') === '#/peli/603',
-     d.querySelector('#rfxRow .rfx-mini').getAttribute('href'));
+  ok('HOME: carrusel de Robflix', d.querySelectorAll('#rfxRow .vhs').length >= 4,
+     d.querySelectorAll('#rfxRow .vhs').length);
+  ok('HOME: lo más nuevo primero', d.querySelector('#rfxRow .vhs').getAttribute('href') === '#/peli/603',
+     d.querySelector('#rfxRow .vhs') && d.querySelector('#rfxRow .vhs').getAttribute('href'));
+  ok('HOME: hay hero', !!d.querySelector('#hero .hero-marco'));
+  ok('HOME: hay fichas de recos', d.querySelectorAll('#recsRow .ficha').length > 0,
+     d.querySelectorAll('#recsRow .ficha').length);
+  ok('HOME: hay chimentos', d.querySelectorAll('#chimentos .act').length > 0,
+     d.querySelectorAll('#chimentos .act').length);
+  ok('HOME: los chimentos no me incluyen a mí',
+     !txt('chimentos').includes('Nico'), txt('chimentos').replace(/\s+/g,' ').slice(0,120));
+  ok('HOME: el cupón tiene dos filas', d.querySelectorAll('#cupon .cupon-fila').length === 2);
 
   /* ---------- ruta muerta ---------- */
   await ir('#/repertorios');
@@ -363,6 +372,19 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
 })();
 
 /* ═════════════════ B) CONTRATO ═════════════════ */
+
+/* El backend no vive en el repo (se pega en Apps Script), así que lo buscamos
+   junto al repo o un nivel más arriba. */
+function rutaBackend() {
+  const path = require('path');
+  const candidatos = [
+    path.join(__dirname, 'apps-script.gs'),
+    path.join(__dirname, '..', 'apps-script.gs'),
+  ];
+  const hallado = candidatos.find(f => fs.existsSync(f));
+  if (!hallado) throw new Error('No encuentro apps-script.gs en: ' + candidatos.join(' | '));
+  return hallado;
+}
 
 function hojaFalsa(headers, filas) {
   const rows = [headers.slice()].concat((filas || []).map(f => headers.map(h => (f[h] === undefined ? '' : f[h]))));
@@ -438,7 +460,7 @@ function contrato() {
   };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync('apps-script.gs', 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(rutaBackend(), 'utf8'), ctx);
   const llamar = params => JSON.parse(ctx.doGet({ parameter: params }).getContent());
 
   ok('CONTRATO: ping responde', llamar({ action: 'ping' }).ok === true);

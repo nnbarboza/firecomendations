@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF7ED">
+  <meta name="theme-color" content="#140F0A">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
@@ -13,9 +13,10 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="apple-touch-icon" sizes="192x192" href="img/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
+  <link rel="stylesheet" href="robflix.css?v=2">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -305,53 +306,7 @@
     .rec-list .rec-author { border-top: none; padding-top: 0; }
     .rec-list .rec-title { font-size: 17px; }
 
-    .nav {
-      position: fixed; bottom: 0; left: 50%;
-      transform: translateX(-50%);
-      width: 100%; max-width: var(--max-w);
-      background: var(--surface);
-      border-top-left-radius: var(--radius);
-      border-top-right-radius: var(--radius);
-      padding: var(--s-3) var(--s-2) calc(var(--s-3) + env(safe-area-inset-bottom));
-      box-shadow: 0 -8px 24px rgba(0,0,0,0.06);
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
-      align-items: end; z-index: 50;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center;
-      gap: 4px; padding: var(--s-2) 0;
-      font-size: 11px; font-weight: 500;
-      color: var(--ink-soft);
-      transition: color 0.2s;
-    }
-    .nav-item svg { width: 24px; height: 24px; }
-    .nav-item.active { color: var(--c-action); }
-    .nav-item { position: relative; }
-    .nav-item .nav-dot {
-      position: absolute;
-      top: 4px; right: calc(50% - 16px);
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: #FF8A80;
-      border: 2px solid var(--surface);
-    }
-
-    .nav-cta {
-      grid-column: 3;
-      display: flex; flex-direction: column; align-items: center;
-      gap: 4px; transform: translateY(-8px);
-    }
-    .nav-cta-btn {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: var(--c-action); color: white;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 16px rgba(46, 139, 108, 0.35);
-      transition: transform 0.2s;
-    }
-    .nav-cta-btn:active { transform: scale(0.92); }
-    .nav-cta-btn svg { width: 24px; height: 24px; }
-    .nav-cta-label { font-size: 11px; font-weight: 600; color: var(--c-action); }
+    /* El nav y sus items viven ahora en robflix.css */
 
     .screen-header {
       margin-bottom: var(--s-5);
@@ -1482,6 +1437,58 @@
       .home-header h1 { font-size: 42px; }
       .cat-name { font-size: 22px; }
     }
+  
+    /* =========================================================
+       CAPA DE COMPATIBILIDAD — rediseño Robflix
+       Las pantallas que aún no están convertidas usan las variables de
+       siempre. Aquí se reapuntan a la paleta nueva: el fondo pasa a oscuro
+       y las tarjetas se quedan en papel crema, que es justo el aspecto que
+       busca el rediseño. Se irá borrando a medida que cada pantalla se
+       reescriba.
+       ========================================================= */
+    :root {
+      --bg:        #140F0A;
+      --surface:   #F6EBD6;
+      --gray-50:   #EADDC3;
+      --gray-100:  rgba(35,16,12,.18);
+      --gray-300:  rgba(35,16,12,.38);
+      --ink:       #23100C;
+      --ink-soft:  #7A5B4E;
+      --c-action:  #D70816;
+      --shadow-card: 0 8px 22px rgba(0,0,0,.45);
+      --shadow-soft: 0 3px 10px rgba(0,0,0,.35);
+    }
+    body { color: #F3E7D2; }
+
+    /* Lo que va sobre el fondo oscuro */
+    .screen-header h1, .section-head h2, .title-block h1 { color: #F3E7D2; }
+    .screen-header p, .title-block p, .empty-state p { color: #A89480; }
+    .section-head a, .back-btn { color: #FDCE1A; }
+
+    /* Lo que va sobre papel vuelve a tinta */
+    .rec-card, .modal-card, .form-card, .detail-section, .rec-list-item,
+    .opt-row, .col-card, .fav-item, .puntos-row, .rating-item,
+    .user-pill, .cat-card, .profile-card, .bromendator-card {
+      color: var(--ink);
+    }
+    .modal-card, .form-card { background: var(--surface); }
+  
+    /* --- Inicio rediseñado dentro del contenedor de siempre --- */
+    /* .screen trae 16px de lado; el inicio los pone por bloque para que el
+       hero y los carruseles puedan llegar al borde. */
+    #screen-home { padding: 0 0 var(--s-5); }
+    #screen-home .seccion,
+    #screen-home .ticket,
+    #screen-home .cupon,
+    #screen-home .pie { margin-left: var(--s4); margin-right: var(--s4); }
+    #screen-home .rail,
+    #screen-home .fichas { margin-left: 0; margin-right: 0; }
+
+    /* Las reglas viejas del nav se neutralizan: el nav nuevo manda. */
+    .nav a.active { color: var(--rojo); }
+    /* Hueco para el nav flotante */
+    .screen { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+    #screen-home { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body>
@@ -1530,86 +1537,51 @@
   <div class="app" id="app">
 
     <section class="screen" id="screen-home">
-      <header class="home-header">
-        <div class="home-actions">
-          <button type="button" class="home-bell home-refresh" aria-label="Actualizar app" id="homeRefresh">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-          </button>
-          <a href="#/novedades" class="home-bell" aria-label="Novedades para ti" id="homeBell">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="bell-dot" id="bellDot" style="display:none;">0</span>
-          </a>
-        </div>
-        <h1>¡Hola <span id="userName">...</span>!</h1>
-        <p>Lindo verte por acá.<br>¿Qué mierda nos vas a recomendar hoy?</p>
+      <header class="cabecera">
+        <img src="img/logo-robflix.png?v=14" alt="Robflix">
       </header>
 
-      <div class="categories">
-        <a href="#/categoria/peliculas" class="cat-card peliculas">
-          <span class="cat-dot" id="cat-dot-peliculas" style="display:none;">0</span>
-          <div class="cat-card-head">
-            <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7L4 4h4l1.5 3M9.5 7L11 4h4l1.5 3M16.5 7L18 4h4M2 7h20v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7z"/></svg></div>
-            <div class="cat-card-text">
-              <div class="cat-name">Películas</div>
-            </div>
-          </div>
-          <div class="cat-art"><picture><source srcset="img/categorias/peliculas.webp" type="image/webp"><img src="img/categorias/peliculas.png" alt="" onerror="this.parentNode.outerHTML='<span class=\'emoji-fallback\'>🍿</span>'"></picture></div>
-          <div class="cat-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
-        </a>
+      <div class="socio">
+        <span class="av" id="socioAv">N</span>
+        <span id="socioTxt">Socio</span>
+      </div>
 
-        <a href="#/categoria/series" class="cat-card series">
-          <span class="cat-dot" id="cat-dot-series" style="display:none;">0</span>
-          <div class="cat-card-head">
-            <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M7 3l5 4 5-4"/></svg></div>
-            <div class="cat-card-text">
-              <div class="cat-name">Series</div>
-            </div>
-          </div>
-          <div class="cat-art"><picture><source srcset="img/categorias/series.webp" type="image/webp"><img src="img/categorias/series.png" alt="" onerror="this.parentNode.outerHTML='<span class=\'emoji-fallback\'>📺</span>'"></picture></div>
-          <div class="cat-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
-        </a>
+      <div class="hero" id="hero"></div>
 
-        <a href="#/categoria/musica" class="cat-card musica">
-          <span class="cat-dot" id="cat-dot-musica" style="display:none;">0</span>
-          <div class="cat-card-head">
-            <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
-            <div class="cat-card-text">
-              <div class="cat-name">Música</div>
-            </div>
-          </div>
-          <div class="cat-art"><picture><source srcset="img/categorias/musica.webp" type="image/webp"><img src="img/categorias/musica.png" alt="" onerror="this.parentNode.outerHTML='<span class=\'emoji-fallback\'>🎧</span>'"></picture></div>
-          <div class="cat-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
-        </a>
+      <div class="seccion">
+        <h2>Novedades</h2><span class="tri"></span><a href="#/robflix">Ver todo ›</a>
+      </div>
+      <div class="rail" id="rfxRow"></div>
 
-        <a href="#/categoria/restauracion" class="cat-card restauracion">
-          <span class="cat-dot" id="cat-dot-restauracion" style="display:none;">0</span>
-          <div class="cat-card-head">
-            <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7a3 3 0 0 0 3 3v10"/><path d="M9 2v10"/><path d="M6 2v6"/><path d="M18 2c-2 0-3 2-3 5s1 5 3 5v10"/></svg></div>
-            <div class="cat-card-text">
-              <div class="cat-name">Rincones</div>
-            </div>
-          </div>
-          <div class="cat-art"><picture><source srcset="img/categorias/restauracion.webp" type="image/webp"><img src="img/categorias/restauracion.png" alt="" onerror="this.parentNode.outerHTML='<span class=\'emoji-fallback\'>🍴</span>'"></picture></div>
-          <div class="cat-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      <div class="seccion">
+        <h2>BROmendations</h2><span class="tri"></span><a href="#/novedades">Ver todas ›</a>
+      </div>
+      <div class="fichas" id="recsRow"></div>
+
+      <div class="seccion">
+        <h2>Chimentos</h2><span class="tri"></span>
+      </div>
+      <div class="ticket" id="chimentos"></div>
+
+      <div class="cupon" id="cupon">
+        <span class="muesca i"></span><span class="muesca d"></span>
+        <a class="cupon-fila" href="#/recomendar">
+          <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </a>
+        <a class="cupon-fila" href="#/pedidos">
+          <span class="t"><b>¿No encontrás lo que buscás?</b><span id="cuponPedidos">Pedíla a Robflix y te avisamos cuando esté</span></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
         </a>
       </div>
 
-      <div class="section-head">
-        <h2><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.5H22l-6.2 4.7L18.4 22 12 17.3 5.6 22l2.6-7.8L2 9.5h7.4z"/></svg> Novedades</h2>
-        <a href="#/novedades">Ver todas <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
-      </div>
-      <div class="recs-carousel" id="recsRow"></div>
-
-      <div class="section-head" style="margin-top: var(--s-5);">
-        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg> Nuevo en Robflix</h2>
-        <a href="#/robflix">Ver todo <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
-      </div>
-      <div class="recs-carousel" id="rfxRow"></div>
-
-      <a href="#/bromendators" class="home-amigos">
-        <span>👥 Los amigos</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-      </a>
+      <footer class="pie">
+        <button class="btn-refrescar" id="homeRefresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 0 0 6.3 6.3L3.5 9"/><path d="M3.5 3.5V9H9"/><path d="M4 12.5a8 8 0 0 0 13.7 5.2l2.8-2.7"/><path d="M20.5 20.5V15H15"/></svg>
+          Actualizar
+        </button>
+        <p class="legal">v<span id="pieVersion">0.9</span><br>© 2026 Robflix · Todos los derechos reservados</p>
+      </footer>
     </section>
 
     <section class="screen" id="screen-robflix">
@@ -1852,36 +1824,20 @@
 
   </div>
 
-  <nav class="nav" id="bottomNav">
-    <a href="#/" class="nav-item" data-screen="home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
-      Inicio
-    </a>
-    <a href="#/colecciones" class="nav-item" data-screen="colecciones">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.5"/></svg>
-      Colecciones
-      <span class="nav-dot" id="navDot" style="display:none;"></span>
-    </a>
-    <div class="nav-cta">
-      <a href="#/recomendar" class="nav-cta-btn" aria-label="Recomendar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-      </a>
-      <span class="nav-cta-label">Recomendar</span>
+  <nav class="nav">
+    <div class="filas">
+      <a href="#/" class="nav-item" data-screen="home"><span class="ic-nav"><img src="img/iconos/inicio-r.png" alt=""></span>Inicio</a>
+      <a href="#/robflix" class="nav-item" data-screen="robflix"><span class="ic-nav"><img src="img/iconos/vhs.png" alt=""></span>Robflix<span class="nd" id="navDotRfx" style="display:none;"></span></a>
+      <a href="#/novedades" class="nav-item" data-screen="novedades"><span class="ic-nav"><img src="img/iconos/estrella-llena.png" alt=""></span>Recos<span class="nd" id="navDotRecos" style="display:none;"></span></a>
+      <a href="#/colecciones" class="nav-item" data-screen="colecciones"><span class="ic-nav"><img src="img/iconos/listas.png" alt=""></span>Listas<span class="nd" id="navDot" style="display:none;"></span></a>
+      <a href="#/perfil" class="nav-item" data-screen="perfil"><span class="ic-nav"><img src="img/iconos/carnet.png" alt=""></span>Carnet</a>
     </div>
-    <a href="#/robflix" class="nav-item" data-screen="robflix">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
-      Robflix
-      <span class="nav-dot" id="navDotRfx" style="display:none;"></span>
-    </a>
-    <a href="#/perfil" class="nav-item" data-screen="perfil">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-      Mi perfil
-    </a>
+    <div class="tri-nav"></div>
   </nav>
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '0.8.1';
+    const APP_VERSION = '0.9.0';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -2334,14 +2290,11 @@
     }
 
     function updateBell() {
-      const n = novedadesPendientes().length;
-      const dot = document.getElementById('bellDot');
-      if (dot) {
-        dot.style.display = n > 0 ? 'flex' : 'none';
-        dot.textContent = n > 9 ? '9+' : n;
-      }
-      // El punto del nav es de Colecciones (cosas que esperan algo mío),
-      // no de Novedades: Novedades vive en la campana del home.
+      // Ya no hay campana: cada sección del nav enciende su propio punto.
+      const dotRecos = document.getElementById('navDotRecos');
+      if (dotRecos) dotRecos.style.display = novedadesPendientes().length > 0 ? 'block' : 'none';
+
+      // El de Listas se enciende con las colecciones que esperan algo mío.
       const navDot = document.getElementById('navDot');
       if (navDot) navDot.style.display = coleccionesPendientes().length > 0 ? 'block' : 'none';
 
@@ -2544,43 +2497,258 @@
     }
 
     /* ========== RENDER: HOME ========== */
+    /* ========== INICIO ==========
+       Hero + Novedades de Robflix + BROmendations + Chimentos. */
+
+    /* El hero rota entre cuatro fuentes, todas automáticas: no hace falta que
+       nadie cure nada y siempre hay algo que mostrar. */
+    function heroCandidatos() {
+      const cat = catalogo();
+      const out = [];
+      const porFecha = cat.slice().sort((x, y) => new Date(y.añadida_en || 0) - new Date(x.añadida_en || 0));
+
+      if (porFecha[0]) out.push({ c: porFecha[0], et: 'Recién llegada a Robflix', txt: '' });
+
+      const valoradas = cat.filter(c => catVals(c.tmdb_id).length)
+        .sort((x, y) => catAvg(y.tmdb_id) - catAvg(x.tmdb_id));
+      if (valoradas[0]) {
+        const v = catVals(valoradas[0].tmdb_id);
+        const quien = getUserBy(v[0] && v[0].usuario);
+        out.push({ c: valoradas[0], et: 'La mejor valorada',
+                   txt: quien ? `${quien.nombre} le puso ${parseFloat(v[0].estrellas)} estrellas.` : '' });
+      }
+
+      const cerradas = (state.data.colecciones || []).filter(x => String(x.estado) === 'cerrada');
+      if (cerradas.length) {
+        const ult = cerradas.sort((x, y) => new Date(y.cerrada_timestamp || 0) - new Date(x.cerrada_timestamp || 0))[0];
+        const gan = catById((state.data.recomendaciones.find(r => String(r.id) === String(ult.ganadora_rec_id)) || {}).tmdb_id);
+        if (gan) out.push({ c: gan, et: 'Ganó la lista', txt: `La más votada en «${ult.titulo}».` });
+      }
+
+      const sinVer = cat.filter(c => !catVals(c.tmdb_id).length && c.poster);
+      if (sinVer.length) {
+        // Semilla del día: la misma sugerencia durante toda la jornada.
+        const semilla = Math.floor(Date.now() / 86400000);
+        out.push({ c: sinVer[semilla % sinVer.length], et: 'Nadie la estrenó todavía', txt: '' });
+      }
+
+      // Sin repetir la misma peli en dos posiciones
+      const vistos = {};
+      return out.filter(x => {
+        const k = String(x.c.tmdb_id || x.c.plex_key);
+        if (vistos[k]) return false;
+        vistos[k] = 1; return true;
+      });
+    }
+
+    function renderHero() {
+      const cont = document.getElementById('hero');
+      if (!cont) return;
+      const lista = heroCandidatos();
+      if (!lista.length) { cont.innerHTML = ''; return; }
+      const i = Math.min(state.heroIdx || 0, lista.length - 1);
+      const { c, et, txt } = lista[i];
+      const sinopsis = txt || String(c.sinopsis || '').slice(0, 120);
+
+      cont.innerHTML = `
+        <a class="hero-marco" href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}">
+          ${isTrustedImgUrl(c.poster)
+            ? `<img src="${escapeHTML(c.poster)}" alt="">`
+            : `<div class="ph">${c.tipo === 'serie' ? '📺' : '🎬'}</div>`}
+          <div class="grano"></div><div class="velo"></div>
+          <div class="hero-txt">
+            <div class="cat">${escapeHTML(et)}</div>
+            <h2>${escapeHTML(c.titulo)}</h2>
+            ${sinopsis ? `<p class="bajada">${escapeHTML(sinopsis)}</p>` : ''}
+            <span class="hero-cta">Ver ficha ›</span>
+          </div>
+          ${lista.length > 1 ? `<div class="puntos">${lista.map((_, n) =>
+            `<i class="${n === i ? 'on' : ''}" data-hero="${n}"></i>`).join('')}</div>` : ''}
+        </a>
+      `;
+      cont.querySelectorAll('[data-hero]').forEach(p => {
+        p.addEventListener('click', e => {
+          e.preventDefault(); e.stopPropagation();
+          state.heroIdx = Number(p.dataset.hero);
+          renderHero();
+        });
+      });
+    }
+
+    /* Chimentos: actividad del grupo, derivada de los timestamps que ya
+       existen. No guarda nada nuevo en el Sheet. */
+    function chimentos(limite) {
+      const yo = state.currentUser;
+      const ev = [];
+      const nombre = u => (getUserBy(u) || {}).nombre || u;
+      const tituloRec = id => {
+        const r = state.data.recomendaciones.find(x => String(x.id) === String(id));
+        if (r) return r.titulo;
+        const m = String(id).match(/^plex_(\d+)$/);   // valoración del catálogo
+        const c = m && catById(m[1]);
+        return c ? c.titulo : null;
+      };
+
+      (state.data.valoraciones || []).forEach(v => {
+        const t = tituloRec(v.recomendacion_id);
+        if (t) ev.push({ ts: v.timestamp, usuario: v.usuario,
+          verbo: `le puso <span class="est">${'★'.repeat(Math.round(parseFloat(v.estrellas) || 0))}</span> a`, obra: t });
+      });
+      (state.data.recomendaciones || []).forEach(r => {
+        ev.push({ ts: r.timestamp, usuario: r.autor, verbo: 'recomendó', obra: r.titulo });
+      });
+      (state.data.pedidos || []).forEach(p => {
+        ev.push({ ts: p.timestamp, usuario: p.solicitante, verbo: 'pidió', obra: p.titulo });
+      });
+      (state.data.colecciones || []).forEach(c => {
+        ev.push({ ts: c.timestamp, usuario: c.creador, verbo: 'abrió la lista', obra: c.titulo });
+        if (String(c.estado) === 'cerrada' && c.ganadora_rec_id) {
+          const it = (state.data.coleccionItems || []).find(i =>
+            String(i.coleccion_id) === String(c.id) && String(i.rec_id) === String(c.ganadora_rec_id));
+          const t = tituloRec(c.ganadora_rec_id);
+          if (it && t) ev.push({ ts: c.cerrada_timestamp, usuario: it.usuario, verbo: '🏆 ganó la lista con', obra: t });
+        }
+      });
+
+      return ev
+        .filter(e => e.usuario && e.usuario !== yo && !isNaN(new Date(e.ts).getTime()))
+        .sort((a, b) => new Date(b.ts) - new Date(a.ts))
+        .slice(0, limite || 5)
+        .map(e => Object.assign(e, { nombre: nombre(e.usuario) }));
+    }
+
+    function renderChimentos() {
+      const cont = document.getElementById('chimentos');
+      if (!cont) return;
+      const lista = chimentos(5);
+      if (!lista.length) {
+        cont.style.display = 'none';
+        return;
+      }
+      cont.style.display = '';
+      cont.innerHTML = lista.map(e => `
+        <div class="act">
+          ${avatarHTML(e.usuario)}
+          <span class="txt"><b>${escapeHTML(e.nombre)}</b> ${e.verbo} <span class="obra">${escapeHTML(e.obra)}</span></span>
+          <span class="cuando">${fmtRelativo(e.ts)}</span>
+        </div>
+      `).join('');
+    }
+
+    /* "hace 2 h", "ayer": en una lista de actividad la fecha exacta sobra. */
+    function fmtRelativo(ts) {
+      const min = (Date.now() - new Date(ts).getTime()) / 60000;
+      if (min < 60) return Math.max(1, Math.round(min)) + ' min';
+      if (min < 1440) return Math.round(min / 60) + ' h';
+      const d = Math.round(min / 1440);
+      if (d === 1) return 'ayer';
+      if (d < 7) return d + ' días';
+      return fmtDate(ts);
+    }
+
     function renderHome() {
       const u = getUserBy(state.currentUser);
-      if (u) document.getElementById('userName').textContent = u.nombre;
-      const recs = [...state.data.recomendaciones]
-        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-        .slice(0, 6);
-      const row = document.getElementById('recsRow');
-      row.innerHTML = recs.length
-        ? recs.map(recCardHTML).join('')
-        : `<div style="flex:1; color:var(--ink-soft); font-size:14px; padding:var(--s-3) 0;">Aún no hay recomendaciones. ¡Sé el primero! 🎉</div>`;
 
-      // Lo último que bajó Rob. Es el gancho para entrar: cambia solo, sin que
-      // nadie del grupo tenga que hacer nada.
-      const rfxRow = document.getElementById('rfxRow');
-      if (rfxRow) {
-        const ultimas = catalogo()
-          .slice()
+      // Carnet de socio
+      const av = document.getElementById('socioAv');
+      const txt = document.getElementById('socioTxt');
+      if (u && av && txt) {
+        av.textContent = (u.nombre || '?').charAt(0).toUpperCase();
+        av.style.background = u.color || 'var(--rojo)';
+        const vistas = (state.data.valoraciones || []).filter(v => v.usuario === state.currentUser).length
+                     + (state.data.consumido   || []).filter(c => c.usuario === state.currentUser).length;
+        const n = (state.data.usuarios || []).findIndex(x => x.username === state.currentUser) + 1;
+        txt.innerHTML = `Socio Nº ${String(n).padStart(3, '0')} · <b>${escapeHTML(u.nombre)}</b> · ${vistas} vistas`;
+      }
+
+      renderHero();
+
+      // Novedades de Robflix
+      const rfx = document.getElementById('rfxRow');
+      if (rfx) {
+        const ultimas = catalogo().slice()
           .sort((a, b) => new Date(b.añadida_en || 0) - new Date(a.añadida_en || 0))
-          .slice(0, 10);
-        rfxRow.innerHTML = ultimas.length
+          .slice(0, 12);
+        rfx.innerHTML = ultimas.length
           ? ultimas.map(c => `
-              <a href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}" class="rfx-mini">
-                <div class="rfx-poster">
+              <a class="vhs" href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}">
+                <div class="funda">
                   ${isTrustedImgUrl(c.poster)
                     ? `<img src="${escapeHTML(c.poster)}" alt="" loading="lazy">`
-                    : `<span class="rfx-poster-ph">${c.tipo === 'serie' ? '📺' : '🎬'}</span>`}
-                  ${catEsNuevo(c) ? '<span class="rfx-tag nueva">Nueva</span>' : ''}
+                    : `<div class="ph">${c.tipo === 'serie' ? '📺' : '🎬'}</div>`}
+                  <div class="grano"></div><div class="velo"></div><div class="brillo"></div>
+                  ${catEsNuevo(c) ? '<span class="cinta">Nueva</span>' : ''}
+                  <div class="pie">
+                    <h3>${escapeHTML(c.titulo)}</h3>
+                    <div class="m">${c['año'] ? escapeHTML(String(c['año'])) : ''}${
+                      catVals(c.tmdb_id).length ? ` · <b>★ ${catAvg(c.tmdb_id).toFixed(1)}</b>` : ''}</div>
+                  </div>
                 </div>
-                <div class="rfx-card-title">${escapeHTML(c.titulo)}</div>
-              </a>
-            `).join('')
-          : `<div style="flex:1; color:var(--ink-soft); font-size:14px; padding:var(--s-3) 0;">Catálogo sin sincronizar todavía.</div>`;
+              </a>`).join('')
+          : `<p style="color:var(--tx-dim2); font-size:13px; padding:0 var(--s-4);">El catálogo todavía no se sincronizó.</p>`;
       }
+
+      // BROmendations
+      const row = document.getElementById('recsRow');
+      if (row) {
+        const recs = [...state.data.recomendaciones]
+          .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+          .slice(0, 8);
+        row.innerHTML = recs.length
+          ? recs.map(fichaRecoHTML).join('')
+          : `<p style="color:var(--tx-dim2); font-size:13px; padding:0 var(--s-4);">Todavía no hay recomendaciones. ¡Sé el primero!</p>`;
+      }
+
+      renderChimentos();
+
+      const ped = document.getElementById('cuponPedidos');
+      if (ped) {
+        const abiertos = pedidos().filter(p => String(p.estado || 'abierto') !== 'cerrado').length;
+        ped.textContent = abiertos
+          ? `${abiertos} pedido${abiertos === 1 ? '' : 's'} en cola · pedí la tuya`
+          : 'Pedíla a Robflix y te avisamos cuando esté';
+      }
+
+      const ver = document.getElementById('pieVersion');
+      if (ver) ver.textContent = APP_VERSION;
 
       updateBell();
       updateCategoryBadges();
+      colocarMuescas();
     }
+
+    /* Las muescas del cupón se alinean con el troquel entre las dos partes. */
+    function colocarMuescas() {
+      const c = document.getElementById('cupon');
+      if (!c) return;
+      const primera = c.querySelector('.cupon-fila');
+      if (!primera) return;
+      const y = primera.offsetHeight - 8;
+      c.querySelectorAll('.muesca').forEach(m => { m.style.top = y + 'px'; });
+    }
+
+    /* Ficha de recomendación del carrusel del inicio. */
+    function fichaRecoHTML(r) {
+      const cat = CATEGORIES[r.categoria] || { nombre: r.categoria, emoji: '⭐' };
+      const autor = getUserBy(r.autor);
+      const avg = getRecAvgRating(r.id);
+      const n = getRecValoraciones(r.id).length;
+      const img = resolveImageUrl(r.imagen_url, r);
+      return `
+        <a class="ficha" href="#/rec/${r.id}">
+          <div class="img">${isTrustedImgUrl(img)
+            ? `<img src="${escapeHTML(img)}" alt="" loading="lazy">`
+            : cat.emoji}</div>
+          <h3>${escapeHTML(r.titulo)}</h3>
+          <span class="etiqueta ${r.categoria === 'restauracion' ? 'rincon' : r.categoria}">${escapeHTML(cat.singular || cat.nombre)}</span>
+          <div class="voto">${n
+            ? `<span class="est">${'★'.repeat(Math.round(avg))}</span> · ${n} voto${n === 1 ? '' : 's'}`
+            : 'Sin valorar aún'}</div>
+          <div class="autor">${avatarHTML(r.autor)} Por ${escapeHTML(autor ? autor.nombre : r.autor)}</div>
+        </a>
+      `;
+    }
+
 
     function recCardHTML(r) {
       const cat = CATEGORIES[r.categoria] || { emoji: '⭐', color: 'peliculas', singular: r.categoria };
