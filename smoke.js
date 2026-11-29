@@ -98,6 +98,15 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   /* ---------- arranque ---------- */
   ok('el splash se fue', !d.getElementById('splash') || d.getElementById('splash').classList.contains('hide'));
   ok('el carnet de socio nombra al usuario', txt('socioTxt').includes('Nico'), txt('socioTxt'));
+  ok('sin foto, el avatar del inicio no pinta la inicial',
+     d.getElementById('socioAv').style.display === 'none',
+     d.getElementById('socioAv').outerHTML.slice(0, 90));
+  w.getUserBy('nico').avatar = 'nico.webp';
+  w.renderHome();
+  ok('con foto, el avatar del inicio la muestra',
+     !!d.querySelector('#socioAv img[src*="nico.webp"]'));
+  w.getUserBy('nico').avatar = '';
+  w.renderHome();
   ok('hay botón de actualizar', !!d.getElementById('homeRefresh'));
 
   const navScreens = [...d.querySelectorAll('.nav-item')].map(a => a.dataset.screen);

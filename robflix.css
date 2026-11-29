@@ -404,11 +404,11 @@ a{color:inherit; text-decoration:none;}
   border-radius:12px; overflow:hidden; margin-top:var(--s3);
   box-shadow:0 14px 34px rgba(0,0,0,.6), inset 0 0 0 1.5px rgba(35,16,12,.35);
   transform:rotate(-.6deg);}
-.carnet::before{content:''; position:absolute; inset:0; pointer-events:none; z-index:3;
+.carnet::before{content:''; position:absolute; inset:0; pointer-events:none; z-index:1;
   background-image:url('img/tex-carton.png'); background-size:300px;
   mix-blend-mode:multiply; opacity:.3;}
 /* brillo del plástico */
-.carnet::after{content:''; position:absolute; inset:0; pointer-events:none; z-index:4;
+.carnet::after{content:''; position:absolute; inset:0; pointer-events:none; z-index:1;
   background:linear-gradient(116deg, rgba(255,255,255,.3) 0 22%, transparent 40%);}
 .carnet .tira{height:9px; display:flex;}
 .carnet .tira i{flex:1;}
@@ -421,9 +421,13 @@ a{color:inherit; text-decoration:none;}
 .carnet .dentro{position:relative; z-index:2; padding:var(--s4);}
 .carnet .fila{display:flex; gap:var(--s4); align-items:flex-start;}
 /* la foto va como una foto de carnet: recuadro, no círculo */
-.carnet .foto{width:74px; height:92px; border-radius:3px; display:grid; place-items:center;
-  font-family:var(--head); font-weight:900; font-size:34px; color:#fff; flex:0 0 auto;
-  box-shadow:0 0 0 1.5px rgba(35,16,12,.5), 0 2px 5px rgba(35,16,12,.3);}
+.carnet .foto{position:relative; width:112px; height:140px; border-radius:3px;
+  display:grid; place-items:center; overflow:hidden;
+  font-family:var(--head); font-weight:900; font-size:48px; color:#fff; flex:0 0 auto;
+  box-shadow:0 0 0 1.5px rgba(35,16,12,.5), 0 2px 6px rgba(35,16,12,.35);}
+.carnet .foto img{width:100%; height:100%; object-fit:cover; display:block;}
+/* La foto ya trae su grano: el cartón y el brillo del plástico se quedan fuera. */
+.carnet .campos{align-self:center;}
 .carnet .campos{flex:1; min-width:0;}
 .campo{margin-bottom:9px;}
 .campo .et{font-size:8.5px; font-weight:800; letter-spacing:.17em; text-transform:uppercase;
@@ -547,24 +551,25 @@ a{color:inherit; text-decoration:none;}
 .picker .pregunta{font-family:var(--head); font-style:italic; font-weight:900;
   font-size:26px; color:var(--tx); margin:var(--s5) 0 var(--s2);}
 .picker .ayuda{font-size:13px; color:var(--tx-dim2); margin:0 0 var(--s5);}
-.socios{display:grid; grid-template-columns:1fr 1fr; gap:var(--s3);}
-.socio-card{position:relative; display:flex; align-items:center; gap:var(--s3);
+/* Una ficha por línea: así la foto se ve, que es de lo que se trata. */
+.socios{display:grid; grid-template-columns:1fr; gap:var(--s3);}
+.socio-card{position:relative; display:flex; align-items:center; gap:var(--s4);
   background:var(--paper); color:var(--ink); border:0; border-radius:10px;
-  padding:var(--s3); overflow:hidden; text-align:left;
+  padding:var(--s3) var(--s4); overflow:hidden; text-align:left;
   box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(35,16,12,.3);}
 .socio-card::before{content:''; position:absolute; inset:0; pointer-events:none;
   background-image:url('img/tex-carton.png'); background-size:200px;
   mix-blend-mode:multiply; opacity:.25;}
 .socio-card > *{position:relative; z-index:1;}
 .socio-card:active{transform:scale(.98);}
-.socio-card .foto{width:40px; height:50px; flex:0 0 auto; border-radius:3px;
+.socio-card .foto{width:72px; height:90px; flex:0 0 auto; border-radius:3px;
   display:grid; place-items:center; overflow:hidden;
-  font-family:var(--head); font-weight:900; font-size:20px; color:#fff;
+  font-family:var(--head); font-weight:900; font-size:32px; color:#fff;
   box-shadow:0 0 0 1.5px rgba(35,16,12,.45);}
 .socio-card .foto img{width:100%; height:100%; object-fit:cover;}
-.socio-card .nom{display:block; font-family:var(--head); font-weight:800; font-size:17px; line-height:1.1;}
-.socio-card .num{display:block; font-size:9px; font-weight:800; letter-spacing:.13em;
-  text-transform:uppercase; color:var(--ink-dim); margin-top:3px;}
+.socio-card .nom{display:block; font-family:var(--head); font-weight:800; font-size:21px; line-height:1.1;}
+.socio-card .num{display:block; font-size:10px; font-weight:800; letter-spacing:.13em;
+  text-transform:uppercase; color:var(--ink-dim); margin-top:4px;}
 .picker .aviso{font-size:12.5px; color:var(--tx-dim2); text-align:center; margin-top:var(--s5);}
 
 /* ================= AJUSTES AL MONTARLO EN LA APP ================= */

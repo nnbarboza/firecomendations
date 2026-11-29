@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=7">
+  <link rel="stylesheet" href="robflix.css?v=8">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1894,7 +1894,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '1.2.0';
+    const APP_VERSION = '1.2.1';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -2924,8 +2924,17 @@
       const av = document.getElementById('socioAv');
       const txt = document.getElementById('socioTxt');
       if (u && av && txt) {
-        av.textContent = (u.nombre || '?').charAt(0).toUpperCase();
-        av.style.background = u.color || 'var(--rojo)';
+        // Si no hay foto, no se pinta un círculo con la inicial: se quita y ya.
+        const foto = u.avatar && String(u.avatar).trim();
+        if (foto) {
+          av.style.display = '';
+          av.style.background = u.color || 'var(--rojo)';
+          av.innerHTML = `<img src="img/avatars/${escapeHTML(foto)}" alt=""
+            onerror="this.parentNode.style.display='none'">`;
+        } else {
+          av.style.display = 'none';
+          av.innerHTML = '';
+        }
         const vistas = (state.data.valoraciones || []).filter(v => v.usuario === state.currentUser).length
                      + (state.data.consumido   || []).filter(c => c.usuario === state.currentUser).length;
         const n = (state.data.usuarios || []).findIndex(x => x.username === state.currentUser) + 1;
