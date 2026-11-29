@@ -129,7 +129,7 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   await ir('#/colecciones');
   const lista = txt('coleccionesContent');
   ok('lista las tres colecciones', lista.includes('Pelis argentinas') && lista.includes('Pelis de terror') && lista.includes('Series noventeras'));
-  ok('hay tabla de puntos', lista.includes('Colecciones ganadas'));
+  ok('hay tabla de puntos', lista.includes('Quién gana'));
   ok('el punto va a Ana (propuso la ganadora de c3)', w.tablaPuntos()[0].username === 'ana', JSON.stringify(w.tablaPuntos()[0]));
   ok('botón de nueva colección', !!d.getElementById('nuevaColeccionBtn'));
 
@@ -239,9 +239,10 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
 
   /* ---------- favoritos ---------- */
   await ir('#/perfil');
-  ok('el perfil muestra mis cosas', txt('perfilContent').includes('Mis cosas'));
+  ok('el carnet muestra el perfil artístico', txt('perfilContent').includes('Perfil artístico'));
+  ok('el carnet trae el número de socio', txt('perfilContent').includes('Nº de carnet'));
   ok('muestra la peli favorita', txt('perfilContent').includes('Pizza, birra, faso'));
-  ok('la frase va entrecomillada', txt('perfilContent').includes('“Que la fuerza te acompañe”'));
+  ok('la frase va entrecomillada', txt('perfilContent').includes('«Que la fuerza te acompañe»'));
   ok('hay botón de editar', !!d.getElementById('editFavsBtn'));
   d.getElementById('editFavsBtn').dispatchEvent(new w.Event('click', { bubbles: true }));
   await espera(60);

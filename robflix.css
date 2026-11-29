@@ -564,7 +564,7 @@ a{color:inherit; text-decoration:none;}
 /* ================= AJUSTES AL MONTARLO EN LA APP ================= */
 .pedido .t, .pedido .d{display:block;}
 .pedido .cuerpo > span{display:block;}
-.reco-fila .t, .reco-fila .d{display:block;}
+.reco-fila .t{display:block;}
 .estrellas [data-star]{cursor:pointer;}
 /* El textarea vive dentro de la hoja de papel, no sobre el fondo oscuro. */
 .hoja .form-textarea{width:100%; margin-top:var(--s3); min-height:76px; resize:vertical;
@@ -574,3 +574,87 @@ a{color:inherit; text-decoration:none;}
 .hoja .form-textarea::placeholder{color:var(--ink-dim);}
 .hoja .form-textarea:focus{outline:none; box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.45);}
 .hoja .avatar{width:26px; height:26px; font-size:11px; flex:0 0 auto;}
+.reco-fila .mini .ph{display:grid; place-items:center; width:100%; height:100%; font-size:22px; opacity:.45;}
+.reco-fila .d .avatar{width:18px; height:18px; font-size:9px;}
+.cab-int .acc-cab{flex:0 0 auto;}
+.cab-int .acc-cab:empty{display:none;}
+.cab-int .volver{border:0;}
+
+/* La ficha de reco reutiliza su estructura vieja dentro de la hoja de papel:
+   en vez de reescribirla entera, se le pone encima el lenguaje nuevo. */
+.hoja .detail-section{background:none; border:0; border-radius:0; padding:0;
+  margin-top:var(--s5); box-shadow:none;}
+.hoja .detail-section h3{font-family:var(--head); font-style:italic; font-weight:800;
+  font-size:17px; margin:0 0 var(--s2); color:var(--ink);}
+.hoja .detail-section p{font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0 0 var(--s2);}
+.hoja .detail-section p strong{color:var(--ink);}
+.hoja .detail-section a{color:var(--rojo); font-weight:700;}
+.hoja .stars-input{display:flex; gap:7px;}
+.hoja .star-btn{padding:0; border:0; background:none;}
+.hoja .star-btn svg{width:31px; height:31px; color:rgba(35,16,12,.16);
+  transition:transform .18s cubic-bezier(.2,.9,.3,1.4);}
+.hoja .star-btn[data-on="true"] svg{color:var(--amarillo);
+  filter:drop-shadow(0 1px 0 rgba(35,16,12,.45));}
+.hoja .star-btn:active svg{transform:scale(1.25);}
+.hoja .btn-primary, .hoja .btn-ghost{border:0; border-radius:var(--pill); padding:11px 16px;
+  font-family:var(--ui); font-size:13px; font-weight:800;
+  background:rgba(35,16,12,.07); color:var(--ink);
+  box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.22);}
+.hoja .btn-primary{background:var(--amarillo); box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.45);}
+.hoja .reactions{display:flex; gap:var(--s2);}
+.hoja .reaction-btn{border:0; border-radius:var(--pill); padding:9px 15px;
+  background:rgba(35,16,12,.07); color:var(--ink); font-family:var(--ui);
+  font-size:13px; font-weight:800; box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.22);}
+.hoja .reaction-btn.active{background:var(--amarillo); box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.45);}
+.hoja .check-row{display:flex; align-items:center; gap:var(--s3); width:100%;
+  border:0; background:rgba(35,16,12,.05); border-radius:12px; padding:var(--s3);
+  text-align:left; color:var(--ink);}
+.hoja .check-box{width:24px; height:24px; flex:0 0 auto; border-radius:7px;
+  display:grid; place-items:center; color:transparent;
+  box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.35);}
+.hoja .check-box svg{width:15px; height:15px;}
+.hoja .check-row[aria-pressed="true"] .check-box{background:var(--amarillo); color:var(--ink);}
+.hoja .check-title{display:block; font-weight:800; font-size:14px;}
+.hoja .check-sub{display:block; font-size:12px; color:var(--ink-soft); margin-top:2px;}
+.hoja .recipients-strip{display:flex; align-items:center; gap:var(--s2); flex-wrap:wrap;
+  margin-top:var(--s4); padding:var(--s3); border-radius:12px;
+  background:rgba(253,206,26,.3); font-size:13px; color:var(--ink);}
+.hoja .recipients-avatars{display:flex;}
+.hoja .recipients-avatars .avatar{margin-left:-6px; box-shadow:0 0 0 2px var(--paper);}
+.hoja .trailer-wrap{position:relative; padding-top:56.25%; border-radius:12px; overflow:hidden;}
+.hoja .trailer-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
+.hoja .cartel .ph{display:grid; place-items:center; width:100%; height:100%; font-size:34px; opacity:.4;}
+.hoja .rec-sinopsis{color:var(--ink-soft);}
+.hoja .aviso-ia{background:rgba(253,206,26,.26); border:1.5px dashed rgba(35,16,12,.3);
+  border-radius:12px; padding:var(--s4);}
+.hoja .aviso-ia h3{color:var(--ink);}
+.hoja .cita{margin-top:var(--s2);}
+
+/* Formularios sobre papel: el token --bg pasó a ser la noche, así que los
+   campos heredaban fondo negro dentro de una tarjeta clara. */
+.form-card .form-input, .form-card .form-textarea, .form-card .form-select,
+.modal-card .form-input, .modal-card .form-textarea, .modal-card .form-select{
+  width:100%; background:rgba(35,16,12,.05); color:var(--ink); border:0;
+  border-radius:10px; padding:12px var(--s3); font-family:var(--ui); font-size:15px;
+  box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.18);}
+.form-card .form-input::placeholder, .form-card .form-textarea::placeholder,
+.modal-card .form-input::placeholder, .modal-card .form-textarea::placeholder{color:var(--ink-dim);}
+.form-card .form-input:focus, .form-card .form-textarea:focus,
+.modal-card .form-input:focus, .modal-card .form-textarea:focus{
+  outline:none; box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.45);}
+.form-card .form-label, .modal-card .form-label{color:var(--ink); font-weight:700;}
+.form-card .btn-primary, .modal-card .btn-primary{
+  background:var(--amarillo); color:var(--ink); border:0; border-radius:var(--pill);
+  padding:14px; font-family:var(--ui); font-size:15px; font-weight:800;
+  box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.45);}
+.form-card .btn-ghost, .modal-card .btn-ghost{
+  background:rgba(35,16,12,.07); color:var(--ink); border:0; border-radius:var(--pill);
+  padding:11px 16px; font-family:var(--ui); font-size:13px; font-weight:800;
+  box-shadow:inset 0 0 0 1.5px rgba(35,16,12,.22);}
+
+/* Avisos y botones sueltos sobre el fondo oscuro. */
+.screen > .btn-primary, .screen > div > .btn-primary,
+#coleccionContent .btn-primary, #perfilContent .btn-primary{
+  background:var(--paper); color:var(--ink); border:0; border-radius:var(--pill);
+  padding:14px; font-family:var(--ui); font-size:15px; font-weight:800;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);}

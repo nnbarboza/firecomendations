@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=3">
+  <link rel="stylesheet" href="robflix.css?v=4">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1486,6 +1486,39 @@
 
     /* Las reglas viejas del nav se neutralizan: el nav nuevo manda. */
     .nav a.active { color: var(--rojo); }
+
+    /* Las clases viejas que ahora conviven con el diseño nuevo: manda robflix.css.
+       Como el <style> va después del <link>, hay que desactivarlas a mano. */
+    .chip.cat-filter-btn, .chips .chip {
+      background: var(--night-2); border: 1.5px solid var(--night-3); color: var(--tx-dim);
+      padding: 7px 14px; border-radius: var(--pill); font-size: 11.5px; font-weight: 800;
+    }
+    .chip.cat-filter-btn[aria-pressed="true"], .chips .chip[aria-pressed="true"] {
+      background: var(--rojo); border-color: var(--rojo); color: #fff;
+    }
+    .chip .emoji { display: none; }
+    /* Orden: discreto y oscuro, no un botón de papel en la cabecera. */
+    .sort-dropdown-btn {
+      background: var(--night-2); border: 1.5px solid var(--night-3); color: var(--tx-dim);
+      border-radius: var(--pill); padding: 7px 12px; font-size: 11px; font-weight: 800;
+    }
+    .sort-dropdown-menu { background: var(--paper); color: var(--ink); }
+    .sort-option { color: var(--ink); }
+    /* Avisos y botón de WhatsApp: viven sobre el fondo oscuro. */
+    .col-banner, .col-banner.info, .col-banner.warn, .col-banner.win {
+      border-radius: 12px; padding: 11px var(--s4); font-size: 13px; line-height: 1.45;
+      margin-bottom: var(--s4); background: var(--night-2); color: var(--tx-dim);
+      box-shadow: inset 0 0 0 1.5px rgba(243,231,210,.1);
+    }
+    .col-banner strong { color: var(--tx); font-weight: 800; }
+    .col-banner.warn, .col-banner.win { background: rgba(253,206,26,.14); color: var(--amarillo); }
+    .col-banner.warn strong, .col-banner.win strong { color: var(--amarillo); }
+    .wa-btn {
+      background: var(--night-2); color: var(--tx); font-family: var(--ui);
+      font-weight: 800; font-size: 13.5px; padding: 12px;
+      box-shadow: inset 0 0 0 1.5px rgba(243,231,210,.14);
+    }
+    .wa-btn svg { color: #25D366; }
     /* Hueco para el nav flotante */
     .screen { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
     #screen-home { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
@@ -1651,35 +1684,36 @@
     </section>
 
     <section class="screen" id="screen-colecciones">
-      <header class="screen-header">
-        <div class="title-block">
-          <h1>Colecciones</h1>
-          <p id="coleccionesSubtitle">Temas que propone el grupo</p>
+      <div class="cab-int">
+        <div style="flex:1;">
+          <h1>Listas</h1>
+          <div class="sub" id="coleccionesSubtitle">Temas que propone el grupo</div>
         </div>
-        <div class="header-actions" id="coleccionesHeaderActions"></div>
-      </header>
+        <div class="acc-cab" id="coleccionesHeaderActions"></div>
+      </div>
       <div id="coleccionesContent"></div>
     </section>
 
     <section class="screen" id="screen-coleccion">
-      <header class="screen-header">
-        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="title-block">
-          <h1 id="coleccionTitle">Colección</h1>
-          <p id="coleccionMeta"></p>
+      <div class="cab-int">
+        <button class="volver" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div style="flex:1;">
+          <h1><span id="coleccionTitle">Lista</span></h1>
+          <div class="sub" id="coleccionMeta"></div>
         </div>
-        <div class="header-actions" id="coleccionHeaderActions"></div>
-      </header>
+        <div class="acc-cab" id="coleccionHeaderActions"></div>
+      </div>
       <div id="coleccionContent"></div>
     </section>
 
     <section class="screen" id="screen-recomendar">
-      <header class="screen-header">
-        <div class="title-block">
+      <div class="cab-int">
+        <button class="volver" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div style="flex:1;">
           <h1>Recomendar</h1>
-          <p>Comparte algo que te haya gustado</p>
+          <div class="sub">Algo que te haya volado la cabeza</div>
         </div>
-      </header>
+      </div>
       <div class="form-card">
         <div id="colCtxBanner" style="display:none;"></div>
         <div class="form-group" id="catPickerGroup">
@@ -1779,12 +1813,12 @@
     </section>
 
     <section class="screen" id="screen-bromendators">
-      <header class="screen-header">
-        <div class="title-block">
-          <h1>Amigos</h1>
-          <p>Porque un amigo es una luz brillando en la oscuridad.</p>
+      <div class="cab-int">
+        <div style="flex:1;">
+          <h1>Socios</h1>
+          <div class="sub">Porque un amigo es una luz brillando en la oscuridad</div>
         </div>
-      </header>
+      </div>
       <div class="familia-hero">
         <picture>
           <source srcset="img/familia.avif" type="image/avif">
@@ -1800,59 +1834,58 @@
     </section>
 
     <section class="screen" id="screen-perfil">
-      <header class="screen-header">
-        <div class="title-block">
-          <h1>Mi perfil</h1>
-          <p id="perfilSubtitle">Tu actividad</p>
+      <div class="cab-int">
+        <div style="flex:1;">
+          <h1>Carnet de socio</h1>
+          <div class="sub" id="perfilSubtitle"></div>
         </div>
-        <div class="header-actions" id="perfilHeaderActions"></div>
-      </header>
+        <div class="acc-cab" id="perfilHeaderActions"></div>
+      </div>
       <div id="perfilContent"></div>
     </section>
 
     <section class="screen" id="screen-categoria">
-      <header class="screen-header">
-        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="title-block">
-          <h1 id="catTitle">Categoría</h1>
-          <p id="catSubtitle">Recomendaciones</p>
+      <div class="cab-int">
+        <button class="volver" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div style="flex:1;">
+          <h1><span id="catTitle">Categoría</span></h1>
+          <div class="sub" id="catSubtitle">Recomendaciones</div>
         </div>
-        <div class="header-actions" id="categoriaHeaderActions"></div>
-      </header>
+        <div class="acc-cab" id="categoriaHeaderActions"></div>
+      </div>
       <div class="rec-list" id="catList"></div>
     </section>
 
     <section class="screen" id="screen-novedades">
-      <header class="screen-header">
-        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="title-block">
-          <h1>Novedades</h1>
+      <div class="cab-int">
+        <div style="flex:1;">
+          <h1>BROmendations</h1>
+          <div class="sub" id="novedadesSubtitle"></div>
         </div>
-        <div class="header-actions" id="novedadesHeaderActions"></div>
-      </header>
+        <div class="acc-cab" id="novedadesHeaderActions"></div>
+      </div>
       <div class="rec-list" id="novedadesList"></div>
     </section>
 
     <section class="screen" id="screen-rec">
-      <header class="screen-header">
-        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="title-block">
-          <h1>Recomendación</h1>
-          <p id="recDetailMeta"></p>
+      <div class="cab-int">
+        <button class="volver" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div style="flex:1;">
+          <div class="sub" id="recDetailMeta"></div>
         </div>
-      </header>
+      </div>
       <div id="recDetailContent"></div>
     </section>
 
     <section class="screen" id="screen-bromendator">
-      <header class="screen-header">
-        <button class="back-btn" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="title-block">
-          <h1 id="bromendatorName">...</h1>
-          <p id="bromendatorMeta">...</p>
+      <div class="cab-int">
+        <button class="volver" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div style="flex:1;">
+          <h1><span id="bromendatorName">…</span></h1>
+          <div class="sub" id="bromendatorMeta"></div>
         </div>
-        <div class="header-actions" id="bromendatorHeaderActions"></div>
-      </header>
+        <div class="acc-cab" id="bromendatorHeaderActions"></div>
+      </div>
       <div id="bromendatorContent"></div>
     </section>
 
@@ -1871,7 +1904,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '0.10.0';
+    const APP_VERSION = '1.0.0';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -2422,8 +2455,17 @@
       document.getElementById('busyOverlay').classList.remove('show');
       document.body.style.overflow = '';
     }
-    function emptyStateHTML(emoji, title, msg) {
-      return `<div class="empty-state"><div class="emoji">${emoji}</div><h3>${title}</h3><p>${msg}</p></div>`;
+    function emptyStateHTML(icono, title, msg) {
+      // icono: nombre de un png de img/iconos (o un emoji de los viejos, que se
+      // mapea al icono que le toca).
+      const mapa = { '🎬': 'vacio-cinta', '📺': 'vacio-cinta', '🗂️': 'listas', '✨': 'estrella-vacia',
+                     '❓': 'error', '🤔': 'error', '🙏': 'pedir', '📖': 'carnet',
+                     '🍿': 'pelicula', '🎧': 'musica', '🍴': 'rincon' };
+      const img = mapa[icono] || icono;
+      return `<div class="vacio">
+        <img src="img/iconos/${img}.png" alt="" onerror="this.style.display='none'">
+        <p><b style="display:block; color:var(--tx); font-size:16px; margin-bottom:5px;">${title}</b>${msg}</p>
+      </div>`;
     }
 
     /* ========== BIENVENIDA (landing de invitación) ========== */
@@ -2931,27 +2973,33 @@
       const resolvedImg = resolveImageUrl(r.imagen_url, r);
       const useImg = isTrustedImgUrl(resolvedImg);
       const poster = useImg
-        ? `<img class="rec-poster" src="${escapeHTML(resolvedImg)}" alt="" data-fallback="${cat.emoji}">`
-        : `<div class="rec-poster-ph">${cat.emoji}</div>`;
+        ? `<img src="${escapeHTML(resolvedImg)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${cat.emoji}'}))">`
+        : `<span class="ph">${cat.emoji}</span>`;
       const forMe = isRecForUser(r, state.currentUser) && r.autor !== state.currentUser;
+      const nVotos = getRecValoraciones(r.id).length;
       return `
-        <a href="#/rec/${r.id}" class="rec-card">
-          ${poster}
-          <div class="rec-body">
-            <div style="display:flex; align-items:center; gap:var(--s-2); flex-wrap:wrap;">
-              ${forMe ? `<span class="for-you-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> Para ti</span>` : ''}
-              <span class="badge ${cat.color}">${cat.singular}</span>
-              ${isRobflix(r) ? robflixBadgeHTML() : ''}
-            </div>
-            <h3 class="rec-title">${escapeHTML(r.titulo)}</h3>
-            ${avg > 0 ? starRating(avg) : '<div style="font-size:11px; color:var(--ink-soft);">Sin valorar aún</div>'}
-            <div class="rec-author">
-              ${avatarHTML(r.autor)}
-              <span>Por ${author ? author.nombre : r.autor} · ${fmtDate(r.timestamp)}</span>
-            </div>
-          </div>
+        <a href="#/rec/${r.id}" class="reco-fila">
+          <span class="mini">${poster}</span>
+          <span class="cuerpo">
+            <span class="t">${escapeHTML(r.titulo)}</span>
+            <span class="d">
+              <span class="tag ${tagClase(r.categoria)}">${cat.singular}</span>
+              ${forMe ? '<span class="tag" style="background:var(--rojo); color:#fff;">Para vos</span>' : ''}
+              ${avatarHTML(r.autor, '', 18)}
+              ${escapeHTML(author ? author.nombre : r.autor)} ·
+              ${avg > 0
+                ? `<span style="color:var(--naranja);">${'★'.repeat(Math.round(avg))}</span> ${nVotos} voto${nVotos === 1 ? '' : 's'}`
+                : 'sin valorar'}
+              ${isRobflix(r) ? '<span class="tag" style="background:var(--night-3); color:var(--amarillo);">En Robflix</span>' : ''}
+            </span>
+          </span>
         </a>
       `;
+    }
+
+    /* Las etiquetas de categoría del diseño nuevo usan nombres propios. */
+    function tagClase(categoria) {
+      return { peliculas: 'pelicula', series: 'serie', musica: 'musica', restauracion: 'rincon' }[categoria] || 'pelicula';
     }
 
     /* ========== RENDER: CATEGORÍA ========== */
@@ -3024,25 +3072,42 @@
 
       if (semana.length === 0) {
         if (headerSlot) headerSlot.innerHTML = '';
-        list.innerHTML = emptyStateHTML('✨', 'Semana tranquila', 'Aqui aparece lo que recomiende el grupo en los ultimos 7 dias.');
+        const sub0 = document.getElementById('novedadesSubtitle');
+        if (sub0) sub0.textContent = 'Semana tranquila';
+        list.innerHTML = emptyStateHTML('✨', 'Semana tranquila',
+          'Acá aparece lo que recomiende el grupo en los últimos 7 días.')
+          + `<div class="cupon simple" style="margin-top:var(--s5);">
+               <a class="cupon-fila" href="#/recomendar">
+                 <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
+                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+               </a>
+             </div>`;
         return;
       }
 
       const forYouHTML = forMe.length ? `
-        <div class="for-you-section">
-          <div class="section-head" style="margin-bottom: var(--s-3);">
-            <h2><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> Para ti</h2>
-          </div>
-          <div class="rec-list">${forMe.map(recListItemHTML).join('')}</div>
-        </div>
+        <div class="seccion"><h2>Para vos</h2><span class="tri"></span></div>
+        ${forMe.map(recListItemHTML).join('')}
       ` : '';
 
       const generalHTML = allRecs.length ? `
-        ${forMe.length ? `<h2 style="font-family:var(--font-display); font-size:22px; margin: 0 0 var(--s-3);">Toda la semana</h2>` : ''}
-        <div class="rec-list">${allRecs.map(recListItemHTML).join('')}</div>
-      ` : `<p style="text-align:center; color:var(--ink-soft); padding: var(--s-5) var(--s-3); font-size:14px;">No hay recomendaciones en esta categoria esta semana.</p>`;
+        ${forMe.length ? '<div class="seccion"><h2>Toda la semana</h2><span class="tri"></span></div>' : ''}
+        ${allRecs.map(recListItemHTML).join('')}
+      ` : `<div class="vacio"><img src="img/iconos/estrella-vacia.png" alt="">
+             <p>No hay recomendaciones en esta categoría esta semana.</p></div>`;
 
-      list.innerHTML = categoryFilterHTML(filter, 'novedades') + forYouHTML + generalHTML;
+      const cupon = `
+        <div class="cupon simple" style="margin-top:var(--s5);">
+          <a class="cupon-fila" href="#/recomendar">
+            <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </a>
+        </div>`;
+
+      const sub = document.getElementById('novedadesSubtitle');
+      if (sub) sub.textContent = `${semana.length} de la última semana`;
+
+      list.innerHTML = categoryFilterHTML(filter, 'novedades') + forYouHTML + generalHTML + cupon;
 
       list.querySelectorAll('#novedades-filter .cat-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3226,11 +3291,9 @@
         { key: 'restauracion', label: 'Rincones', emoji: '🍴' },
       ];
       return `
-        <div class="cat-filter" id="${idPrefix}-filter">
+        <div class="chips" id="${idPrefix}-filter">
           ${cats.map(c => `
-            <button class="cat-filter-btn" data-cat="${c.key}" aria-pressed="${activeFilter === c.key}">
-              <span class="emoji">${c.emoji}</span> ${c.label}
-            </button>
+            <button class="chip cat-filter-btn" data-cat="${c.key}" aria-pressed="${activeFilter === c.key}">${c.label}</button>
           `).join('')}
         </div>
       `;
@@ -3242,10 +3305,7 @@
      */
     function interestChipHTML(active, idPrefix) {
       return `
-        <button class="interest-chip ${active ? 'active' : ''}" id="${idPrefix}-interest-chip" type="button" aria-pressed="${!!active}">
-          <svg viewBox="0 0 24 24" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          Me interesan
-        </button>
+        <button class="chip" id="${idPrefix}-interest-chip" type="button" aria-pressed="${!!active}">Me interesan</button>
       `;
     }
     
@@ -3276,10 +3336,7 @@
     }
     function robflixChipHTML(active, idPrefix) {
       return `
-        <button class="interest-chip ${active ? 'active' : ''}" id="${idPrefix}-robflix-chip" type="button" aria-pressed="${!!active}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
-          En Robflix
-        </button>
+        <button class="chip" id="${idPrefix}-robflix-chip" type="button" aria-pressed="${!!active}">En Robflix</button>
       `;
     }
 
@@ -4095,9 +4152,12 @@
         : `${todas.length} colección${todas.length === 1 ? '' : 'es'}`;
 
       const crearBtn = `
-        <button class="btn-primary" id="nuevaColeccionBtn" style="margin-bottom: var(--s-4);">
-          + Nueva colección
-        </button>
+        <div class="cupon simple" style="margin-top:var(--s5);">
+          <button class="cupon-fila" id="nuevaColeccionBtn">
+            <span class="t"><b>¿Se te ocurre un tema?</b><span>Abrí una lista y que cada uno meta la suya</span></span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
       `;
 
       if (!todas.length) {
@@ -4108,19 +4168,17 @@
       }
 
       const tabla = tablaPuntos().filter(p => p.puntos > 0);
+      // Quién gana va al final, como en la muestra: primero las listas vivas.
       const tablaHTML = tabla.length ? `
-        <div class="rec-card" style="padding: var(--s-4); margin-bottom: var(--s-4);">
-          <h3 style="font-family:var(--font-display); font-size:17px; margin:0 0 var(--s-2);">🏆 Colecciones ganadas</h3>
-          ${tabla.map((p, i) => {
+        <div class="seccion"><h2>Quién gana</h2><span class="tri"></span></div>
+        <div class="ticket">
+          ${tabla.map(p => {
             const u = getUserBy(p.username);
-            return `
-              <div class="puntos-row">
-                <span class="puntos-pos">${i + 1}</span>
-                ${avatarHTML(p.username)}
-                <span class="puntos-name">${escapeHTML(u ? u.nombre : p.username)}</span>
-                <span class="puntos-n">${p.puntos}</span>
-              </div>
-            `;
+            return `<div class="act">
+              ${avatarHTML(p.username)}
+              <span class="txt"><b>${escapeHTML(u ? u.nombre : p.username)}</b></span>
+              <span class="cuando">${p.puntos} lista${p.puntos === 1 ? '' : 's'}</span>
+            </div>`;
           }).join('')}
         </div>
       ` : '';
@@ -4129,14 +4187,10 @@
       // si no los números no cuadran con lo que se ve al cambiar de pestaña.
       const porCat = fCat === 'all' ? todas : todas.filter(c => c.categoria === fCat);
       const segHTML = `
-        <div class="estado-seg" id="col-estado-seg">
+        <div class="chips" id="col-estado-seg">
           ${ESTADOS_COL.map(e => {
             const n = porCat.filter(c => filtroEstadoCol(c, e.key)).length;
-            return `
-              <button type="button" data-estado="${e.key}" aria-pressed="${fEst === e.key}">
-                ${e.label}${n ? `<span class="n">${n}</span>` : ''}
-              </button>
-            `;
+            return `<button type="button" class="chip" data-estado="${e.key}" aria-pressed="${fEst === e.key}">${e.label}${n ? ` · ${n}` : ''}</button>`;
           }).join('')}
         </div>
       `;
@@ -4155,16 +4209,16 @@
         return tb - ta;
       });
 
-      const vacio = `<p style="text-align:center; color:var(--ink-soft); padding: var(--s-5) var(--s-3); font-size:14px;">
-        ${fEst === 'votar' ? 'No tenés ninguna votación pendiente. Bien ahí.'
+      const vacio = `<div class="vacio"><img src="img/iconos/listas.png" alt="">
+        <p>${fEst === 'votar' ? 'No tenés ninguna votación pendiente. Bien ahí.'
         : fEst === 'recomendar' ? 'Pusiste la tuya en todas. Crack.'
-        : 'No hay colecciones con estos filtros.'}
-      </p>`;
+        : 'No hay listas con estos filtros.'}</p></div>`;
 
-      content.innerHTML = crearBtn + tablaHTML
-        + categoryFilterHTML(fCat, 'colecciones')
+      content.innerHTML = categoryFilterHTML(fCat, 'colecciones')
         + segHTML
-        + (cols.length ? `<div class="col-list">${cols.map(coleccionCardHTML).join('')}</div>` : vacio);
+        + (cols.length ? cols.map(coleccionCardHTML).join('') : vacio)
+        + crearBtn
+        + tablaHTML;
 
       document.getElementById('nuevaColeccionBtn').addEventListener('click', abrirModalNuevaColeccion);
       content.querySelectorAll('#colecciones-filter .cat-filter-btn').forEach(btn => {
@@ -4204,19 +4258,22 @@
       const pct = est === 'votacion' ? Math.round((votos.length / Math.max(total, 1)) * 100)
                 : est === 'abierta' ? Math.round((items.length / COL_MIN_RECS) * 100) : 100;
 
+      const quienes = est === 'votacion'
+        ? votos.map(v => v.usuario)
+        : items.map(i => i.usuario);
+      const vistos = [...new Set(quienes)].slice(0, 5);
+
       return `
-        <a href="#/coleccion/${col.id}" class="col-card ${cat.color}">
-          <div class="col-card-top">
-            <span class="badge ${cat.color}">${cat.emoji} ${escapeHTML(cat.nombre)}</span>
-            <span class="col-state ${est}">${ETIQUETA_ESTADO[est]}</span>
-            ${meFalta ? `<span class="col-state tuya">Te toca</span>` : ''}
-          </div>
+        <a href="#/coleccion/${col.id}" class="lista-card">
+          <span class="estado ${est === 'votacion' ? 'votando' : est}">${ETIQUETA_ESTADO[est]}</span>
           <h3>${escapeHTML(col.titulo)}</h3>
-          <div class="col-card-meta">
-            ${avatarHTML(col.creador)}
-            <span>Por ${escapeHTML(creador ? creador.nombre : col.creador)} · ${linea}</span>
+          <div class="d">
+            <span class="tag ${tagClase(col.categoria)}">${escapeHTML(cat.nombre)}</span>
+            Por ${escapeHTML(creador ? creador.nombre : col.creador)} · ${linea}
+            ${meFalta ? ' · <b style="color:var(--amarillo);">te toca</b>' : ''}
           </div>
-          <div class="col-progress"><span style="width:${Math.min(pct, 100)}%"></span></div>
+          ${est === 'cerrada' ? '' : `<div class="barra"><i style="width:${Math.min(pct, 100)}%"></i></div>`}
+          ${vistos.length ? `<div class="caras">${vistos.map(u => avatarHTML(u)).join('')}</div>` : ''}
         </a>
       `;
     }
@@ -4552,19 +4609,22 @@
         const v = String(u[f.campo] || '').trim();
         if (!v && !editable) return '';
         return `
-          <div class="fav-item ${f.wide ? 'wide' : ''}">
-            <div class="fav-label">${f.emoji} ${escapeHTML(f.label)}</div>
-            <div class="fav-value ${v ? '' : 'empty'} ${f.campo === 'fav_frase' && v ? 'fav-quote' : ''}">${v ? escapeHTML(f.campo === 'fav_frase' ? '“' + v + '”' : v) : '—'}</div>
+          <div class="fav${f.wide ? ' ancho' : ''}">
+            <div class="et">${f.emoji} ${escapeHTML(f.label)}</div>
+            <div class="vl${f.campo === 'fav_frase' ? ' frase' : ''}">${v
+              ? escapeHTML(f.campo === 'fav_frase' ? '«' + v + '»' : v)
+              : '<span style="color:var(--ink-dim);">—</span>'}</div>
           </div>
         `;
       }).join('');
       return `
-        <div class="rec-card" style="padding: var(--s-4); margin-bottom: var(--s-3);">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s-2); margin-bottom: var(--s-3);">
-            <h3 style="font-family:var(--font-display); font-size:17px; margin:0;">Mis cosas</h3>
-            ${editable ? `<button class="btn-ghost" id="editFavsBtn" style="font-size:12px; padding:6px 12px;">✏️ Editar</button>` : ''}
+        <div class="perfil" style="border-top:0; background:var(--paper); color:var(--ink);
+                    border-radius:var(--r); margin-bottom:var(--s3); box-shadow:0 6px 16px rgba(0,0,0,.4);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s2);">
+            <div class="tit" style="margin:0;">Perfil artístico</div>
+            ${editable ? `<button class="mas1" id="editFavsBtn" style="background:rgba(35,16,12,.08); color:var(--ink-soft);">Editar</button>` : ''}
           </div>
-          ${algo || editable ? `<div class="fav-grid">${items}</div>` : ''}
+          ${algo || editable ? `<div class="favs" style="margin-top:var(--s3);">${items}</div>` : ''}
         </div>
       `;
     }
@@ -4647,23 +4707,16 @@
       const interesRecs = sortRecs(interesFiltered, sortInt);
       
       // Subtítulo siempre con los contadores totales
-      document.getElementById('perfilSubtitle').textContent =
-        `${myRecsBase.length} recomendacion${myRecsBase.length === 1 ? '' : 'es'} · ${touchedBase.length} valoracion${touchedBase.length === 1 ? '' : 'es'}`;
+      document.getElementById('perfilSubtitle').textContent = `Socio · ${u.nombre}`;
       
       const isUserAdmin = String(u.admin).toUpperCase() === 'TRUE';
       
       // === Render según tab activo ===
       const tabsHTML = `
-        <div class="profile-tabs" role="tablist">
-          <button class="profile-tab" data-tab="recomendaciones" aria-selected="${tab === 'recomendaciones'}" role="tab">
-            Mis recs <span class="profile-tab-count">${myRecsBase.length}</span>
-          </button>
-          <button class="profile-tab" data-tab="valoraciones" aria-selected="${tab === 'valoraciones'}" role="tab">
-            Valoré <span class="profile-tab-count">${touchedBase.length}</span>
-          </button>
-          <button class="profile-tab" data-tab="interesan" aria-selected="${tab === 'interesan'}" role="tab">
-            Me interesan <span class="profile-tab-count">${interesBase.length}</span>
-          </button>
+        <div class="chips" role="tablist">
+          <button class="chip profile-tab" data-tab="recomendaciones" aria-pressed="${tab === 'recomendaciones'}" role="tab">Mis recos · ${myRecsBase.length}</button>
+          <button class="chip profile-tab" data-tab="valoraciones" aria-pressed="${tab === 'valoraciones'}" role="tab">Voté · ${touchedBase.length}</button>
+          <button class="chip profile-tab" data-tab="interesan" aria-pressed="${tab === 'interesan'}" role="tab">Me interesan · ${interesBase.length}</button>
         </div>
       `;
       
@@ -4678,7 +4731,7 @@
               ${sortDropdownHTML(sortRec, 'perfil')}
             </div>
             ${myRecs.length
-              ? `<div class="rec-list">${myRecs.map(recListItemHTML).join('')}</div>`
+              ? myRecs.map(recListItemHTML).join('')
               : `<p style="text-align:center; color:var(--ink-soft); padding: var(--s-5) var(--s-3); font-size:14px;">No hay recomendaciones en esta categoría.</p>`}
           `;
         }
@@ -4692,7 +4745,7 @@
               ${sortDropdownHTML(sortVal, 'val')}
             </div>
             ${touchedRecs.length
-              ? `<div class="rec-list">${touchedRecs.map(recListItemHTML).join('')}</div>`
+              ? touchedRecs.map(recListItemHTML).join('')
               : `<p style="text-align:center; color:var(--ink-soft); padding: var(--s-5) var(--s-3); font-size:14px;">No hay nada en esta categoría aún.</p>`}
           `;
         }
@@ -4707,34 +4760,78 @@
               ${sortDropdownHTML(sortInt, 'int')}
             </div>
             ${interesRecs.length
-              ? `<div class="rec-list">${interesRecs.map(recListItemHTML).join('')}</div>`
+              ? interesRecs.map(recListItemHTML).join('')
               : `<p style="text-align:center; color:var(--ink-soft); padding: var(--s-5) var(--s-3); font-size:14px;">No hay nada en esta categoría aún.</p>`}
           `;
         }
       }
       
       const content = document.getElementById('perfilContent');
-      content.innerHTML = `
-        <div class="rec-card" style="flex-direction:row; align-items:center; gap: var(--s-4); padding: var(--s-4); margin-bottom: var(--s-3);">
-          ${avatarHTML(u.username, 'lg', 64)}
-          <div style="flex:1;">
-            <h3 style="font-family:var(--font-display); margin:0 0 4px; font-size:20px;">${u.nombre}</h3>
-            <p style="margin:0; color:var(--ink-soft); font-size:13px;">@${u.username}${isUserAdmin ? ' · admin ⭐' : ''}</p>
-          </div>
-        </div>
-        
-        ${favoritosHTML(u, true)}
 
-        <div style="margin-bottom: var(--s-4); display:flex; gap: var(--s-2); flex-wrap: wrap; justify-content:center;">
-          <button class="btn-ghost" onclick="logout()" style="font-size:13px;">🔄 Cambiar de usuario</button>
-          <button class="btn-ghost" onclick="forceAppReset()" style="font-size:13px;">♻️ Forzar actualización</button>
-          ${isUserAdmin ? `<button class="btn-ghost" onclick="downloadBackup()" style="font-size:13px;">💾 Backup JSON</button>` : ''}
+      const nSocio = (state.data.usuarios || []).findIndex(x => x.username === u.username) + 1;
+      const listasGanadas = (tablaPuntos().find(p => p.username === u.username) || {}).puntos || 0;
+      const alta = u.alta ? String(u.alta).slice(0, 4) : '';
+      const avatarFile = u.avatar && String(u.avatar).trim();
+
+      content.innerHTML = `
+        <div class="carnet">
+          <div class="tira"><i></i><i></i><i></i></div>
+          <div class="club">Robflix · Club de vídeo</div>
+          <div class="dentro">
+            <div class="fila">
+              <span class="foto" style="background:${escapeHTML(u.color || 'var(--rojo)')}">${avatarFile
+                ? `<img src="img/avatars/${escapeHTML(avatarFile)}" alt="" onerror="this.remove()">`
+                : escapeHTML(getInitials(u.nombre))}</span>
+              <div class="campos">
+                <div class="campo"><div class="et">Socio</div><div class="vl">${escapeHTML(u.nombre)}</div></div>
+                <div class="campo"><div class="et">Nº de carnet</div>
+                  <div class="vl chico">${String(nSocio).padStart(3, '0')}${alta ? ' · ALTA ' + alta : ''}${isUserAdmin ? ' · ADMIN' : ''}</div></div>
+              </div>
+            </div>
+            <div class="cifras">
+              <div class="cifra"><b>${touchedBase.length}</b><span>Vistas</span></div>
+              <div class="cifra"><b>${myRecsBase.length}</b><span>Recos</span></div>
+              <div class="cifra"><b>${listasGanadas}</b><span>Listas</span></div>
+            </div>
+          </div>
+          <div class="perfil">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s2);">
+              <div class="tit" style="margin:0;">Perfil artístico</div>
+              <button class="mas1" id="editFavsBtn" style="background:rgba(35,16,12,.08); color:var(--ink-soft);">Editar</button>
+            </div>
+            <div class="favs" style="margin-top:var(--s3);">
+              ${FAVORITOS.map(f => {
+                const v = String(u[f.campo] || '').trim();
+                return `<div class="fav${f.wide ? ' ancho' : ''}">
+                  <div class="et">${f.emoji} ${escapeHTML(f.label)}</div>
+                  <div class="vl${f.campo === 'fav_frase' ? ' frase' : ''}">${v
+                    ? escapeHTML(f.campo === 'fav_frase' ? '«' + v + '»' : v)
+                    : '<span style="color:var(--ink-dim);">—</span>'}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="banda"></div>
         </div>
-        
+
+        <div class="seccion"><h2>Mi actividad</h2><span class="tri"></span></div>
         ${tabsHTML}
         <div class="profile-tab-body">
           ${tabBody}
         </div>
+
+        <footer class="pie">
+          <button class="btn-refrescar" onclick="forceAppReset()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 0 0 6.3 6.3L3.5 9"/><path d="M3.5 3.5V9H9"/><path d="M4 12.5a8 8 0 0 0 13.7 5.2l2.8-2.7"/><path d="M20.5 20.5V15H15"/></svg>
+            Forzar actualización
+          </button>
+          <div style="margin-top:var(--s2); display:flex; gap:var(--s3); justify-content:center; flex-wrap:wrap;">
+            <button class="btn-refrescar" onclick="logout()">Cambiar de socio</button>
+            <a class="btn-refrescar" href="#/invitacion">Cómo instalarla</a>
+            ${isUserAdmin ? `<button class="btn-refrescar" onclick="downloadBackup()">Backup JSON</button>` : ''}
+          </div>
+          <p class="legal">v${APP_VERSION}<br>© 2026 Robflix · Todos los derechos reservados</p>
+        </footer>
       `;
       
       // Limpiar header slot (no se usa en perfil)
@@ -5284,8 +5381,8 @@
       const resolvedImg = resolveImageUrl(r.imagen_url, r);
       const useImg = isTrustedImgUrl(resolvedImg);
       const poster = useImg
-        ? `<img class="detail-poster" src="${escapeHTML(resolvedImg)}" alt="" data-fallback="${cat.emoji}" data-fallback-class="detail-poster-ph">`
-        : `<div class="detail-poster-ph">${cat.emoji}</div>`;
+        ? `<img src="${escapeHTML(resolvedImg)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'${cat.emoji}'}))">`
+        : `<div class="ph">${cat.emoji}</div>`;
 
       // Trailer YouTube: para películas, series, música (todas las subcategorías)
       const aplicaTrailer = ['peliculas', 'series', 'musica'].includes(r.categoria);
@@ -5312,29 +5409,40 @@
       // Enlace principal solo si es de dominio confiable
       const showLink = isTrustedLinkUrl(r.enlace_principal);
 
+      const interesado = isInteresada(r.id, state.currentUser);
       document.getElementById('recDetailContent').innerHTML = `
-        <div class="detail-hero">
-          ${poster}
-          ${!isMine ? `
-            <button class="interesa-fab ${isInteresada(r.id, state.currentUser) ? 'active' : ''}" type="button" id="interesa-fab" aria-label="${isInteresada(r.id, state.currentUser) ? 'Ya no me interesa' : 'Me interesa'}" aria-pressed="${isInteresada(r.id, state.currentUser)}">
-              <svg viewBox="0 0 24 24" fill="${isInteresada(r.id, state.currentUser) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-              <span class="interesa-fab-label">${isInteresada(r.id, state.currentUser) ? 'Ya no me interesa' : 'Me interesa'}</span>
-            </button>
-          ` : ''}
-          <div class="detail-info">
-            <h2 class="detail-title">${escapeHTML(r.titulo)}</h2>
-            <span style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="badge ${cat.color}">${cat.singular}${r.subcategoria ? ' · ' + r.subcategoria : ''}</span>
-              ${isRobflix(r) ? robflixBadgeHTML() : ''}
-            </span>
-            ${avg > 0
-              ? `<div style="display:flex; align-items:center; gap:var(--s-2);">${starRating(avg, 16)} <span style="font-size:13px; color:var(--ink-soft);">(${valoraciones.length})</span></div>`
-              : `<div style="font-size:12px; color:var(--ink-soft);">Sin valoraciones aún</div>`}
-            <div class="detail-meta">
-              ${avatarHTML(r.autor)} Recomendada por ${author ? author.nombre : r.autor}
+        <div class="hoja">
+          <div class="cab">
+            <div class="cartel">${poster}</div>
+            <div style="flex:1; min-width:0;">
+              <h1>${escapeHTML(r.titulo)}</h1>
+              <div style="margin-top:9px;">
+                <span class="tag ${tagClase(r.categoria)}">${cat.singular}${r.subcategoria ? ' · ' + r.subcategoria : ''}</span>
+              </div>
+              <div style="display:flex; align-items:baseline; gap:6px; margin-top:11px;">
+                ${avg > 0
+                  ? `<span class="nota-grande">${avg.toFixed(1).replace('.', ',')}</span>
+                     <span style="font-size:11px; color:var(--ink-dim); font-weight:600;">del grupo · ${valoraciones.length} voto${valoraciones.length === 1 ? '' : 's'}</span>`
+                  : `<span style="font-size:12px; color:var(--ink-dim); font-weight:600;">Sin valoraciones aún</span>`}
+              </div>
+              ${isRobflix(r) ? '<span class="disp"><img src="img/iconos/inicio-r.png" alt="">Disponible en Robflix</span>' : ''}
             </div>
           </div>
-        </div>
+
+          <div style="display:flex; align-items:center; gap:var(--s2); margin-top:var(--s4);
+                      padding-top:var(--s3); border-top:1.5px solid rgba(35,16,12,.16);
+                      font-size:12.5px; color:var(--ink-soft);">
+            ${avatarHTML(r.autor)}
+            <span>La recomendó <b style="color:var(--ink);">${escapeHTML(author ? author.nombre : r.autor)}</b> · ${fmtDate(r.timestamp)}</span>
+          </div>
+
+          ${!isMine ? `
+            <div class="acciones">
+              <button class="bpill ${interesado ? 'si' : ''}" type="button" id="interesa-fab" aria-pressed="${interesado}">
+                ${interesado ? 'Ya no me interesa' : 'Quiero verla'}
+              </button>
+            </div>
+          ` : ''}
 
         ${r.categoria === 'peliculas' ? `
           <div class="detail-section" style="padding-top:var(--s-3); padding-bottom:var(--s-3);">
@@ -5359,7 +5467,7 @@
         ${r.comentario_autor ? `
           <div class="detail-section">
             <h3>El comentario de ${author ? author.nombre : r.autor}</h3>
-            <p>"${escapeHTML(r.comentario_autor)}"</p>
+            <p class="cita">«${escapeHTML(r.comentario_autor)}»</p>
           </div>
         ` : ''}
 
@@ -5378,8 +5486,8 @@
           ${trailerSection}
           ${spotifyEmbed}
         ` : (r.estado_enriquecimiento === 'parcial' ? `
-          <div class="detail-section" style="background:#FFF8E1; border:1.5px dashed #FFC857;">
-            <h3 style="color:#8B6500;">🤔 La IA no encontró información</h3>
+          <div class="detail-section aviso-ia">
+            <h3>🤔 La IA no encontró información</h3>
             <p>No hemos podido enriquecer automáticamente esta recomendación. Puedes regenerar añadiendo más detalles (autor, año, plataforma...).</p>
             ${(isMine || isAdmin()) ? `<div style="text-align:center; margin-top:var(--s-3);"><button class="btn-primary" id="reEnrichBtn" style="max-width:280px;">🔄 Regenerar con detalles</button></div>` : ''}
           </div>
@@ -5393,8 +5501,8 @@
             <p style="text-align:center;">⏳ Enriqueciendo con IA y buscando en internet... <span id="autoRefreshHint" style="font-size:12px; color:var(--ink-soft); display:block; margin-top:8px;">Puede tardar 5-15 segundos. Refrescando automáticamente...</span></p>
           </div>
         ` : `
-          <div class="detail-section" style="background:#FFF8E1; border:1.5px dashed #FFC857;">
-            <h3 style="color:#8B6500;">Info no encontrada :(</h3>
+          <div class="detail-section aviso-ia">
+            <h3>Info no encontrada :(</h3>
             <p>La IA no logró encontrar información sobre esta obra. Probá editarla con más detalles (autor, año, artista...) o regenerar.</p>
             ${(isMine || isAdmin()) ? `<div style="text-align:center; margin-top:var(--s-3);"><button class="btn-primary" id="reEnrichBtn" style="max-width:280px;">🔄 Regenerar info</button></div>` : ''}
           </div>
@@ -5431,7 +5539,7 @@
             </div>
           </div>
         ` : isAdmin() ? `
-          <div class="detail-section" style="background: #FFF8E1; border: 1px dashed #FFC857;">
+          <div class="detail-section aviso-ia">
             <p style="font-size:13px; text-align:center; color: #8B6500;">⭐ Acciones de administrador</p>
             <div style="display:flex; gap:var(--s-2); margin-top:var(--s-3); justify-content:center;">
               <button class="btn-ghost" id="editRec">✏️ Editar</button>
@@ -5460,22 +5568,24 @@
 
         ${valoraciones.length ? `
           <div class="detail-section">
-            <h3>Valoraciones de los amigos</h3>
+            <h3>Lo que dice el grupo</h3>
             ${valoraciones.map(v => {
               const usr = getUserBy(v.usuario);
               return `
-                <div style="padding: var(--s-3) 0; border-bottom: 1px solid var(--gray-100);">
-                  <div style="display:flex; align-items:center; gap:var(--s-2); margin-bottom:4px;">
-                    ${avatarHTML(v.usuario)}
-                    <strong style="font-size:14px;">${usr ? usr.nombre : v.usuario}</strong>
-                    ${starRating(parseFloat(v.estrellas), 12)}
+                <div class="opinion">
+                  ${avatarHTML(v.usuario)}
+                  <div style="flex:1; min-width:0;">
+                    <div class="quien">${escapeHTML(usr ? usr.nombre : v.usuario)}
+                      <span style="color:var(--naranja);">${'★'.repeat(Math.round(parseFloat(v.estrellas || 0)))}${'☆'.repeat(5 - Math.round(parseFloat(v.estrellas || 0)))}</span>
+                    </div>
+                    ${v.comentario ? `<p>${escapeHTML(v.comentario)}</p>` : ''}
                   </div>
-                  ${v.comentario ? `<p style="margin: 0; font-size:13px; color:var(--ink-soft); padding-left: 32px;">"${escapeHTML(v.comentario)}"</p>` : ''}
                 </div>
               `;
             }).join('')}
           </div>
         ` : ''}
+        </div>
       `;
 
       setupRecDetailEvents(r);
