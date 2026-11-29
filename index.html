@@ -1301,20 +1301,22 @@
     .toast.error { background: var(--c-danger); }
     .toast.success { background: var(--c-action); }
 
-    /* Toast de actualización (Service Worker) */
+    /* Aviso de versión nueva (Service Worker). Va abajo, justo encima del nav:
+       arriba se metía debajo del notch y había que estirar el pulgar. */
     .update-toast {
       position: fixed;
-      top: 16px;
+      bottom: calc(96px + env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%) translateY(-100px);
-      background: var(--ink);
-      color: white;
-      padding: 10px 8px 10px 16px;
-      border-radius: var(--radius-pill);
-      font-size: 14px;
-      font-weight: 500;
+      transform: translateX(-50%) translateY(140px);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 9px 9px 9px 16px;
+      border-radius: var(--pill);
+      font-family: var(--ui);
+      font-size: 13.5px;
+      font-weight: 700;
       z-index: 300;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      box-shadow: 0 10px 26px rgba(0,0,0,.55);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -1328,17 +1330,34 @@
     }
     .update-toast-text { white-space: nowrap; }
     .update-toast-btn {
-      background: var(--c-action);
-      color: white;
+      background: var(--ink);
+      color: var(--amarillo);
       border: none;
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 13px;
-      font-weight: 700;
+      padding: 7px 15px;
+      border-radius: var(--pill);
+      font-family: var(--ui);
+      font-size: 12.5px;
+      font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .update-toast-btn:hover { background: var(--c-action-hover, var(--c-action)); filter: brightness(1.1); }
+
+    /* El toast normal, también por encima del nav */
+    .toast {
+      bottom: calc(96px + env(safe-area-inset-bottom));
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--ui);
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0,0,0,.55);
+    }
+    .toast.error { background: var(--rojo); color: #fff; }
+    .toast.success { background: var(--amarillo); color: var(--ink); }
+    /* Si el aviso de versión está puesto, el toast normal se sube para no
+       quedar escondido detrás. */
+    body:has(.update-toast.show) .toast {
+      bottom: calc(158px + env(safe-area-inset-bottom));
+    }
 
     .loading-bar {
       position: fixed; top: 0; left: 0; right: 0;
@@ -1894,7 +1913,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '1.2.1';
+    const APP_VERSION = '1.2.2';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
