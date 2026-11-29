@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=4">
+  <link rel="stylesheet" href="robflix.css?v=5">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1566,27 +1566,30 @@
     <div class="dentro">
       <header class="cabecera"><img src="img/logo-robflix.png?v=14" alt="Robflix"></header>
 
-      <span class="bv-sello">Te invitaron al videoclub</span>
-      <h1 class="bv-titulo">El Plex de Rob, en el bolsillo</h1>
-      <p class="bv-bajada">Robflix es el catálogo del servidor de Rob más lo que el grupo
-        recomienda, puntúa y pide. Sin cuentas ni contraseñas: elegís tu nombre y listo.</p>
+      <p class="bv-sobre">Te invitaron al videoclub</p>
+      <h1 class="bv-titulo">Robflix y BROmendations, en una sola app</h1>
+      <p class="bv-bajada">La plataforma y las recomendaciones del grupo, juntas por fin.
+        Sin cuentas ni contraseñas: elegís tu nombre y listo.</p>
 
       <ul class="bv-puntos">
         <li><span class="ic"><img src="img/iconos/vhs.png" alt=""></span>
-          <span><b>Mirá qué hay</b><span>Todo lo que Rob tiene bajado, con portada y sinopsis</span></span></li>
-        <li><span class="ic"><img src="img/iconos/pedir.png" alt=""></span>
-          <span><b>Pedí lo que falte</b><span>Rob lo ve y te avisamos cuando esté</span></span></li>
+          <span><b>El catálogo entero de Robflix</b><span>Todas las pelis y series, con portada y sinopsis</span></span></li>
         <li><span class="ic"><img src="img/iconos/estrella-llena.png" alt=""></span>
-          <span><b>Puntuá y recomendá</b><span>Para que el resto sepa qué vale la pena</span></span></li>
+          <span><b>Valorá y comentá</b><span>Puntuá lo que viste y dejá tu comentario para el resto</span></span></li>
+        <li><span class="ic"><img src="img/iconos/rincon.png" alt=""></span>
+          <span><b>Y seguí recomendando</b><span>Pelis, series, música y lugares, como siempre</span></span></li>
       </ul>
 
-      <div class="cupon simple pasos" id="bvPasos">
-        <div class="cabeza">
-          <b id="bvPasosTitulo">Instalala en el móvil</b>
-          <span id="bvPasosSub">Tarda diez segundos y queda como una app más</span>
+      <div class="ticket pasos" id="bvPasos">
+        <div class="talon">
+          <span class="talon-t">Cómo instalarla</span>
+          <span class="sello" id="bvPasosSistema">iPhone</span>
         </div>
+        <div class="perfo"></div>
+        <p class="talon-sub" id="bvPasosSub">Tarda diez segundos y queda como una app más</p>
         <ol id="bvPasosLista"></ol>
         <button class="bv-instalar" id="bvInstalar" style="display:none;">Instalar Robflix</button>
+        <button class="cambiar-so" id="bvCambiarSO" type="button">¿Estás en Android?</button>
       </div>
 
       <button class="bv-entrar" id="bvEntrar">Entrar al videoclub ›</button>
@@ -1904,7 +1907,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '1.0.0';
+    const APP_VERSION = '1.0.1';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -2485,28 +2488,34 @@
 
     const PASOS_INSTALAR = {
       ios: {
-        titulo: 'Instalala en el iPhone',
+        sello: 'iPhone',
         sub: 'Tarda diez segundos y queda como una app más',
+        otro: 'android',
+        cambiar: '¿Estás en Android?',
         pasos: [
-          'Abrí este enlace en <b>Safari</b> (si estás en el navegador de WhatsApp, tocá los tres puntos y «Abrir en Safari»).',
+          'Abrí este enlace en <b>Safari</b> (si lo abriste desde WhatsApp, tocá los tres puntos y «Abrir en Safari»).',
           'Tocá el botón <b>Compartir</b>, el cuadradito con la flecha hacia arriba.',
           'Bajá y elegí <b>Añadir a pantalla de inicio</b>.',
           'Abrí Robflix desde el icono nuevo.',
         ],
       },
       android: {
-        titulo: 'Instalala en el móvil',
+        sello: 'Android',
         sub: 'Tarda diez segundos y queda como una app más',
+        otro: 'ios',
+        cambiar: '¿Estás en iPhone?',
         pasos: [
-          'Abrí este enlace en <b>Chrome</b>.',
+          'Abrí este enlace en <b>Chrome</b> (si lo abriste desde WhatsApp, tocá los tres puntos y «Abrir en Chrome»).',
           'Tocá el <b>menú ⋮</b> de arriba a la derecha.',
           'Elegí <b>Instalar aplicación</b> (o «Añadir a pantalla de inicio»).',
           'Abrí Robflix desde el icono nuevo.',
         ],
       },
       otro: {
-        titulo: 'Mejor desde el móvil',
+        sello: 'Ordenador',
         sub: 'Robflix está pensada para el teléfono',
+        otro: 'ios',
+        cambiar: 'Ver los pasos del móvil',
         pasos: [
           'Abrí este mismo enlace en el móvil.',
           'En iPhone: <b>Compartir</b> › <b>Añadir a pantalla de inicio</b>.',
@@ -2524,12 +2533,20 @@
       if (btn) btn.style.display = 'block';
     });
 
-    function showBienvenida() {
-      const info = PASOS_INSTALAR[plataforma()];
-      document.getElementById('bvPasosTitulo').textContent = info.titulo;
+    function pintarPasos(so) {
+      const info = PASOS_INSTALAR[so] || PASOS_INSTALAR.otro;
+      document.getElementById('bvPasosSistema').textContent = info.sello;
       document.getElementById('bvPasosSub').textContent = info.sub;
       document.getElementById('bvPasosLista').innerHTML =
         info.pasos.map(p => `<li>${p}</li>`).join('');
+      // Por si la detección falla (tablet, navegador raro), que puedan cambiar.
+      const btn = document.getElementById('bvCambiarSO');
+      btn.textContent = info.cambiar;
+      btn.onclick = () => pintarPasos(info.otro);
+    }
+
+    function showBienvenida() {
+      pintarPasos(plataforma());
 
       const btnInst = document.getElementById('bvInstalar');
       btnInst.style.display = promptInstalar ? 'block' : 'none';

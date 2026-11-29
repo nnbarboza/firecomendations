@@ -487,11 +487,10 @@ a{color:inherit; text-decoration:none;}
 .bienvenida .dentro{max-width:460px; margin:0 auto;
   padding:calc(env(safe-area-inset-top) + var(--s5)) var(--s4)
           calc(env(safe-area-inset-bottom) + var(--s5));}
-.bv-sello{display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:.2em;
-  text-transform:uppercase; color:var(--ink); background:var(--amarillo);
-  border-radius:var(--pill); padding:5px 13px; transform:rotate(-1.5deg);}
-.bv-titulo{font-family:var(--head); font-style:italic; font-weight:900; font-size:28px;
-  line-height:1.1; margin:var(--s4) 0 var(--s3); color:var(--tx);}
+.bv-sobre{font-size:10px; font-weight:800; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--amarillo); margin:0 0 var(--s2);}
+.bv-titulo{font-family:var(--head); font-style:italic; font-weight:900; font-size:27px;
+  line-height:1.12; margin:0 0 var(--s3); color:var(--tx);}
 .bv-bajada{font-size:14.5px; line-height:1.6; color:var(--tx-dim); margin:0;}
 .bv-puntos{list-style:none; margin:var(--s5) 0 0; padding:0;}
 .bv-puntos li{display:flex; gap:var(--s3); align-items:flex-start; padding:11px 0;
@@ -502,14 +501,18 @@ a{color:inherit; text-decoration:none;}
 .bv-puntos .ic{width:26px; height:26px; flex:0 0 auto; display:grid; place-items:center;}
 .bv-puntos .ic img{width:100%; height:100%; object-fit:contain;}
 
-/* Los pasos de instalación van en un cupón: mismo lenguaje que el resto. */
+/* Los pasos de instalación van en un ticket de entrada: papel, talón y troquel. */
 .pasos{margin-top:var(--s5);}
-.pasos .cabeza{position:relative; z-index:1; padding:var(--s4) var(--s4) 0;}
-.pasos .cabeza b{display:block; font-family:var(--head); font-style:italic;
-  font-weight:800; font-size:18px; color:var(--ink);}
-.pasos .cabeza span{display:block; font-size:12px; color:rgba(35,16,12,.68); margin-top:2px;}
-.pasos ol{position:relative; z-index:1; margin:var(--s3) 0 0; padding:0 var(--s4) var(--s4) var(--s4);
-  list-style:none; counter-reset:paso;}
+.pasos .talon{display:flex; align-items:center; justify-content:space-between; gap:var(--s3);}
+.pasos .talon-t{font-family:var(--head); font-style:italic; font-weight:800;
+  font-size:19px; color:var(--ink);}
+.pasos .sello{font-size:9.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink); border:1.5px solid rgba(35,16,12,.5); border-radius:4px;
+  padding:4px 9px; white-space:nowrap;}
+.pasos .perfo{height:0; margin:var(--s3) calc(var(--s4)*-1) 0;
+  border-top:2px dashed rgba(35,16,12,.28);}
+.pasos .talon-sub{font-size:12px; color:rgba(35,16,12,.68); margin:var(--s3) 0 0;}
+.pasos ol{margin:var(--s2) 0 0; padding:0; list-style:none; counter-reset:paso;}
 .pasos li{counter-increment:paso; position:relative; padding:7px 0 7px 32px;
   font-size:13.5px; line-height:1.45; color:var(--ink);}
 .pasos li::before{content:counter(paso); position:absolute; left:0; top:8px;
@@ -517,10 +520,13 @@ a{color:inherit; text-decoration:none;}
   font-family:var(--ui); font-size:11px; font-weight:800;
   display:grid; place-items:center;}
 .pasos li b{font-weight:800;}
-.bv-instalar{position:relative; z-index:1; display:block; width:calc(100% - var(--s4)*2);
-  margin:0 var(--s4) var(--s4); border:0; border-radius:var(--pill); padding:12px;
-  background:var(--ink); color:var(--amarillo); font-family:var(--ui);
-  font-size:13.5px; font-weight:800;}
+.bv-instalar{display:block; width:100%; margin-top:var(--s3); border:0;
+  border-radius:var(--pill); padding:12px; background:var(--ink); color:var(--amarillo);
+  font-family:var(--ui); font-size:13.5px; font-weight:800;}
+.cambiar-so{display:block; width:100%; margin-top:var(--s3); padding-top:var(--s3);
+  border:0; border-top:2px dashed rgba(35,16,12,.28); background:none;
+  font-family:var(--ui); font-size:11.5px; font-weight:800; letter-spacing:.04em;
+  color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px;}
 .bv-entrar{display:block; width:100%; margin-top:var(--s5); border:0;
   border-radius:var(--pill); padding:15px; background:var(--paper); color:var(--ink);
   font-family:var(--ui); font-size:15px; font-weight:800;
