@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#140F0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Muestra">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <title>Robflix — cabecera nueva</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,10 +24,10 @@
    a la misma distancia del logo, le toque el hueco de barra de estado que le
    toque, y la curva se va por arriba en vez de cortarse a media altura. */
 .cab2{position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:9px;
-  padding:calc(var(--sat) + 26px) var(--s4) 22px;
+  padding:calc(var(--sat) + 12px) var(--s4) 18px;
   background:var(--night) url('img/cab-lineas.webp') no-repeat center bottom / 100% auto;}
 .cab2 > *{position:relative; z-index:1;}
-.cab2 .marca{height:46px; width:auto; margin-right:auto; display:block;
+.cab2 .marca{height:52px; width:auto; margin-right:auto; display:block;
   filter:drop-shadow(0 3px 10px rgba(0,0,0,.7));}
 /* Los botones se oscurecen porque pasan por encima de las líneas. */
 .cab2 .acc{position:relative; width:38px; height:38px; flex:0 0 auto; border:0; border-radius:50%;
