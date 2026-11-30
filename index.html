@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=10">
+  <link rel="stylesheet" href="robflix.css?v=11">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1507,7 +1507,6 @@
     #screen-home .fichas { margin-left: 0; margin-right: 0; }
 
     /* Las reglas viejas del nav se neutralizan: el nav nuevo manda. */
-    .nav a.active { color: var(--rojo); }
 
     /* Las clases viejas que ahora conviven con el diseño nuevo: manda robflix.css.
        Como el <style> va después del <link>, hay que desactivarlas a mano. */
@@ -1949,18 +1948,17 @@
 
   <nav class="nav">
     <div class="filas">
-      <a href="#/" class="nav-item" data-screen="home"><span class="ic-nav"><img src="img/iconos/inicio-r.png" alt=""></span>Inicio<span class="nd" id="navDot" style="display:none;"></span></a>
-      <a href="#/robflix" class="nav-item" data-screen="robflix"><span class="ic-nav"><img src="img/iconos/vhs.png" alt=""></span>Robflix</a>
-      <a href="#/novedades" class="nav-item" data-screen="novedades"><span class="ic-nav"><img src="img/iconos/estrella-llena.png" alt=""></span>Recos</a>
-      <a href="#/colecciones" class="nav-item" data-screen="colecciones"><span class="ic-nav"><img src="img/iconos/listas.png" alt=""></span>Listas</a>
-      <a href="#/perfil" class="nav-item" data-screen="perfil"><span class="ic-nav"><img src="img/iconos/carnet.png" alt=""></span>Carnet</a>
+      <a href="#/" class="nav-item" data-screen="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 10.6 12 3.4l8.4 7.2"/><path d="M5.6 9.1V20h12.8V9.1"/><path d="M5.6 20h12.8"/></svg><span>Inicio</span><span class="nd" id="navDot" style="display:none;"></span></a>
+      <a href="#/robflix" class="nav-item" data-screen="robflix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.4" y="5.6" width="19.2" height="12.8" rx="2.4"/><circle cx="8" cy="12" r="2.1"/><circle cx="16" cy="12" r="2.1"/><path d="M8 9.9h8"/></svg><span>Robflix</span></a>
+      <a href="#/novedades" class="nav-item" data-screen="novedades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.63 5.69 6.17.72-4.58 4.2 1.24 6.09L12 17.3l-5.46 3-.1-6.09L1.86 10l6.17-.72z"/></svg><span>Recos</span></a>
+      <a href="#/colecciones" class="nav-item" data-screen="colecciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.6" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="15.4" width="18" height="4" rx="2"/></svg><span>Listas</span></a>
+      <a href="#/perfil" class="nav-item" data-screen="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.4" y="4.8" width="19.2" height="14.4" rx="2.4"/><circle cx="8.4" cy="11" r="2.1"/><path d="M5.3 16.2c.5-1.6 1.7-2.4 3.1-2.4s2.6.8 3.1 2.4"/><path d="M14.6 10h4.2M14.6 13.4h4.2"/></svg><span>Carnet</span></a>
     </div>
-    <div class="tri-nav"></div>
   </nav>
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.0.0';
+    const APP_VERSION = '2.1.0';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
