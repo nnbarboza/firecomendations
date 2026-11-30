@@ -1971,7 +1971,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.3.2';
+    const APP_VERSION = '2.4.0';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -2320,6 +2320,13 @@
      *  - vacío o inválido → ''
      */
     function resolveImageUrl(raw, rec) {
+      /* Los rincones van siempre con su portada dibujada. El mapa de Static
+         Maps dependía de una key, de una cuota y de un icono alojado aparte, y
+         se resolvía aquí dentro, así que cualquier fallo salía como una
+         carátula rota en las cinco pantallas que llaman a esto. La portada no
+         depende de nada y encima pega con el resto del catálogo. */
+      const portada = typeof portadaRincon === 'function' ? portadaRincon(rec) : '';
+      if (portada) return portada;
       if (!raw) return '';
       if (typeof raw !== 'string') return '';
       if (raw.startsWith('geo:')) {
@@ -2345,6 +2352,9 @@
     
     function isTrustedImgUrl(url) {
       if (!url) return false;
+      /* Nuestras propias imágenes van por ruta relativa y no pasan por new URL.
+         Se admiten solo las de img/, sin subir de carpeta ni colar un esquema. */
+      if (/^img\/[\w][\w./-]*(\?[\w=.&-]*)?$/.test(url) && !url.includes('..')) return true;
       try {
         const u = new URL(url);
         return TRUSTED_IMG_DOMAINS.some(d => u.hostname === d || u.hostname.endsWith('.' + d));
@@ -5313,6 +5323,7 @@
       // solo y queda la etiqueta a secas.
       { campo: 'fav_pelicula',  label: 'Peli favorita',   icono: 'pelicula',  ph: 'Ej: Pizza, birra, faso' },
       { campo: 'fav_serie',     label: 'Serie favorita',  icono: 'serie',     ph: 'Ej: Los Soprano' },
+      { campo: 'fav_director',  label: 'Director',        icono: 'director',  ph: 'Ej: Lucrecia Martel' },
       { campo: 'fav_actor',     label: 'Actor',           icono: 'actor',     ph: 'Ej: Ricardo Darín' },
       { campo: 'fav_actriz',    label: 'Actriz',          icono: 'actriz',    ph: 'Ej: Cecilia Roth' },
       { campo: 'fav_artista',   label: 'Artista',         icono: 'microfono', ph: 'Ej: Spinetta' },
@@ -5359,7 +5370,7 @@
         title: 'Mis cosas',
         bodyHtml: FAVORITOS.map(f => `
           <div class="form-group">
-            <label class="form-label" for="fav_${f.campo}">${f.emoji} ${escapeHTML(f.label)}</label>
+            <label class="form-label" for="fav_${f.campo}">${ico(f.icono, 14)}${escapeHTML(f.label)}</label>
             <input type="text" id="fav_${f.campo}" class="form-input" maxlength="200"
                    value="${escapeHTML(String(u[f.campo] || ''))}" placeholder="${escapeHTML(f.ph)}">
           </div>
