@@ -1971,7 +1971,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.3.1';
+    const APP_VERSION = '2.3.2';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -2304,8 +2304,11 @@
     /* Key de Google Maps Static API. Restricciones: solo Maps Static API + referrer https://nnbarboza.github.io/* */
     const MAPS_STATIC_KEY = 'AIzaSyA6W_KjGAq1GM0hXrVqKKkMbuuRirlGMec';
     
-    /* Base pública para los iconos de marker (deben ser https y sin auth). GitHub Pages cumple. */
-    const MARKER_BASE_URL = 'https://nnbarboza.github.io/firecomendations/img/markers';
+    /* Base pública para los iconos de marker (deben ser https y sin auth). GitHub Pages cumple.
+       Ojo con la ruta: los archivos están en img/marker-*.png, no en img/markers/. Apuntaba a
+       la carpeta con ese s de más, el icono daba 404 y Static Maps tumba la petición entera
+       cuando no puede bajar el marcador, así que TODOS los rincones con mapa salían rotos. */
+    const MARKER_BASE_URL = 'https://nnbarboza.github.io/firecomendations/img';
     
     /**
      * Convierte el `imagen_url` del Sheet en una URL renderizable.
@@ -3414,7 +3417,7 @@
       const alPhCard = `this.closest('.rec-poster-wrap').replaceWith(Object.assign(` +
         `document.createElement('div'),{className:'rec-poster-ph',textContent:this.dataset.emo}))`;
       const poster = useImg
-        ? `<div class="rec-poster-wrap"><img class="rec-poster" src="${escapeHTML(resolvedImg)}" alt="" data-fallback="${cat.emoji}"></div>`
+        ? `<div class="rec-poster-wrap"><img class="rec-poster" src="${escapeHTML(resolvedImg)}" alt="" data-fallback="${cat.emoji}"${portadaRincon(r) ? ` data-rincon="${portadaRincon(r)}"` : ''}></div>`
         : rincon
           ? `<div class="rec-poster-wrap"><img class="rec-poster" src="${rincon}" alt="" loading="lazy" data-emo="${cat.emoji}" onerror="${alPhCard}"></div>`
           : `<div class="rec-poster-ph">${cat.emoji}</div>`;
@@ -3443,9 +3446,13 @@
       const resolvedImg = resolveImageUrl(r.imagen_url, r);
       const useImg = isTrustedImgUrl(resolvedImg);
       const rincon = !useImg ? portadaRincon(r) : '';
-      const alPh = `this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',innerHTML:this.dataset.ph}))`;
+      /* Aquí la cadena va dentro del onerror y el atributo se llama data-rin, no
+         data-rincon: el listener global es de captura, se adelantaría a este
+         inline y los dos acabarían peleándose por el mismo evento. */
+      const alPh = `if(this.dataset.rin&&!this.dataset.rinProbado){this.dataset.rinProbado='1';this.src=this.dataset.rin;return;}`
+        + `this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',innerHTML:this.dataset.ph}))`;
       const poster = useImg
-        ? `<img src="${escapeHTML(resolvedImg)}" alt="" loading="lazy" data-ph="${escapeHTML(ico(cat.icono, 22))}" onerror="${alPh}">`
+        ? `<img src="${escapeHTML(resolvedImg)}" alt="" loading="lazy" data-ph="${escapeHTML(ico(cat.icono, 22))}"${portadaRincon(r) ? ` data-rin="${portadaRincon(r)}"` : ''} onerror="${alPh}">`
         : rincon
           ? `<img src="${rincon}" alt="" loading="lazy" data-ph="${escapeHTML(ico(cat.icono, 22))}" onerror="${alPh}">`
           : `<span class="ph">${ico(cat.icono, 22)}</span>`;
@@ -6818,6 +6825,14 @@
     // Fallback global de imágenes: si una <img data-fallback="EMOJI"> falla, reemplazar por placeholder
     document.addEventListener('error', (e) => {
       const img = e.target;
+      /* Antes de rendirse al emoji, si es un rincón probamos su portada. El
+         mapa de Google depende de una key, de una cuota y de que el icono del
+         marcador exista: cualquiera de las tres se cae sola algún día. */
+      if (img.tagName === 'IMG' && img.dataset.rincon && !img.dataset.rinconProbado) {
+        img.dataset.rinconProbado = '1';
+        img.src = img.dataset.rincon;
+        return;
+      }
       if (img.tagName === 'IMG' && img.dataset.fallback) {
         const emoji = img.dataset.fallback;
         const phClass = img.dataset.fallbackClass || (img.classList.contains('detail-poster') ? 'detail-poster-ph' : 'rec-poster-ph');
