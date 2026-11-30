@@ -276,14 +276,27 @@ a{color:inherit; text-decoration:none;}
   background:rgba(18,14,10,.82);
   backdrop-filter:blur(18px) saturate(1.1);
   -webkit-backdrop-filter:blur(18px) saturate(1.1);
-  border-radius:16px; overflow:hidden;
-  border:1px solid rgba(253,206,26,.14);
+  border-radius:16px; overflow:hidden; border:0;
   box-shadow:0 6px 18px rgba(0,0,0,.45);
 }
-/* Guiño a las franjas, no feria de neón: un hilo tricolor al borde de arriba. */
-.nav::after{content:''; position:absolute; top:0; left:0; right:0; height:1px;
-  pointer-events:none; opacity:.5;
-  background:linear-gradient(90deg, rgba(253,206,26,.6), rgba(247,131,11,.5) 52%, rgba(215,8,22,.55));}
+/* Filete de 1px por todo el perímetro, no solo arriba: se pinta con un
+   degradado y se recorta a un marco con dos máscaras que se restan. Arriba
+   entra en tricolor y según baja se enfría a plata, que es lo que le da el
+   aire espacial; un borde de color plano se ve a barniz. */
+.nav::before{content:''; position:absolute; inset:0; border-radius:inherit;
+  padding:1px; pointer-events:none; z-index:4;
+  background:linear-gradient(180deg,
+    rgba(255,252,245,.42) 0%, rgba(255,250,240,.2) 22%,
+    rgba(255,255,255,.1) 55%, rgba(255,255,255,.17) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite:exclude;}
+/* Sobre el filete frío, el guiño tricolor: solo en el canto de arriba. */
+.nav::after{content:''; position:absolute; top:0; left:10px; right:10px; height:1px;
+  pointer-events:none; z-index:5; opacity:.55;
+  background:linear-gradient(90deg, transparent, rgba(253,206,26,.9) 14%,
+    rgba(247,131,11,.75) 52%, rgba(215,8,22,.8) 84%, transparent);}
 .nav .filas{position:relative; z-index:2; display:grid;
   grid-template-columns:repeat(5,1fr); padding:8px 2px 6px;}
 .nav a{position:relative; display:flex; flex-direction:column; align-items:center;
@@ -291,9 +304,20 @@ a{color:inherit; text-decoration:none;}
   color:rgba(246,235,214,.52); text-align:center; line-height:1.1;}
 .nav a svg{width:21px; height:21px; display:block;}
 .nav a.active{color:var(--amarillo);}
+/* La luz cae desde el filete sobre la pestaña activa y mancha la barra: una
+   línea caliente pegada al borde de arriba más un cono que se abre hacia
+   abajo, los dos desenfocados. Va detrás de los iconos (z-index -1 dentro de
+   .filas) para que ilumine, no tape. */
+.nav a.active::before{content:''; position:absolute; z-index:-1; pointer-events:none;
+  left:50%; transform:translateX(-50%); top:-9px; width:76px; height:44px;
+  background:
+    linear-gradient(90deg, transparent, rgba(253,206,26,.62) 34%, rgba(253,206,26,.62) 66%, transparent) top center / 54% 2px no-repeat,
+    radial-gradient(50% 100% at 50% 0%, rgba(253,206,26,.22), rgba(253,206,26,.075) 46%, rgba(253,206,26,0) 80%);
+  filter:blur(6px);}
+.nav a.active svg{filter:drop-shadow(0 0 4px rgba(253,206,26,.35));}
 .nav a.active::after{content:''; position:absolute; bottom:0; left:50%;
   transform:translateX(-50%); width:16px; height:2px; border-radius:2px;
-  background:var(--amarillo);}
+  background:var(--amarillo); box-shadow:0 0 7px rgba(253,206,26,.75);}
 .nav .nd{position:absolute; top:-1px; right:50%; margin-right:-14px; width:7px; height:7px;
   border-radius:50%; background:var(--rojo); box-shadow:0 0 0 2px rgba(18,14,10,.9);}
 
