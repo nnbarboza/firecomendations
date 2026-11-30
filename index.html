@@ -1971,7 +1971,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.4.1';
+    const APP_VERSION = '2.4.2';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -3392,7 +3392,7 @@
             ? `<img src="${escapeHTML(img)}" alt="" loading="lazy">`
             : cat.emoji}</div>
           <h3>${escapeHTML(r.titulo)}</h3>
-          <span class="etiqueta ${r.categoria === 'restauracion' ? 'rincon' : r.categoria}">${escapeHTML(cat.singular || cat.nombre)}</span>
+          <span class="etiqueta ${tagClase(r.categoria)}">${escapeHTML(cat.singular || cat.nombre)}</span>
           <div class="voto">${n
             ? `<span class="est">${'★'.repeat(Math.round(avg))}</span> · ${n} voto${n === 1 ? '' : 's'}`
             : 'Sin valorar aún'}</div>
@@ -7032,9 +7032,17 @@
         // reload a secas lo puede servir Safari desde su caché HTTP y acabás
         // viendo una versión vieja. Y conservando el hash, para no perder
         // de vista dónde estabas.
+        /* Solo si YA había un SW controlando esta página. Si no lo había
+           (primera visita, o iOS que lo desalojó, que lo hace a menudo en una
+           PWA instalada), el SW nuevo activa y hace claim él solo: eso dispara
+           controllerchange sin que exista ninguna versión vieja en pantalla que
+           refrescar, y la recarga se ve como que la app se reinicia sola al
+           poco de abrirla. Sin esta guarda se reinicia justo después de abrir o
+           de volver de segundo plano. */
+        const habiaControlador = !!navigator.serviceWorker.controller;
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (refreshing) return;
+          if (!habiaControlador || refreshing) return;
           refreshing = true;
           const destino = location.pathname + '?_t=' + Date.now() + location.hash;
           location.replace(destino);
