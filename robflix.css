@@ -383,6 +383,16 @@ a{color:inherit; text-decoration:none;}
   color:var(--tx-dim); border-radius:var(--pill); padding:7px 14px;
   font-family:var(--ui); font-size:11.5px; font-weight:800;}
 .chip[aria-pressed="true"]{background:var(--rojo); border-color:var(--rojo); color:#fff;}
+/* Los géneros son una fila secundaria: si se pintaran igual que los filtros
+   de arriba, dos hileras de píldoras rojas compiten y no se sabe cuál manda.
+   Más chicas, sin borde y el elegido en amarillo. */
+.chips.chips-genero{gap:6px; margin-top:calc(var(--s4)*-1 + 4px);}
+/* Specificity a propósito: el <style> de index.html va después de este archivo
+   y tiene un .chips .chip que, a igualdad de peso, ganaría por orden. */
+.chips.chips-genero .chip{border-color:transparent; background:rgba(246,235,214,.07);
+  color:var(--tx-dim2); font-size:11px; font-weight:700; padding:6px 12px;}
+.chips.chips-genero .chip[aria-pressed="true"]{background:var(--amarillo);
+  border-color:var(--amarillo); color:#17120D;}
 
 /* Rejilla de catálogo */
 .rejilla{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s4) var(--s3);}

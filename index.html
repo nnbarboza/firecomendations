@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=14">
+  <link rel="stylesheet" href="robflix.css?v=16">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1971,7 +1971,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.2.1';
+    const APP_VERSION = '2.3.0';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -3106,15 +3106,43 @@
     }
 
     /* --------- Buscador: catálogo, recos y socios a la vez --------- */
+    /* ===== Un solo motor para los tres buscadores =====
+       Antes la lupa de arriba era la única que miraba director, reparto y
+       géneros; la de Robflix solo el título y la de recos tres campos sueltos.
+       Ahora los tres llaman aquí, así que lo que encuentra uno lo encuentran
+       todos. Las palabras se buscan por separado: "nolan thriller" entra. */
+    function trozosBusqueda(q) {
+      return String(q || '').split(/\s+/).map(normTexto).filter(t => t.length >= 2);
+    }
+    function casaCampos(campos, trozos) {
+      if (!trozos.length) return false;
+      const heno = campos.map(normTexto).filter(Boolean).join('|');
+      return trozos.every(t => heno.includes(t));
+    }
+    function camposCatalogo(c) {
+      return [c.titulo, c.generos, c.direccion, c.reparto, c['año'],
+              c.sinopsis, c.tipo === 'serie' ? 'serie' : 'pelicula'];
+    }
+    function camposReco(r) {
+      const a = getUserBy(r.autor);
+      const cat = CATEGORIES[r.categoria];
+      return [r.titulo, r.subcategoria, r.comentario_autor, r.generos, r.direccion,
+              r.reparto, r['año'], r.sinopsis, r.autor, a && a.nombre,
+              cat && cat.singular, cat && cat.nombre];
+    }
+    function casaCatalogo(c, trozos) { return casaCampos(camposCatalogo(c), trozos); }
+    function casaReco(r, trozos)     { return casaCampos(camposReco(r), trozos); }
+
     function buscarEnTodo(q) {
       const t = normTexto(q);
       if (t.length < 2) return null;
+      const trozos = trozosBusqueda(q);
       const coincide = (...campos) => campos.some(c => normTexto(c).includes(t));
 
       const cat = (state.data.catalogo || [])
-        .filter(c => coincide(c.titulo, c.generos, c.direccion, c.reparto)).slice(0, 12);
+        .filter(c => casaCatalogo(c, trozos)).slice(0, 12);
       const recs = (state.data.recomendaciones || [])
-        .filter(r => coincide(r.titulo, r.subcategoria, r.comentario_autor)).slice(0, 12);
+        .filter(r => casaReco(r, trozos)).slice(0, 12);
       const socios = (state.data.usuarios || [])
         .filter(u => String(u.activo).toUpperCase() !== 'FALSE' && coincide(u.nombre, u.username));
       return { cat, recs, socios };
@@ -3361,15 +3389,32 @@
     }
 
 
+    /* Un rincón sin foto dejaba una carátula vacía con un emoji, y en Inicio
+       eso canta mucho al lado de los pósters. Hay una portada dibujada por tipo
+       de rincón; si el archivo no está, el onerror devuelve el emoji de antes,
+       así esto no depende de que las imágenes existan. */
+    const PORTADAS_RINCON = { restaurante: 1, bar: 1, cafe: 1, otro: 1 };
+    function portadaRincon(r) {
+      if (!r || r.categoria !== 'restauracion') return '';
+      const sub = String(r.subcategoria || 'otro').toLowerCase();
+      const key = PORTADAS_RINCON[sub] ? sub : 'otro';
+      return `img/rincones/${key}.webp?v=1`;
+    }
+
     function recCardHTML(r) {
       const cat = CATEGORIES[r.categoria] || { emoji: '⭐', color: 'peliculas', singular: r.categoria };
       const author = getUserBy(r.autor);
       const avg = getRecAvgRating(r.id);
       const resolvedImg = resolveImageUrl(r.imagen_url, r);
       const useImg = isTrustedImgUrl(resolvedImg);
+      const rincon = !useImg ? portadaRincon(r) : '';
+      const phCard = `<div class=\\"rec-poster-ph\\">${cat.emoji}</div>`;
       const poster = useImg
         ? `<div class="rec-poster-wrap"><img class="rec-poster" src="${escapeHTML(resolvedImg)}" alt="" data-fallback="${cat.emoji}"></div>`
-        : `<div class="rec-poster-ph">${cat.emoji}</div>`;
+        : rincon
+          ? `<div class="rec-poster-wrap"><img class="rec-poster" src="${rincon}" alt="" loading="lazy"
+               onerror="this.closest('.rec-poster-wrap').outerHTML='${phCard}'"></div>`
+          : `<div class="rec-poster-ph">${cat.emoji}</div>`;
       const forMe = isRecForUser(r, state.currentUser) && r.autor !== state.currentUser;
       return `
         <a href="#/rec/${r.id}" class="rec-card">
@@ -3394,9 +3439,13 @@
       const avg = getRecAvgRating(r.id);
       const resolvedImg = resolveImageUrl(r.imagen_url, r);
       const useImg = isTrustedImgUrl(resolvedImg);
+      const rincon = !useImg ? portadaRincon(r) : '';
+      const alPh = `this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',innerHTML:this.dataset.ph}))`;
       const poster = useImg
-        ? `<img src="${escapeHTML(resolvedImg)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${cat.emoji}'}))">`
-        : `<span class="ph">${ico(cat.icono, 22)}</span>`;
+        ? `<img src="${escapeHTML(resolvedImg)}" alt="" loading="lazy" data-ph="${escapeHTML(ico(cat.icono, 22))}" onerror="${alPh}">`
+        : rincon
+          ? `<img src="${rincon}" alt="" loading="lazy" data-ph="${escapeHTML(ico(cat.icono, 22))}" onerror="${alPh}">`
+          : `<span class="ph">${ico(cat.icono, 22)}</span>`;
       const forMe = isRecForUser(r, state.currentUser) && r.autor !== state.currentUser;
       const nVotos = getRecValoraciones(r.id).length;
       return `
@@ -3501,10 +3550,20 @@
       else if (alcance === 'robflix') base = todas.filter(r => isRobflix(r));
 
       if (filter !== 'all') base = base.filter(r => r.categoria === filter);
-      if (q) base = base.filter(r =>
-        String(r.titulo || '').toLowerCase().includes(q) ||
-        String(r.subcategoria || '').toLowerCase().includes(q) ||
-        String(r.comentario_autor || '').toLowerCase().includes(q));
+
+      /* La fila de géneros solo sale con pelis y series: música y rincones no
+         tienen género, y en "Todas" se mezclarían con un montón de recos a las
+         que el filtro no aplica, que es peor que no tenerlo. Tres filas de
+         chips apiladas ya son bastante menú. */
+      const hayGenero = filter === 'peliculas' || filter === 'series';
+      const genero = hayGenero ? (state.novedadesGenero || '') : '';
+      const generos = hayGenero ? listaGeneros(base, genero) : [];
+      if (genero) base = base.filter(r => tieneGenero(r, genero));
+
+      if (q) {
+        const trozos = trozosBusqueda(q);
+        base = base.filter(r => casaReco(r, trozos));
+      }
 
       const recs = sortRecs(base, sortKey);
       const list = document.getElementById('novedadesList');
@@ -3531,7 +3590,7 @@
       list.innerHTML = `
         <div class="buscador">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input type="search" id="recosQuery" placeholder="Buscar entre las recos…" value="${escapeHTML(state.novedadesQuery || '')}" autocomplete="off">
+          <input type="search" id="recosQuery" placeholder="Título, director, actor, quién la recomendó…" value="${escapeHTML(state.novedadesQuery || '')}" autocomplete="off">
           ${q ? '<button type="button" id="recosClear" aria-label="Limpiar" style="background:none;border:0;color:var(--tx-dim2);font-size:16px;">✕</button>' : ''}
         </div>
         <div class="chips" id="novedades-alcance">
@@ -3539,13 +3598,22 @@
             a.key === 'todas' ? ` · ${todas.length}` : a.key === 'semana' && semana.length ? ` · ${semana.length}` : ''}</button>`).join('')}
         </div>
         ${categoryFilterHTML(filter, 'novedades')}
+        ${chipsGenerosHTML(generos, genero, 'recos-generos')}
         ${recs.length ? recs.map(recListItemHTML).join('') : vacio}
         ${cupon}
       `;
 
+      list.querySelectorAll('#recos-generos button').forEach(b => {
+        b.addEventListener('click', () => {
+          state.novedadesGenero = b.dataset.g || '';
+          renderNovedades();
+        });
+      });
+
       list.querySelectorAll('#novedades-filter .cat-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.novedadesFilter = btn.dataset.cat;
+          state.novedadesGenero = '';
           renderNovedades();
         });
       });
@@ -3986,6 +4054,43 @@
 
     /* Normaliza para buscar: sin tildes, sin signos, minúsculas. Así "el padrino"
        encuentra "El Padrino" y "wall-e" encuentra "WALL·E". */
+    /* ===== Filtro por género =====
+       La lista no está escrita a mano: sale de lo que hay, ordenada por cuántos
+       títulos tiene cada uno. Así aparece sola cuando Rob suba cine coreano y
+       no hay que tocar código. Se corta en 14 para que la fila no sea infinita,
+       pero el género elegido entra siempre aunque quede fuera del corte. */
+    function generosDe(o) {
+      return String((o && o.generos) || '')
+        .split(/[,/·|]/).map(g => g.trim()).filter(Boolean);
+    }
+    function listaGeneros(items, elegido) {
+      const cuenta = new Map();
+      items.forEach(o => generosDe(o).forEach(g => {
+        const k = normTexto(g);
+        if (!k) return;
+        const v = cuenta.get(k) || { label: g, n: 0 };
+        v.n++; cuenta.set(k, v);
+      }));
+      let orden = [...cuenta.entries()].sort((a, b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label));
+      let top = orden.slice(0, 14);
+      if (elegido && !top.some(([k]) => k === elegido)) {
+        const falta = orden.find(([k]) => k === elegido);
+        if (falta) top = top.concat([falta]);
+      }
+      return top.map(([k, v]) => ({ key: k, label: v.label, n: v.n }));
+    }
+    function tieneGenero(o, key) {
+      if (!key) return true;
+      return generosDe(o).some(g => normTexto(g) === key);
+    }
+    function chipsGenerosHTML(generos, elegido, id) {
+      if (generos.length < 2) return '';
+      return `<div class="chips chips-genero" id="${id}">
+        <button type="button" class="chip" data-g="" aria-pressed="${!elegido}">Todos los géneros</button>
+        ${generos.map(g => `<button type="button" class="chip" data-g="${escapeHTML(g.key)}" aria-pressed="${elegido === g.key}">${escapeHTML(g.label)}</button>`).join('')}
+      </div>`;
+    }
+
     function normTexto(t) {
       return String(t || '').toLowerCase()
         .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -4043,9 +4148,15 @@
       if (filtro === 'sinver')  lista = lista.filter(c => !catVals(c.tmdb_id).length);
       if (filtro === 'top')     lista = lista.filter(c => catVals(c.tmdb_id).length > 0);
 
+      /* Los géneros se cuentan sobre lo que ya pasó los otros filtros, para que
+         la fila no ofrezca un género que va a devolver cero. */
+      const genero = state.robflixGenero || '';
+      const generos = listaGeneros(lista, genero);
+      if (genero) lista = lista.filter(c => tieneGenero(c, genero));
+
       if (q) {
-        const nq = normTexto(q);
-        lista = lista.filter(c => normTexto(c.titulo).indexOf(nq) !== -1);
+        const trozos = trozosBusqueda(q);
+        lista = lista.filter(c => casaCatalogo(c, trozos));
       }
 
       // Orden: las valoradas por nota, el resto por fecha de llegada.
@@ -4070,13 +4181,14 @@
       content.innerHTML = `
         <div class="buscador">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input type="search" id="rfxQuery" placeholder="Buscar en las estanterías…" value="${escapeHTML(q)}" autocomplete="off">
+          <input type="search" id="rfxQuery" placeholder="Título, director, actor, género…" value="${escapeHTML(q)}" autocomplete="off">
           ${q ? '<button type="button" id="rfxClear" aria-label="Limpiar" style="background:none;border:0;color:var(--tx-dim2);font-size:16px;">✕</button>' : ''}
         </div>
 
         <div class="chips" id="rfx-filtros">
           ${filtros.map(f => `<button type="button" class="chip" data-f="${f.key}" aria-pressed="${filtro === f.key}">${f.label}</button>`).join('')}
         </div>
+        ${chipsGenerosHTML(generos, genero, 'rfx-generos')}
 
         ${trozo.length ? `
           <div class="rejilla">${trozo.map(catCardHTML).join('')}</div>
@@ -4122,6 +4234,14 @@
       content.querySelectorAll('#rfx-filtros button').forEach(b => {
         b.addEventListener('click', () => {
           state.robflixFiltro = b.dataset.f;
+          state.robflixGenero = '';          // el género de antes puede no existir aquí
+          state.robflixMostrar = CAT_PAGINA;
+          renderRobflix();
+        });
+      });
+      content.querySelectorAll('#rfx-generos button').forEach(b => {
+        b.addEventListener('click', () => {
+          state.robflixGenero = b.dataset.g || '';
           state.robflixMostrar = CAT_PAGINA;
           renderRobflix();
         });
