@@ -1971,7 +1971,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.3.0';
+    const APP_VERSION = '2.3.1';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -3408,12 +3408,15 @@
       const resolvedImg = resolveImageUrl(r.imagen_url, r);
       const useImg = isTrustedImgUrl(resolvedImg);
       const rincon = !useImg ? portadaRincon(r) : '';
-      const phCard = `<div class=\\"rec-poster-ph\\">${cat.emoji}</div>`;
+      /* El fallback se construye por DOM y no con una cadena de HTML: dentro de
+         un atributo no valen las comillas escapadas con barra, cortan el
+         atributo. Solo comillas simples aquí. */
+      const alPhCard = `this.closest('.rec-poster-wrap').replaceWith(Object.assign(` +
+        `document.createElement('div'),{className:'rec-poster-ph',textContent:this.dataset.emo}))`;
       const poster = useImg
         ? `<div class="rec-poster-wrap"><img class="rec-poster" src="${escapeHTML(resolvedImg)}" alt="" data-fallback="${cat.emoji}"></div>`
         : rincon
-          ? `<div class="rec-poster-wrap"><img class="rec-poster" src="${rincon}" alt="" loading="lazy"
-               onerror="this.closest('.rec-poster-wrap').outerHTML='${phCard}'"></div>`
+          ? `<div class="rec-poster-wrap"><img class="rec-poster" src="${rincon}" alt="" loading="lazy" data-emo="${cat.emoji}" onerror="${alPhCard}"></div>`
           : `<div class="rec-poster-ph">${cat.emoji}</div>`;
       const forMe = isRecForUser(r, state.currentUser) && r.autor !== state.currentUser;
       return `
