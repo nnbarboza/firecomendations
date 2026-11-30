@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=12">
+  <link rel="stylesheet" href="robflix.css?v=13">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1543,6 +1543,12 @@
     /* Hueco para el nav flotante */
     .screen { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
     #screen-home { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+    /* En Inicio el fade entra solo con opacidad. El fadeIn general usa
+       transform, y un ancestro con transform se convierte en el bloque
+       contenedor de los position:fixed que lleva dentro: la cabecera fija se
+       descolgaría durante esos 300ms. */
+    #screen-home { animation: aparece .3s ease; }
+    @keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
   </style>
 </head>
 <body>
@@ -1645,6 +1651,7 @@
           <span class="caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
         </button>
       </header>
+      <div class="cab2-hueco" id="cabHueco"></div>
 
       <div class="hero" id="hero"></div>
 
@@ -1958,7 +1965,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.1.1';
+    const APP_VERSION = '2.2.0';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -6736,7 +6743,63 @@
       toast(ahora ? 'Guardada en Mi lista' : 'Fuera de Mi lista', 'success');
     });
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    /* ===== Cabecera con dos estados =====
+       Expandida al entrar (franjas, logo grande) y compacta al bajar. Dos
+       umbrales distintos a propósito: si compactara y expandiera en el mismo
+       punto, un dedo temblando sobre ese píxel haría parpadear la cabecera.
+       La medición del alto expandido alimenta el hueco que va detrás. */
+    const CAB_BAJA = 76, CAB_SUBE = 26;
+    let cabCompacta = false, cabPide = false;
+
+    function medirCabecera() {
+      const c = document.querySelector('.cab2');
+      if (!c || cabCompacta) return;              // medir solo expandida
+      const h = Math.round(c.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty('--cab-alto', h + 'px');
+        document.documentElement.style.setProperty('--cab-ahora', h + 'px');
+      }
+    }
+
+    function pintarCabeceraScroll() {
+      cabPide = false;
+      const c = document.querySelector('.cab2');
+      /* offsetParent es null en los fijos: hay que mirar los rects. */
+      if (!c || !c.getClientRects().length) return;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const quiere = cabCompacta ? y > CAB_SUBE : y > CAB_BAJA;
+      if (quiere === cabCompacta) return;
+      cabCompacta = quiere;
+      c.classList.toggle('compacta', quiere);
+      /* El menú del avatar cuelga de la cabecera: que siga su alto real. */
+      setTimeout(() => {
+        const h = Math.round(c.getBoundingClientRect().height);
+        if (h > 0) document.documentElement.style.setProperty('--cab-ahora', h + 'px');
+      }, 230);
+    }
+
+    window.addEventListener('scroll', () => {
+      if (cabPide) return;
+      cabPide = true;
+      requestAnimationFrame(pintarCabeceraScroll);
+    }, { passive: true });
+
+    window.addEventListener('resize', () => { medirCabecera(); }, { passive: true });
+    window.addEventListener('hashchange', () => {
+      /* Al volver a Inicio la cabecera arranca entera otra vez. */
+      const c = document.querySelector('.cab2');
+      if (c && cabCompacta && (window.scrollY || 0) <= CAB_SUBE) {
+        cabCompacta = false; c.classList.remove('compacta'); medirCabecera();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp();
+      medirCabecera();
+      const logo = document.querySelector('.cab2 .marca');
+      if (logo) logo.addEventListener('load', medirCabecera);
+      setTimeout(medirCabecera, 600);
+    });
 
     /* ========== SERVICE WORKER (auto-update) ========== */
     if ('serviceWorker' in navigator && navigator.serviceWorker) {

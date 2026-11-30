@@ -277,7 +277,13 @@ a{color:inherit; text-decoration:none;}
   backdrop-filter:blur(18px) saturate(1.1);
   -webkit-backdrop-filter:blur(18px) saturate(1.1);
   border-radius:16px; overflow:hidden; border:0;
-  box-shadow:0 6px 18px rgba(0,0,0,.45);
+  /* El neón va abajo y solo abajo: sombra negra para despegar la barra del
+     fondo y dos halos cálidos cortos, uno pegado y otro abierto. Si el glow
+     rodeara toda la barra se vuelve una luz de feria. */
+  box-shadow:
+    0 6px 18px rgba(0,0,0,.45),
+    0 7px 20px -5px rgba(215,8,22,.42),
+    0 14px 40px -12px rgba(247,131,11,.26);
 }
 /* Filete de 1px por todo el perímetro, no solo arriba: se pinta con un
    degradado y se recorta a un marco con dos máscaras que se restan. Arriba
@@ -286,8 +292,9 @@ a{color:inherit; text-decoration:none;}
 .nav::before{content:''; position:absolute; inset:0; border-radius:inherit;
   padding:1px; pointer-events:none; z-index:4;
   background:linear-gradient(180deg,
-    rgba(255,252,245,.42) 0%, rgba(255,250,240,.2) 22%,
-    rgba(255,255,255,.1) 55%, rgba(255,255,255,.17) 100%);
+    rgba(255,252,245,.42) 0%, rgba(255,250,240,.18) 24%,
+    rgba(255,255,255,.08) 52%, rgba(247,131,11,.34) 82%,
+    rgba(215,8,22,.7) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -299,6 +306,13 @@ a{color:inherit; text-decoration:none;}
     rgba(247,131,11,.75) 52%, rgba(215,8,22,.8) 84%, transparent);}
 .nav .filas{position:relative; z-index:2; display:grid;
   grid-template-columns:repeat(5,1fr); padding:8px 2px 6px;}
+/* El tubo encendido por dentro: sin esto la sombra de fuera no tiene de dónde
+   salir y el neón se lee como una sombra de color, no como una luz. */
+.nav .filas::after{content:''; position:absolute; z-index:-1; pointer-events:none;
+  left:0; right:0; bottom:-13px; height:28px;
+  background:radial-gradient(62% 100% at 50% 100%,
+    rgba(215,8,22,.55), rgba(247,131,11,.22) 52%, rgba(247,131,11,0) 80%);
+  filter:blur(7px);}
 .nav a{position:relative; display:flex; flex-direction:column; align-items:center;
   gap:3px; padding-bottom:5px; font-size:9px; font-weight:700; letter-spacing:.04em;
   color:rgba(246,235,214,.52); text-align:center; line-height:1.1;}
@@ -744,12 +758,32 @@ a{color:inherit; text-decoration:none;}
 /* Las líneas son la imagen de Nico, anclada ABAJO: así la banda queda siempre
    a la misma distancia del logo, le toque el hueco de barra de estado que le
    toque, y la curva se va por arriba en vez de cortarse a media altura. */
-.cab2{position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:9px;
+/* Va FIJA, no sticky, con un hueco detrás que reserva el alto expandido. Si
+   fuese sticky, encogerla al bajar cambiaría el alto del documento y todo el
+   contenido pegaría un salto hacia arriba justo mientras scrolleás. Con fija
+   + hueco, el compacto flota sobre el contenido y nada se mueve. */
+.cab2{position:fixed; top:0; left:0; right:0; z-index:60;
+  display:flex; align-items:center; gap:9px;
   padding:calc(env(safe-area-inset-top) + 16px) var(--s4) 18px;
-  background:var(--night) url('img/cab-lineas.webp?v=2') no-repeat center bottom / 100% auto;}
+  background:var(--night);
+  transition:padding .22s ease, background-color .22s ease, box-shadow .22s ease;}
+/* La banda en su propia capa para poder apagarla con opacity: un
+   background-image no se puede transicionar. */
+.cab2::before{content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:url('img/cab-lineas.webp?v=2') no-repeat center bottom / 100% auto;
+  transition:opacity .22s ease;}
 .cab2 > *{position:relative; z-index:1;}
 .cab2 .marca{height:52px; width:auto; margin-right:auto; display:block;
-  filter:drop-shadow(0 3px 10px rgba(0,0,0,.7));}
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.7));
+  transition:height .22s ease;}
+.cab2-hueco{height:var(--cab-alto, 118px);}
+/* Compacta: carbón plano, sin franjas, logo al 85% y la misma identidad. */
+.cab2.compacta{padding-top:calc(env(safe-area-inset-top) + 9px); padding-bottom:10px;
+  background-color:#17120D;
+  box-shadow:0 1px 0 rgba(246,235,214,.07), 0 8px 20px rgba(0,0,0,.5);}
+.cab2.compacta::before{opacity:0;}
+.cab2.compacta .marca{height:44px;}
+.cab2.compacta .acc, .cab2.compacta .yo{width:36px; height:36px;}
 /* Los botones se oscurecen porque pasan por encima de las líneas. */
 .cab2 .acc{position:relative; width:38px; height:38px; flex:0 0 auto; border:0; border-radius:50%;
   background:rgba(20,15,10,.55); color:var(--tx); display:grid; place-items:center;
@@ -795,7 +829,7 @@ a{color:inherit; text-decoration:none;}
 .velo-h.show{display:block;}
 /* Baja desde la cabecera, que es donde está el botón que la abre. */
 .hoja-socio{position:fixed; left:var(--s3); right:var(--s3); z-index:390; display:none;
-  top:calc(env(safe-area-inset-top) + 66px);
+  top:calc(var(--cab-ahora, 118px) - 6px);
   background:var(--paper); color:var(--ink); border-radius:14px;
   padding:var(--s3) var(--s4) var(--s2);
   box-shadow:0 18px 40px rgba(0,0,0,.6);
