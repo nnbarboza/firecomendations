@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=13">
+  <link rel="stylesheet" href="robflix.css?v=14">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,7 +84,10 @@
          de negro debajo del pie. */
       position: relative;
     }
-    .screen { display: none; padding: var(--s-5) var(--s-4) 0; animation: fadeIn 0.3s ease; }
+    /* El inset de arriba faltaba: con viewport-fit=cover y la barra de estado
+       translúcida, los títulos de las pantallas interiores quedaban debajo del
+       reloj. Inicio no lo necesita, su cabecera fija ya lo lleva. */
+    .screen { display: none; padding: calc(env(safe-area-inset-top) + var(--s-5)) var(--s-4) 0; animation: fadeIn 0.3s ease; }
     .screen.active { display: block; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
@@ -1953,6 +1956,9 @@
   <div class="velo-h" id="veloHoja"></div>
   <div class="hoja-socio" id="hojaSocio"></div>
 
+  <button class="volver-flot" id="volverFlot" type="button" aria-label="Volver">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
   <nav class="nav">
     <div class="filas">
       <a href="#/" class="nav-item" data-screen="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 10.6 12 3.4l8.4 7.2"/><path d="M5.6 9.1V20h12.8V9.1"/><path d="M5.6 20h12.8"/></svg><span>Inicio</span><span class="nd" id="navDot" style="display:none;"></span></a>
@@ -1965,7 +1971,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.2.0';
+    const APP_VERSION = '2.2.1';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -2756,8 +2762,18 @@
       if (el) el.classList.add('active');
       else document.getElementById('screen-home').classList.add('active');
 
+      /* Las pantallas de detalle no son secciones del menú, pero cuelgan de
+         una: sin esto el menú se queda sin ningún item encendido y, ahora que
+         la luz vive en el activo, la barra se ve apagada en media app. */
+      const SECCION_PADRE = {
+        peli: 'robflix', pedidos: 'robflix',
+        rec: 'novedades', categoria: 'novedades', recomendar: 'novedades',
+        coleccion: 'colecciones', milista: 'colecciones',
+        bromendator: 'perfil', bromendators: 'perfil',
+      };
+      const seccionMenu = SECCION_PADRE[screen] || screen;
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      const a = document.querySelector(`.nav-item[data-screen="${screen}"]`);
+      const a = document.querySelector(`.nav-item[data-screen="${seccionMenu}"]`);
       if (a) a.classList.add('active');
 
       switch (screen) {
@@ -2781,6 +2797,11 @@
       updateBell();
       updateCategoryBadges();
       if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+      /* Aquí y no en el scroll: volviendo de otra sección el scroll ya está
+         en cero, así que no se dispara ningún evento y la cabecera se quedaba
+         compacta para siempre. */
+      sincronizarCabecera();
+      vigilarVolver();
     }
 
     /* ========== RENDER: HOME ========== */
@@ -6761,16 +6782,22 @@
       }
     }
 
-    function pintarCabeceraScroll() {
+    /* Una sola función decide el estado y SIEMPRE fuerza la clase, en vez de
+       confiar en el booleano. Si solo mirase el booleano, cualquier camino que
+       lo dejase desincronizado del DOM (volver de otra sección, por ejemplo)
+       dejaba la cabecera clavada hasta que el scroll cruzase el umbral. */
+    function sincronizarCabecera() {
       cabPide = false;
       const c = document.querySelector('.cab2');
       /* offsetParent es null en los fijos: hay que mirar los rects. */
       if (!c || !c.getClientRects().length) return;
       const y = window.scrollY || window.pageYOffset || 0;
       const quiere = cabCompacta ? y > CAB_SUBE : y > CAB_BAJA;
-      if (quiere === cabCompacta) return;
+      const cambia = quiere !== cabCompacta || c.classList.contains('compacta') !== quiere;
       cabCompacta = quiere;
       c.classList.toggle('compacta', quiere);
+      if (!cambia) return;
+      if (!quiere) medirCabecera();
       /* El menú del avatar cuelga de la cabecera: que siga su alto real. */
       setTimeout(() => {
         const h = Math.round(c.getBoundingClientRect().height);
@@ -6781,24 +6808,38 @@
     window.addEventListener('scroll', () => {
       if (cabPide) return;
       cabPide = true;
-      requestAnimationFrame(pintarCabeceraScroll);
+      requestAnimationFrame(sincronizarCabecera);
     }, { passive: true });
 
     window.addEventListener('resize', () => { medirCabecera(); }, { passive: true });
-    window.addEventListener('hashchange', () => {
-      /* Al volver a Inicio la cabecera arranca entera otra vez. */
-      const c = document.querySelector('.cab2');
-      if (c && cabCompacta && (window.scrollY || 0) <= CAB_SUBE) {
-        cabCompacta = false; c.classList.remove('compacta'); medirCabecera();
-      }
-    });
+
+    /* ===== Flecha de volver flotante =====
+       En una ficha larga, para volver había que subir hasta arriba del todo.
+       Cuando la flecha de la cabecera se va de pantalla, aparece esta. */
+    let ojoVolver = null;
+    function vigilarVolver() {
+      const flot = document.getElementById('volverFlot');
+      if (!flot) return;
+      if (ojoVolver) { ojoVolver.disconnect(); ojoVolver = null; }
+      flot.classList.remove('show');
+      const pant = document.querySelector('.screen.active');
+      const orig = pant && pant.querySelector('.cab-int .volver');
+      if (!orig || !window.IntersectionObserver) return;
+      ojoVolver = new IntersectionObserver(
+        ([e]) => flot.classList.toggle('show', !e.isIntersecting),
+        { threshold: 0 }
+      );
+      ojoVolver.observe(orig);
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       initApp();
       medirCabecera();
       const logo = document.querySelector('.cab2 .marca');
       if (logo) logo.addEventListener('load', medirCabecera);
-      setTimeout(medirCabecera, 600);
+      setTimeout(() => { medirCabecera(); vigilarVolver(); }, 600);
+      const flot = document.getElementById('volverFlot');
+      if (flot) flot.addEventListener('click', () => history.back());
     });
 
     /* ========== SERVICE WORKER (auto-update) ========== */

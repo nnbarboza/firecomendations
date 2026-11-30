@@ -273,7 +273,13 @@ a{color:inherit; text-decoration:none;}
 .nav{
   position:fixed; left:var(--s3); right:var(--s3);
   bottom:calc(var(--s3) + env(safe-area-inset-bottom)); z-index:60;
-  background:rgba(18,14,10,.82);
+  /* El degradado opaco de abajo no es decorativo: el backdrop-filter recoge lo
+     que haya detrás y en las pantallas con la hoja de papel la barra se volvía
+     lechosa, con lo que el hilo rojo del neón desaparecía. Esto le da base
+     oscura propia al tubo, pase lo que pase por debajo. */
+  background:
+    linear-gradient(to top, rgba(11,8,5,.96), rgba(11,8,5,.55) 42%, rgba(11,8,5,0) 72%),
+    rgba(18,14,10,.82);
   backdrop-filter:blur(18px) saturate(1.1);
   -webkit-backdrop-filter:blur(18px) saturate(1.1);
   border-radius:16px; overflow:hidden; border:0;
@@ -338,7 +344,19 @@ a{color:inherit; text-decoration:none;}
 
 /* ================= PANTALLAS INTERIORES ================= */
 /* Cabecera interior */
-.cab-int{display:flex; align-items:center; gap:var(--s3); padding:var(--s4) 0 var(--s2);}
+.cab-int{display:flex; align-items:center; gap:var(--s3); padding:var(--s5) 0 var(--s3);}
+/* Flecha flotante: aparece cuando la de la cabecera se va de pantalla. */
+.volver-flot{position:fixed; z-index:120; left:var(--s4);
+  top:calc(env(safe-area-inset-top) + 10px);
+  width:40px; height:40px; border:0; padding:0; border-radius:50%;
+  display:grid; place-items:center; color:var(--tx);
+  background:rgba(14,10,7,.72); backdrop-filter:blur(14px) saturate(1.1);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  box-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 1px rgba(246,235,214,.16);
+  opacity:0; transform:translateY(-8px) scale(.9); pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease;}
+.volver-flot svg{width:19px; height:19px;}
+.volver-flot.show{opacity:1; transform:none; pointer-events:auto;}
 .cab-int .volver{width:34px; height:34px; flex:0 0 auto; display:grid; place-items:center;
   border-radius:50%; background:var(--night-2); color:var(--tx-dim);
   box-shadow:inset 0 0 0 1.5px rgba(243,231,210,.12);}
