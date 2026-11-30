@@ -97,14 +97,16 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
 
   /* ---------- arranque ---------- */
   ok('el splash se fue', !d.getElementById('splash') || d.getElementById('splash').classList.contains('hide'));
-  ok('el carnet de socio nombra al usuario', txt('socioTxt').includes('Nico'), txt('socioTxt'));
-  ok('sin foto, el avatar del inicio no pinta la inicial',
-     d.getElementById('socioAv').style.display === 'none',
-     d.getElementById('socioAv').outerHTML.slice(0, 90));
+  ok('la cabecera trae lupa, campana y foto',
+     !!d.getElementById('bBuscar') && !!d.getElementById('bCampana') && !!d.getElementById('bYo'));
+  ok('sin foto, la cabecera no muestra imagen',
+     d.getElementById('yoFoto').style.display === 'none',
+     d.getElementById('yoFoto').outerHTML.slice(0, 90));
   w.getUserBy('nico').avatar = 'nico.webp';
   w.renderHome();
-  ok('con foto, el avatar del inicio la muestra',
-     !!d.querySelector('#socioAv img[src*="nico.webp"]'));
+  ok('con foto, la cabecera la muestra',
+     d.getElementById('yoFoto').src.includes('nico.webp'),
+     d.getElementById('yoFoto').src);
   w.getUserBy('nico').avatar = '';
   w.renderHome();
   ok('hay botón de actualizar', !!d.getElementById('homeRefresh'));
@@ -115,8 +117,6 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
 
   /* ---------- novedades ---------- */
   // Ajenas y de menos de 7 días: r1 (Ana), r4 (Ana), r5 (Leo). r6 es mía, r2 es vieja.
-  ok('el punto rojo del nav avisa de recs nuevas ajenas',
-     d.getElementById('navDotRecos').style.display !== 'none');
   await ir('#/novedades');
   ok('Recos lista también lo viejo', txt('novedadesList').includes('Serie vieja'));
   d.querySelector('#novedades-alcance [data-alcance="semana"]').dispatchEvent(new w.Event('click', { bubbles: true }));
@@ -126,7 +126,6 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   d.querySelector('#novedades-alcance [data-alcance="todas"]').dispatchEvent(new w.Event('click', { bubbles: true }));
   await espera(60);
   await espera(80);
-  ok('al abrir novedades se apaga el punto', d.getElementById('navDotRecos').style.display === 'none');
 
   /* ---------- robflix ---------- */
   ok('isRobflix lee TRUE', w.isRobflix({ categoria: 'peliculas', robflix: 'TRUE' }));
@@ -140,6 +139,62 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
      txt('recDetailContent').replace(/\s+/g,' ').slice(0,160));
   await ir('#/rec/r3');
   ok('en música no se ofrece pedir nada', !d.getElementById('pedirParaRobflix'));
+
+  /* ---------- cabecera: buscador, avisos y menú ---------- */
+  await ir('#/');
+  d.getElementById('bBuscar').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(60);
+  ok('la lupa se abre', d.getElementById('lupa').classList.contains('show'));
+  d.getElementById('qTodo').value = 'matrix';
+  w.renderBusqueda();
+  const res = txt('lupaRes');
+  ok('el buscador encuentra en el catálogo', res.includes('En Robflix'), res.replace(/\s+/g,' ').slice(0,160));
+  d.getElementById('qTodo').value = 'peli de';
+  w.renderBusqueda();
+  ok('y también en las recos', txt('lupaRes').includes('En las recos'),
+     txt('lupaRes').replace(/\s+/g,' ').slice(0,160));
+  d.getElementById('qTodo').value = 'nico';
+  w.renderBusqueda();
+  ok('y entre los socios', txt('lupaRes').includes('Socios'));
+  d.getElementById('qTodo').value = 'zzzzzz';
+  w.renderBusqueda();
+  ok('sin resultados ofrece pedirla', txt('lupaRes').includes('pedís'));
+  d.getElementById('cerrarLupa').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(40);
+  ok('la lupa se cierra', !d.getElementById('lupa').classList.contains('show'));
+
+  d.getElementById('bYo').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(60);
+  const menu = txt('hojaSocio');
+  ok('el menú trae las cinco opciones',
+     ['Mi carnet','Mi lista','Socios','Ayuda','Cambiar de socio'].every(x => menu.includes(x)), menu);
+  ok('Ayuda abre un correo',
+     (d.querySelector('#hojaSocio a[href^="mailto:"]') || {}).href !== undefined);
+  d.getElementById('veloHoja').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(40);
+  ok('el menú se cierra', !d.getElementById('hojaSocio').classList.contains('show'));
+
+  d.getElementById('bCampana').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(60);
+  ok('los avisos se abren', d.getElementById('avisos').classList.contains('show'));
+  ok('y hay algo que contar', d.querySelectorAll('#avisosLista .aviso').length > 0,
+     txt('avisosLista').replace(/\s+/g,' ').slice(0,160));
+  d.getElementById('cerrarAvisos').dispatchEvent(new w.Event('click', { bubbles: true }));
+  await espera(40);
+  ok('al cerrarlos se apaga el punto del nav',
+     d.getElementById('navDot').style.display === 'none');
+
+  /* ---------- Mi lista ---------- */
+  await ir('#/milista');
+  const antes = d.querySelectorAll('#miListaContent .reco-fila').length;
+  await w.toggleInteresaCatalogo('603');
+  w.renderMiLista();
+  ok('una peli de Robflix entra en Mi lista',
+     d.querySelectorAll('#miListaContent .reco-fila').length === antes + 1,
+     txt('miListaContent').replace(/\s+/g,' ').slice(0,140));
+  ok('y se nota que es del catálogo', txt('miListaContent').includes('En Robflix'));
+  ok('interesaCatalogo la reconoce', w.interesaCatalogo('603'));
+  ok('y no confunde otra', !w.interesaCatalogo('999'));
 
   /* ---------- pedidos: el encargado de Robflix ---------- */
   await ir('#/pedidos');
@@ -176,7 +231,14 @@ const txt = id => (d.getElementById(id) || { textContent: '' }).textContent;
   ok('c1 pendiente (no puse la mía)', pend.includes('c1'), pend.join(','));
   ok('c2 pendiente (puse rec, falta votar)', pend.includes('c2'));
   ok('c3 no pendiente (cerrada)', !pend.includes('c3'));
-  ok('el punto del nav está encendido', d.getElementById('navDot').style.display === 'block');
+  // El punto del nav lo enciende ahora la campana, no las colecciones sueltas.
+  w.localStorage.removeItem('br_avisos_nico');
+  w.updateBell();
+  ok('el punto del nav se enciende con los avisos sin ver',
+     d.getElementById('navDot').style.display === 'block');
+  const avisos = w.listaAvisos().map(a => a.txt).join(' | ');
+  ok('las listas pendientes salen en los avisos',
+     avisos.includes('Pelis argentinas') || avisos.includes('Pelis de terror'), avisos.slice(0, 180));
 
   /* ---------- filtros de colecciones ---------- */
   ok('hay chips de categoría', !!d.getElementById('colecciones-filter'));

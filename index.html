@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=9">
+  <link rel="stylesheet" href="robflix.css?v=10">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1632,14 +1632,20 @@
   <div class="app" id="app">
 
     <section class="screen" id="screen-home">
-      <header class="cabecera">
-        <img src="img/logo-robflix.png?v=14" alt="Robflix">
+      <header class="cab2">
+        <img class="marca" src="img/logo-robflix.png?v=14" alt="Robflix">
+        <button class="acc" id="bBuscar" aria-label="Buscar en todo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        </button>
+        <button class="acc" id="bCampana" aria-label="Avisos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="pip" id="pipAvisos" style="display:none;"></span>
+        </button>
+        <button class="yo" id="bYo" aria-label="Tu carnet y menú">
+          <img id="yoFoto" src="img/avatars/nico.webp" alt="">
+          <span class="caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+        </button>
       </header>
-
-      <div class="socio">
-        <span class="av" id="socioAv">N</span>
-        <span id="socioTxt">Socio</span>
-      </div>
 
       <div class="hero" id="hero"></div>
 
@@ -1695,6 +1701,17 @@
         <div style="flex:1;"><div class="sub" id="peliMeta">Película</div></div>
       </div>
       <div id="peliContent"></div>
+    </section>
+
+    <section class="screen" id="screen-milista">
+      <div class="cab-int">
+        <button class="volver" onclick="history.back()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div style="flex:1;">
+          <h1>Mi lista</h1>
+          <div class="sub" id="miListaSubtitle"></div>
+        </div>
+      </div>
+      <div id="miListaContent"></div>
     </section>
 
     <section class="screen" id="screen-pedidos">
@@ -1908,12 +1925,34 @@
 
   </div>
 
+  <!-- Buscador: catálogo, recos y socios a la vez -->
+  <div class="lupa" id="lupa">
+    <div class="fila">
+      <input type="search" id="qTodo" placeholder="Buscar en todo Robflix…" autocomplete="off" enterkeyhint="search">
+      <button class="cancelar" id="cerrarLupa" type="button">Cancelar</button>
+    </div>
+    <div id="lupaRes"></div>
+  </div>
+
+  <!-- Avisos -->
+  <div class="avisos" id="avisos">
+    <div class="cab-x">
+      <h2>Avisos</h2>
+      <button class="cancelar" id="cerrarAvisos" type="button">Cerrar</button>
+    </div>
+    <div id="avisosLista"></div>
+  </div>
+
+  <!-- Menú del socio -->
+  <div class="velo-h" id="veloHoja"></div>
+  <div class="hoja-socio" id="hojaSocio"></div>
+
   <nav class="nav">
     <div class="filas">
-      <a href="#/" class="nav-item" data-screen="home"><span class="ic-nav"><img src="img/iconos/inicio-r.png" alt=""></span>Inicio</a>
-      <a href="#/robflix" class="nav-item" data-screen="robflix"><span class="ic-nav"><img src="img/iconos/vhs.png" alt=""></span>Robflix<span class="nd" id="navDotRfx" style="display:none;"></span></a>
-      <a href="#/novedades" class="nav-item" data-screen="novedades"><span class="ic-nav"><img src="img/iconos/estrella-llena.png" alt=""></span>Recos<span class="nd" id="navDotRecos" style="display:none;"></span></a>
-      <a href="#/colecciones" class="nav-item" data-screen="colecciones"><span class="ic-nav"><img src="img/iconos/listas.png" alt=""></span>Listas<span class="nd" id="navDot" style="display:none;"></span></a>
+      <a href="#/" class="nav-item" data-screen="home"><span class="ic-nav"><img src="img/iconos/inicio-r.png" alt=""></span>Inicio<span class="nd" id="navDot" style="display:none;"></span></a>
+      <a href="#/robflix" class="nav-item" data-screen="robflix"><span class="ic-nav"><img src="img/iconos/vhs.png" alt=""></span>Robflix</a>
+      <a href="#/novedades" class="nav-item" data-screen="novedades"><span class="ic-nav"><img src="img/iconos/estrella-llena.png" alt=""></span>Recos</a>
+      <a href="#/colecciones" class="nav-item" data-screen="colecciones"><span class="ic-nav"><img src="img/iconos/listas.png" alt=""></span>Listas</a>
       <a href="#/perfil" class="nav-item" data-screen="perfil"><span class="ic-nav"><img src="img/iconos/carnet.png" alt=""></span>Carnet</a>
     </div>
     <div class="tri-nav"></div>
@@ -1921,7 +1960,9 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '1.3.0';
+    const APP_VERSION = '2.0.0';
+    // A dónde van las incidencias que mande la gente desde Ayuda.
+    const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
     const CATEGORIES = {
@@ -2398,18 +2439,13 @@
       return state.data.recomendaciones.filter(isNewRec);
     }
 
+    /* Un solo punto, en Inicio, y la campana cuenta qué pasó. Antes había uno
+       por sección y no decían de qué iban: ruido sin contenido. */
     function updateBell() {
-      // Ya no hay campana: cada sección del nav enciende su propio punto.
-      const dotRecos = document.getElementById('navDotRecos');
-      if (dotRecos) dotRecos.style.display = novedadesPendientes().length > 0 ? 'block' : 'none';
-
-      // El de Listas se enciende con las colecciones que esperan algo mío.
       const navDot = document.getElementById('navDot');
-      if (navDot) navDot.style.display = coleccionesPendientes().length > 0 ? 'block' : 'none';
-
-      // El de Robflix se enciende si Rob bajó algo desde la última vez que miraste.
-      const navRfx = document.getElementById('navDotRfx');
-      if (navRfx) navRfx.style.display = catNuevasSinVer() > 0 ? 'block' : 'none';
+      if (navDot) navDot.style.display = avisosNoVistos().length ? 'block' : 'none';
+      const pip = document.getElementById('pipAvisos');
+      if (pip) pip.style.display = avisosNoVistos().length ? 'block' : 'none';
     }
 
     function unreadCountForCategory(categoria) {
@@ -2730,6 +2766,7 @@
         case 'robflix':      renderRobflix(); break;
         case 'peli':         renderPeli(param); break;
         case 'pedidos':      renderPedidos(); break;
+        case 'milista':      renderMiLista(); break;
         case 'coleccion':    renderColeccion(param); break;
         case 'rec':          renderRecDetail(param); break;
         case 'bromendator':  renderBromendator(param); break;
@@ -2812,13 +2849,21 @@
         <a class="hero-marco" href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}">
           ${isTrustedImgUrl(c.poster)
             ? `<img src="${escapeHTML(c.poster)}" alt="">`
-            : `<div class="ph">${c.tipo === 'serie' ? '📺' : '🎬'}</div>`}
+            : `<div class="ph">${ico(c.tipo === 'serie' ? 'serie' : 'pelicula', 40)}</div>`}
           <div class="grano"></div><div class="velo"></div>
           <div class="hero-txt">
             <div class="cat">${escapeHTML(et)}</div>
             <h2>${escapeHTML(c.titulo)}</h2>
             ${sinopsis ? `<p class="bajada">${escapeHTML(sinopsis)}</p>` : ''}
-            <span class="hero-cta">Ver ficha ›</span>
+            <div class="hero-acc">
+              <span class="hero-cta">Ver ficha ›</span>
+              ${c.tmdb_id ? `<button class="hero-mas" type="button" id="heroMas"
+                 data-tmdb="${escapeHTML(String(c.tmdb_id))}"
+                 aria-pressed="${interesaCatalogo(c.tmdb_id)}"
+                 aria-label="Guardar en mi lista">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>` : ''}
+            </div>
           </div>
           ${lista.length > 1 ? `<div class="puntos">${lista.map((_, n) =>
             `<i class="${n === i ? 'on' : ''}" data-hero="${n}"></i>`).join('')}</div>` : ''}
@@ -2944,29 +2989,262 @@
       return fmtDate(ts);
     }
 
+    /* ===================== CABECERA DE INICIO ===================== */
+
+    function pintarCabecera(u) {
+      const foto = document.getElementById('yoFoto');
+      if (foto && u) {
+        const f = u.avatar && String(u.avatar).trim();
+        if (f) { foto.src = 'img/avatars/' + f; foto.style.display = ''; }
+        else { foto.style.display = 'none'; }
+        foto.parentNode.style.background = u.color || 'var(--rojo)';
+      }
+      const pip = document.getElementById('pipAvisos');
+      if (pip) pip.style.display = avisosNoVistos().length ? 'block' : 'none';
+    }
+
+    /* --------- Avisos: lo que pasó y te toca a vos --------- */
+    function listaAvisos() {
+      const yo = state.currentUser;
+      const out = [];
+
+      // Pedidos míos que ya se cumplieron o que Rob contestó
+      (state.data.pedidos || []).forEach(p => {
+        const mio = p.solicitante === yo || apoyosDe(p.id).includes(yo);
+        if (!mio) return;
+        if (String(p.estado) === 'cerrado' && p.cerrado_en) {
+          const enCat = p.tmdb_id ? catById(p.tmdb_id) : null;
+          out.push({ cuando: p.cerrado_en, icono: 'check',
+            href: enCat ? '#/peli/' + encodeURIComponent(p.tmdb_id) : '#/pedidos',
+            txt: `Ya está en Robflix <b>${escapeHTML(p.titulo)}</b>` });
+        } else if (p.respuesta && p.respondido_en) {
+          out.push({ cuando: p.respondido_en, icono: 'pedir', href: '#/pedidos',
+            txt: `<b>${escapeHTML(nombreEncargado())}</b> dijo «${escapeHTML(p.respuesta)}» sobre <b>${escapeHTML(p.titulo)}</b>` });
+        }
+      });
+
+      // Recomendaciones que alguien me dedicó
+      (state.data.recomendaciones || []).forEach(r => {
+        if (r.autor === yo) return;
+        if (!isRecForUser(r, yo)) return;
+        const quien = getUserBy(r.autor);
+        out.push({ cuando: r.timestamp, icono: 'regalo', href: '#/rec/' + r.id,
+          txt: `<b>${escapeHTML(quien ? quien.nombre : r.autor)}</b> te dedicó <b>${escapeHTML(r.titulo)}</b>` });
+      });
+
+      // Listas abiertas esperando algo mío
+      (state.data.colecciones || []).forEach(c => {
+        if (estadoColeccion(c) === 'cerrada') return;
+        const puse = (state.data.coleccionItems || []).some(i => i.coleccion_id === c.id && i.usuario === yo);
+        const vote = (state.data.coleccionVotos || []).some(v => v.coleccion_id === c.id && v.usuario === yo);
+        if (puse && vote) return;
+        out.push({ cuando: c.timestamp, icono: 'votar', href: '#/coleccion/' + c.id,
+          txt: puse ? `Te falta votar en <b>${escapeHTML(c.titulo)}</b>`
+                    : `Poné la tuya en <b>${escapeHTML(c.titulo)}</b>` });
+      });
+
+      return out.filter(a => a.cuando)
+                .sort((x, y) => new Date(y.cuando) - new Date(x.cuando))
+                .slice(0, 25);
+    }
+
+    function avisosVistosEn() {
+      try { return localStorage.getItem('br_avisos_' + state.currentUser) || ''; }
+      catch (e) { return ''; }
+    }
+    function avisosNoVistos() {
+      const corte = avisosVistosEn();
+      return listaAvisos().filter(a => !corte || new Date(a.cuando) > new Date(corte));
+    }
+
+    function renderAvisos() {
+      const avisos = listaAvisos();
+      const corte = avisosVistosEn();
+      document.getElementById('avisosLista').innerHTML = avisos.length
+        ? avisos.map(a => {
+            const nuevo = !corte || new Date(a.cuando) > new Date(corte);
+            return `<a class="aviso${nuevo ? ' nuevo' : ''}" href="${a.href}">
+              <span class="ic"><img src="img/iconos/${a.icono}.png" alt=""></span>
+              <div><div class="t">${a.txt}</div><div class="c">${fmtRelativo(a.cuando)}</div></div>
+            </a>`;
+          }).join('')
+        : `<div class="vacio"><img src="img/iconos/check.png" alt="">
+             <p>Nada nuevo. Todo al día.</p></div>`;
+    }
+
+    function abrirAvisos() {
+      renderAvisos();
+      document.getElementById('avisos').classList.add('show');
+      // Al abrirlos quedan vistos: el punto se apaga al cerrar.
+      try { localStorage.setItem('br_avisos_' + state.currentUser, new Date().toISOString()); } catch (e) {}
+    }
+
+    /* --------- Buscador: catálogo, recos y socios a la vez --------- */
+    function buscarEnTodo(q) {
+      const t = normTexto(q);
+      if (t.length < 2) return null;
+      const coincide = (...campos) => campos.some(c => normTexto(c).includes(t));
+
+      const cat = (state.data.catalogo || [])
+        .filter(c => coincide(c.titulo, c.generos, c.direccion, c.reparto)).slice(0, 12);
+      const recs = (state.data.recomendaciones || [])
+        .filter(r => coincide(r.titulo, r.subcategoria, r.comentario_autor)).slice(0, 12);
+      const socios = (state.data.usuarios || [])
+        .filter(u => String(u.activo).toUpperCase() !== 'FALSE' && coincide(u.nombre, u.username));
+      return { cat, recs, socios };
+    }
+
+    function renderBusqueda() {
+      const q = (document.getElementById('qTodo') || {}).value || '';
+      const res = buscarEnTodo(q);
+      const cont = document.getElementById('lupaRes');
+      if (!res) {
+        cont.innerHTML = `<div class="vacio"><img src="img/iconos/buscar.png" alt="">
+          <p>Escribí al menos dos letras.<br>Busca en el catálogo, en las recos y entre los socios.</p></div>`;
+        return;
+      }
+      if (!res.cat.length && !res.recs.length && !res.socios.length) {
+        cont.innerHTML = `<div class="vacio"><img src="img/iconos/vacio-buscar.png" alt="">
+          <p>Nada con “${escapeHTML(q)}”.<br><a href="#/pedidos" data-cierra-lupa>¿La pedís a Robert?</a></p></div>`;
+        return;
+      }
+      const grupo = (titulo, n, filas) => n
+        ? `<div class="grupo"><h3>${titulo} · ${n}</h3>${filas}</div>` : '';
+
+      cont.innerHTML =
+        grupo('En Robflix', res.cat.length, res.cat.map(c => `
+          <a class="reco-fila" href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}" data-cierra-lupa>
+            <span class="mini">${isTrustedImgUrl(c.poster)
+              ? `<img src="${escapeHTML(c.poster)}" alt="" loading="lazy">`
+              : `<span class="ph">${ico(c.tipo === 'serie' ? 'serie' : 'pelicula', 22)}</span>`}</span>
+            <span class="cuerpo"><span class="t">${escapeHTML(c.titulo)}</span>
+              <span class="d">${[c['año'], c.tipo === 'serie' ? 'Serie' : 'Película'].filter(Boolean).join(' · ')}</span></span>
+          </a>`).join('')) +
+        grupo('En las recos', res.recs.length, res.recs.map(r => recListItemHTML(r)).join('')) +
+        grupo('Socios', res.socios.length, res.socios.map(u => `
+          <a class="reco-fila" href="#/bromendator/${encodeURIComponent(u.username)}" data-cierra-lupa>
+            <span class="mini">${u.avatar
+              ? `<img src="img/avatars/${escapeHTML(u.avatar)}" alt="">`
+              : `<span class="ph">${escapeHTML(getInitials(u.nombre))}</span>`}</span>
+            <span class="cuerpo"><span class="t">${escapeHTML(u.nombre)}</span>
+              <span class="d">${(state.data.recomendaciones || []).filter(r => r.autor === u.username).length} recos</span></span>
+          </a>`).join(''));
+    }
+
+    /* --------- Menú del socio --------- */
+    function abrirMenuSocio() {
+      const u = getUserBy(state.currentUser) || {};
+      const n = (state.data.usuarios || []).findIndex(x => x.username === state.currentUser) + 1;
+      const vistas = (state.data.valoraciones || []).filter(v => v.usuario === state.currentUser).length
+                   + (state.data.catalogo_valoraciones || []).filter(v => v.usuario === state.currentUser).length;
+      const enLista = miLista().length;
+
+      document.getElementById('hojaSocio').innerHTML = `
+        <div class="quien">
+          ${u.avatar ? `<img src="img/avatars/${escapeHTML(u.avatar)}" alt="">`
+                     : `<span class="av" style="background:${escapeHTML(u.color || '#888')}">${escapeHTML(getInitials(u.nombre || '?'))}</span>`}
+          <div><b>${escapeHTML(u.nombre || '')}</b>
+            <span>Socio Nº ${String(n).padStart(3, '0')} · ${vistas} vistas</span></div>
+        </div>
+        <a href="#/perfil" data-cierra-hoja><img src="img/iconos/carnet.png" alt="">Mi carnet<span class="flechita">›</span></a>
+        <a href="#/milista" data-cierra-hoja><img src="img/iconos/corazon.png" alt="">Mi lista<span class="flechita">${enLista || ''} ›</span></a>
+        <a href="#/bromendators" data-cierra-hoja><img src="img/iconos/socios.png" alt="">Socios<span class="flechita">›</span></a>
+        <a href="${enlaceAyuda()}" data-cierra-hoja><img src="img/iconos/frase.png" alt="">Ayuda<span class="flechita">›</span></a>
+        <a href="#/invitacion" data-cierra-hoja><img src="img/iconos/compartir.png" alt="">Cómo instalarla<span class="flechita">›</span></a>
+        <a href="#" id="salirMenu"><img src="img/iconos/salir.png" alt="">Cambiar de socio<span class="flechita">›</span></a>
+      `;
+      document.getElementById('veloHoja').classList.add('show');
+      document.getElementById('hojaSocio').classList.add('show');
+      const salir = document.getElementById('salirMenu');
+      if (salir) salir.addEventListener('click', e => { e.preventDefault(); cerrarMenuSocio(); logout(); });
+    }
+    function cerrarMenuSocio() {
+      document.getElementById('veloHoja').classList.remove('show');
+      document.getElementById('hojaSocio').classList.remove('show');
+    }
+
+    function enlaceAyuda() {
+      const u = getUserBy(state.currentUser) || {};
+      const asunto = encodeURIComponent('Robflix: incidencia');
+      const cuerpo = encodeURIComponent(
+        `Hola Nico,\n\n\n\n---\nSocio: ${u.nombre || state.currentUser}\nVersión: ${APP_VERSION}\n`);
+      return `mailto:${EMAIL_AYUDA}?subject=${asunto}&body=${cuerpo}`;
+    }
+
+    /* --------- Mi lista: recos y catálogo marcados --------- */
+    function miLista() {
+      const yo = state.currentUser;
+      const mios = (state.data.intereses || []).filter(i => i.usuario === yo);
+      const out = [];
+      mios.forEach(i => {
+        if (i.tmdb_id) {
+          const c = catById(i.tmdb_id);
+          if (c) out.push({ tipo: 'cat', cuando: i.timestamp, item: c });
+        } else if (i.recomendacion_id) {
+          const r = (state.data.recomendaciones || []).find(x => String(x.id) === String(i.recomendacion_id));
+          if (r) out.push({ tipo: 'rec', cuando: i.timestamp, item: r });
+        }
+      });
+      return out.sort((a, b) => new Date(b.cuando || 0) - new Date(a.cuando || 0));
+    }
+
+    function interesaCatalogo(tmdbId) {
+      return (state.data.intereses || []).some(i =>
+        i.usuario === state.currentUser && String(i.tmdb_id) === String(tmdbId));
+    }
+
+    async function toggleInteresaCatalogo(tmdbId) {
+      const arr = state.data.intereses || [];
+      const i = arr.findIndex(x => x.usuario === state.currentUser && String(x.tmdb_id) === String(tmdbId));
+      const marcando = i === -1;
+      if (marcando) {
+        arr.push({ id: 'tmp-' + Date.now(), recomendacion_id: '', tmdb_id: String(tmdbId),
+                   usuario: state.currentUser, timestamp: new Date().toISOString() });
+      } else arr.splice(i, 1);
+      state.data.intereses = arr;
+      saveToCache(state.data);
+      try {
+        await apiGet('toggleInteresa', { tmdbId: String(tmdbId), usuario: state.currentUser }, { quiet: true });
+        syncInBackground();
+      } catch (err) {
+        toast('Error: ' + err.message, 'error');
+        await loadData({ silent: true, force: true, quiet: true });
+      }
+      return marcando;
+    }
+
+    function renderMiLista() {
+      const lista = miLista();
+      const cont = document.getElementById('miListaContent');
+      const sub = document.getElementById('miListaSubtitle');
+      if (sub) sub.textContent = lista.length
+        ? `${lista.length} cosa${lista.length === 1 ? '' : 's'} para después`
+        : 'Todavía vacía';
+
+      cont.innerHTML = lista.length ? lista.map(x => {
+        if (x.tipo === 'rec') return recListItemHTML(x.item);
+        const c = x.item;
+        const vals = catVals(c.tmdb_id);
+        const avg = vals.length ? vals.reduce((a, v) => a + parseFloat(v.estrellas || 0), 0) / vals.length : 0;
+        return `
+          <a class="reco-fila" href="#/peli/${encodeURIComponent(c.tmdb_id || c.plex_key)}">
+            <span class="mini">${isTrustedImgUrl(c.poster)
+              ? `<img src="${escapeHTML(c.poster)}" alt="" loading="lazy">`
+              : `<span class="ph">${ico(c.tipo === 'serie' ? 'serie' : 'pelicula', 22)}</span>`}</span>
+            <span class="cuerpo">
+              <span class="t">${escapeHTML(c.titulo)}</span>
+              <span class="d"><span class="tag" style="background:var(--night-3); color:var(--amarillo);">En Robflix</span>
+                ${c['año'] ? escapeHTML(String(c['año'])) + ' · ' : ''}${
+                avg ? `<span style="color:var(--naranja);">${'★'.repeat(Math.round(avg))}</span> ${vals.length} voto${vals.length === 1 ? '' : 's'}` : 'sin valorar'}</span>
+            </span>
+          </a>`;
+      }).join('') : `<div class="vacio"><img src="img/iconos/corazon.png" alt="">
+          <p>Acá se guarda lo que marcás con <b>Quiero verla</b>,<br>en Robflix y en las recos del grupo.</p></div>`;
+    }
+
     function renderHome() {
       const u = getUserBy(state.currentUser);
-
-      // Carnet de socio
-      const av = document.getElementById('socioAv');
-      const txt = document.getElementById('socioTxt');
-      if (u && av && txt) {
-        // Si no hay foto, no se pinta un círculo con la inicial: se quita y ya.
-        const foto = u.avatar && String(u.avatar).trim();
-        if (foto) {
-          av.style.display = '';
-          av.style.background = u.color || 'var(--rojo)';
-          av.innerHTML = `<img src="img/avatars/${escapeHTML(foto)}" alt=""
-            onerror="this.parentNode.style.display='none'">`;
-        } else {
-          av.style.display = 'none';
-          av.innerHTML = '';
-        }
-        const vistas = (state.data.valoraciones || []).filter(v => v.usuario === state.currentUser).length
-                     + (state.data.consumido   || []).filter(c => c.usuario === state.currentUser).length;
-        const n = (state.data.usuarios || []).findIndex(x => x.username === state.currentUser) + 1;
-        txt.innerHTML = `Socio Nº ${String(n).padStart(3, '0')} · <b>${escapeHTML(u.nombre)}</b> · ${vistas} vistas`;
-      }
+      pintarCabecera(u);
 
       renderHero();
 
@@ -3934,6 +4212,13 @@
             </div>
           ` : ''}
 
+          <div class="acciones" style="margin-top:var(--s4);">
+            <button class="bpill${interesaCatalogo(c.tmdb_id) ? ' si' : ''}" type="button"
+                    id="catInteresa" aria-pressed="${interesaCatalogo(c.tmdb_id)}">
+              ${interesaCatalogo(c.tmdb_id) ? 'En tu lista' : 'Quiero verla'}
+            </button>
+          </div>
+
           <div class="bloque">
             <h4>${mia ? 'Tu voto' : '¿La viste? Votala'}</h4>
             <div class="estrellas" id="catStars">
@@ -3974,6 +4259,17 @@
       `;
 
       // Estrellas: se marcan al tocar, se guardan al pulsar Guardar.
+      const btnInt = document.getElementById('catInteresa');
+      if (btnInt) {
+        btnInt.addEventListener('click', async () => {
+          const ahora = !interesaCatalogo(c.tmdb_id);
+          btnInt.setAttribute('aria-pressed', String(ahora));
+          btnInt.classList.toggle('si', ahora);
+          btnInt.textContent = ahora ? 'En tu lista' : 'Quiero verla';
+          await toggleInteresaCatalogo(c.tmdb_id);
+        });
+      }
+
       let pendientes = mia ? parseFloat(mia.estrellas) : 0;
       content.querySelectorAll('#catStars [data-star]').forEach(st => {
         st.addEventListener('click', () => {
@@ -6392,6 +6688,56 @@
       btn.classList.add('spinning');
       forceAppReset();
     });
+    /* ===== Cabecera: lupa, campana y menú ===== */
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest && e.target.closest(
+        '#bBuscar, #cerrarLupa, #bCampana, #cerrarAvisos, #bYo, #veloHoja, [data-cierra-lupa], [data-cierra-hoja]');
+      if (!t) return;
+      const lupa = document.getElementById('lupa');
+      if (t.id === 'bBuscar') {
+        lupa.classList.add('show');
+        renderBusqueda();
+        const q = document.getElementById('qTodo');
+        q.value = ''; setTimeout(() => q.focus(), 60);
+      } else if (t.id === 'cerrarLupa' || t.hasAttribute('data-cierra-lupa')) {
+        lupa.classList.remove('show');
+      } else if (t.id === 'bCampana') {
+        abrirAvisos();
+      } else if (t.id === 'cerrarAvisos') {
+        document.getElementById('avisos').classList.remove('show');
+        updateBell();
+      } else if (t.id === 'bYo') {
+        abrirMenuSocio();
+      } else if (t.id === 'veloHoja' || t.hasAttribute('data-cierra-hoja')) {
+        cerrarMenuSocio();
+      }
+    });
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'qTodo') {
+        clearTimeout(state._lupaTimer);
+        state._lupaTimer = setTimeout(renderBusqueda, 180);
+      }
+    });
+    // Un aviso o un resultado llevan a otra pantalla: cerramos lo que esté abierto.
+    window.addEventListener('hashchange', () => {
+      document.getElementById('lupa').classList.remove('show');
+      document.getElementById('avisos').classList.remove('show');
+      cerrarMenuSocio();
+    });
+
+    /* El + del hero manda el título a Mi lista sin salir de Inicio. */
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest && e.target.closest('#heroMas');
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      const id = b.dataset.tmdb;
+      if (!id) return;
+      const ahora = !interesaCatalogo(id);
+      b.setAttribute('aria-pressed', String(ahora));
+      await toggleInteresaCatalogo(id);
+      toast(ahora ? 'Guardada en Mi lista' : 'Fuera de Mi lista', 'success');
+    });
+
     window.addEventListener('DOMContentLoaded', initApp);
 
     /* ========== SERVICE WORKER (auto-update) ========== */
