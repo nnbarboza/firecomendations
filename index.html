@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=16">
+  <link rel="stylesheet" href="robflix.css?v=17">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1597,7 +1597,7 @@
       <header class="cabecera"><img src="img/logo-robflix.png?v=14" alt="Robflix"></header>
 
       <p class="bv-sobre">Te invitaron al videoclub</p>
-      <h1 class="bv-titulo">Robflix y BROmendations, en una sola app</h1>
+      <h1 class="bv-titulo">Robflix y las Recos, en una sola app</h1>
       <p class="bv-bajada">La plataforma y las recomendaciones del grupo, juntas por fin.
         Sin cuentas ni contraseñas: elegís tu nombre y listo.</p>
 
@@ -1664,7 +1664,7 @@
       <div class="rail" id="rfxRow"></div>
 
       <div class="seccion">
-        <h2>BROmendations</h2><span class="tri"></span><a href="#/novedades">Ver todas ›</a>
+        <h2>Recos</h2><span class="tri"></span><a href="#/novedades">Ver todas ›</a>
       </div>
       <div class="fichas" id="recsRow"></div>
 
@@ -1902,7 +1902,7 @@
     <section class="screen" id="screen-novedades">
       <div class="cab-int">
         <div style="flex:1;">
-          <h1>BROmendations</h1>
+          <h1>Recos</h1>
           <div class="sub" id="novedadesSubtitle"></div>
         </div>
         <div class="acc-cab" id="novedadesHeaderActions"></div>
@@ -1971,7 +1971,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.4.2';
+    const APP_VERSION = '2.5.0';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -1987,7 +1987,7 @@
     const state = {
       currentUser: null,
       data: { usuarios: [], recomendaciones: [], valoraciones: [], reacciones: [], consumido: [], intereses: [], colecciones: [], coleccionItems: [], coleccionVotos: [],
-             catalogo: [], pedidos: [], pedidoApoyos: [] },
+             catalogo: [], pedidos: [], pedidoApoyos: [], respuestas: [] },
       formNew: { categoria: null, subcategoria: null },
     };
 
@@ -2031,7 +2031,7 @@
        se rellena con [] en vez de dejar un undefined que mata la app entera. */
     const TABLAS = ['usuarios', 'recomendaciones', 'valoraciones', 'reacciones', 'consumido', 'intereses',
                     'colecciones', 'coleccionItems', 'coleccionVotos',
-                    'catalogo', 'pedidos', 'pedidoApoyos'];
+                    'catalogo', 'pedidos', 'pedidoApoyos', 'respuestas'];
     function normalizar(d) {
       const out = {};
       const src = d || {};
@@ -2149,6 +2149,115 @@
       return v.reduce((a, x) => a + parseFloat(x.estrellas || 0), 0) / v.length;
     }
     function getMyRating(recId)   { return state.data.valoraciones.find(v => v.recomendacion_id === recId && v.usuario === state.currentUser); }
+
+    /* ========== RESPUESTAS A LAS REVIEWS ==========
+       Un solo nivel: se responde a la review, nunca a otra respuesta. El hilo
+       se repinta solo (pintarHilo) en vez de volver a montar la ficha entera,
+       que si no al responder se te va el scroll al principio. */
+    const RESP_MAX = 500;
+
+    function respuestasDe(valId) {
+      return (state.data.respuestas || [])
+        .filter(r => String(r.valoracion_id) === String(valId))
+        .sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
+    }
+
+    function respuestaHTML(r) {
+      const u = getUserBy(r.usuario);
+      const mia = String(r.usuario) === String(state.currentUser);
+      return `
+        <div class="resp">
+          ${avatarHTML(r.usuario)}
+          <div class="resp-cuerpo">
+            <div class="resp-quien">${escapeHTML(u ? u.nombre : r.usuario)}
+              <span class="resp-cuando">${fmtDate(r.timestamp)}</span></div>
+            <p>${escapeHTML(r.texto)}</p>
+          </div>
+          ${(mia || isAdmin()) ? `<button type="button" class="resp-x" data-borrar-resp="${escapeHTML(String(r.id))}" aria-label="Borrar respuesta">${ico('borrar', 12)}</button>` : ''}
+        </div>`;
+    }
+
+    const SVG_BOCADILLO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a7.5 7.5 0 0 1-7.5 7.5H8l-4 2.5.9-3.6A7.5 7.5 0 1 1 20.5 12z"/></svg>';
+
+    function hiloHTML(valId) {
+      const id = escapeHTML(String(valId));
+      const rs = respuestasDe(valId);
+      return `
+        <div class="hilo" data-hilo="${id}">
+          ${rs.map(respuestaHTML).join('')}
+          <button type="button" class="resp-abrir" data-responder-val="${id}">${SVG_BOCADILLO}${rs.length ? 'Sumarte' : 'Responder'}</button>
+          <div class="resp-form" data-form="${id}" hidden>
+            <textarea class="resp-ta" rows="2" maxlength="${RESP_MAX}" placeholder="Decí lo tuyo…"></textarea>
+            <div class="resp-acc">
+              <button type="button" class="resp-cancel" data-cancelar-resp="${id}">Cancelar</button>
+              <button type="button" class="resp-enviar" data-enviar-resp="${id}">Responder</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function pintarHilo(valId) {
+      const el = document.querySelector(`.hilo[data-hilo="${CSS.escape(String(valId))}"]`);
+      if (el) el.outerHTML = hiloHTML(valId);
+    }
+
+    /* La review con su hilo. La usan la ficha de reco y la del catálogo: antes
+       cada una tenía su copia del mismo markup y se iban separando. */
+    function opinionHTML(v) {
+      const u = getUserBy(v.usuario);
+      const n = Math.round(parseFloat(v.estrellas || 0));
+      return `
+        <div class="opinion">
+          ${avatarHTML(v.usuario)}
+          <div style="flex:1; min-width:0;">
+            <div class="quien">${escapeHTML(u ? u.nombre : v.usuario)}
+              <span style="color:var(--naranja);">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>
+            </div>
+            ${v.comentario ? `<p>${escapeHTML(v.comentario)}</p>` : ''}
+            ${hiloHTML(v.id)}
+          </div>
+        </div>`;
+    }
+
+    async function enviarRespuesta(valId, texto, btn) {
+      const limpio = String(texto || '').trim();
+      if (!limpio) { toast('Escribí algo primero', 'error'); return; }
+      if (limpio.length > RESP_MAX) { toast('Te pasaste de largo', 'error'); return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+      try {
+        const res = await apiGet('createRespuesta', {
+          valoracionId: valId, usuario: state.currentUser, texto: limpio,
+        }, { quiet: true });
+        /* Se pinta con lo que ya sabemos y se recarga en segundo plano: así la
+           respuesta aparece al instante y no después de ir y volver al Sheet. */
+        state.data.respuestas = state.data.respuestas || [];
+        state.data.respuestas.push({
+          id: res.id || ('tmp-' + Date.now()), valoracion_id: String(valId),
+          usuario: state.currentUser, texto: limpio, timestamp: new Date().toISOString(),
+        });
+        pintarHilo(valId);
+        loadData({ silent: true, force: true, quiet: true }).catch(() => {});
+      } catch (err) {
+        toast('No se pudo responder: ' + err.message, 'error');
+        if (btn) { btn.disabled = false; btn.textContent = 'Responder'; }
+      }
+    }
+
+    async function borrarRespuesta(id) {
+      const fila = (state.data.respuestas || []).find(r => String(r.id) === String(id));
+      if (!fila) return;
+      if (!confirm('¿Borrar tu respuesta?')) return;
+      const valId = fila.valoracion_id;
+      state.data.respuestas = state.data.respuestas.filter(r => String(r.id) !== String(id));
+      pintarHilo(valId);
+      try {
+        await apiGet('deleteRespuesta', { id: id, usuario: state.currentUser }, { quiet: true });
+      } catch (err) {
+        toast('No se pudo borrar: ' + err.message, 'error');
+        loadData({ silent: true, force: true, quiet: true }).catch(() => {});
+      }
+    }
+
     function getMyReaction(recId) { return state.data.reacciones.find(r => r.recomendacion_id === recId && r.usuario === state.currentUser); }
     function isAdmin() {
       const u = getUserBy(state.currentUser);
@@ -2309,6 +2418,10 @@
        la carpeta con ese s de más, el icono daba 404 y Static Maps tumba la petición entera
        cuando no puede bajar el marcador, así que TODOS los rincones con mapa salían rotos. */
     const MARKER_BASE_URL = 'https://nnbarboza.github.io/firecomendations/img';
+    /* Para los enlaces que salen de la app (WhatsApp, mails). No vale
+       location.href: al instalarla como PWA puede llevar el ?_t= de la recarga
+       del service worker y se comparte un link con basura. */
+    const APP_URL_PUBLICA = 'https://nnbarboza.github.io/firecomendations/';
     
     /**
      * Convierte el `imagen_url` del Sheet en una URL renderizable.
@@ -2819,7 +2932,7 @@
 
     /* ========== RENDER: HOME ========== */
     /* ========== INICIO ==========
-       Hero + Novedades de Robflix + BROmendations + Chimentos. */
+       Hero + Novedades de Robflix + Recos + Chimentos. */
 
     /* El hero rota entre cuatro fuentes, todas automáticas: no hace falta que
        nadie cure nada y siempre hay algo que mostrar. */
@@ -3060,6 +3173,32 @@
           out.push({ cuando: p.respondido_en, icono: 'pedir', href: '#/pedidos',
             txt: `<b>${escapeHTML(nombreEncargado())}</b> dijo «${escapeHTML(p.respuesta)}» sobre <b>${escapeHTML(p.titulo)}</b>` });
         }
+      });
+
+      /* Respuestas en hilos donde dije algo: en mi review, o donde ya había
+         respondido yo. Si solo avisara de la primera, el debate se muere
+         porque el tercero en entrar no se entera de nada. */
+      const valsMias = new Set((state.data.valoraciones || [])
+        .filter(v => String(v.usuario) === String(yo)).map(v => String(v.id)));
+      const hilosMios = new Set((state.data.respuestas || [])
+        .filter(r => String(r.usuario) === String(yo)).map(r => String(r.valoracion_id)));
+      (state.data.respuestas || []).forEach(r => {
+        if (String(r.usuario) === String(yo)) return;
+        const enMiReview = valsMias.has(String(r.valoracion_id));
+        if (!enMiReview && !hilosMios.has(String(r.valoracion_id))) return;
+        const val = (state.data.valoraciones || []).find(v => String(v.id) === String(r.valoracion_id));
+        if (!val) return;
+        const quien = getUserBy(r.usuario);
+        const recId = String(val.recomendacion_id || '');
+        const esCat = recId.indexOf('plex_') === 0;
+        const obra = esCat
+          ? (catById(recId.slice(5)) || {}).titulo
+          : ((state.data.recomendaciones || []).find(x => String(x.id) === recId) || {}).titulo;
+        out.push({
+          cuando: r.timestamp, icono: 'socios',
+          href: esCat ? '#/peli/' + encodeURIComponent(recId.slice(5)) : '#/rec/' + recId,
+          txt: `<b>${escapeHTML(quien ? quien.nombre : r.usuario)}</b> ${enMiReview ? 'respondió a tu review' : 'siguió el hilo'}${obra ? ` de <b>${escapeHTML(obra)}</b>` : ''}`,
+        });
       });
 
       // Recomendaciones que alguien me dedicó
@@ -3340,7 +3479,7 @@
           : `<p style="color:var(--tx-dim2); font-size:13px; padding:0 var(--s-4);">El catálogo todavía no se sincronizó.</p>`;
       }
 
-      // BROmendations
+      // Recos
       const row = document.getElementById('recsRow');
       if (row) {
         const recs = [...state.data.recomendaciones]
@@ -4405,20 +4544,7 @@
           ${vals.length ? `
             <div class="bloque">
               <h4>Lo que dice el grupo</h4>
-              ${vals.map(v => {
-                const u = getUserBy(v.usuario);
-                return `
-                  <div class="opinion">
-                    ${avatarHTML(v.usuario)}
-                    <div style="flex:1; min-width:0;">
-                      <div class="quien">${escapeHTML(u ? u.nombre : v.usuario)}
-                        <span style="color:var(--naranja);">${'★'.repeat(Math.round(parseFloat(v.estrellas || 0)))}${'☆'.repeat(5 - Math.round(parseFloat(v.estrellas || 0)))}</span>
-                      </div>
-                      ${v.comentario ? `<p>${escapeHTML(v.comentario)}</p>` : ''}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+              ${vals.map(opinionHTML).join('')}
             </div>
           ` : ''}
         </div>
@@ -4537,6 +4663,9 @@
       document.querySelectorAll('#pedidosContent [data-apoyar]').forEach(b => {
         b.addEventListener('click', () => apoyarPedidoUI(b.dataset.apoyar));
       });
+      document.querySelectorAll('#pedidosContent [data-wasap]').forEach(b => {
+        b.addEventListener('click', () => avisarPorWhatsApp(b.dataset.wasap));
+      });
       document.querySelectorAll('#pedidosContent [data-responder]').forEach(b => {
         b.addEventListener('click', () => responderPedidoUI(b.dataset.responder, b.dataset.estado));
       });
@@ -4544,6 +4673,8 @@
         b.addEventListener('click', () => borrarPedidoUI(b.dataset.borrarPedido));
       });
     }
+
+    const SVG_WASAP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.17c-.24.68-1.42 1.3-1.95 1.34-.5.04-.98.22-3.3-.69-2.78-1.1-4.55-3.95-4.69-4.14-.14-.18-1.13-1.5-1.13-2.87s.72-2.03.98-2.31c.25-.28.55-.35.73-.35h.52c.17 0 .4-.06.62.48.24.57.8 1.97.87 2.11.07.14.12.31.02.5-.1.18-.14.3-.28.46-.14.17-.3.37-.42.5-.14.14-.29.29-.12.57.17.28.74 1.22 1.59 1.98 1.1.98 2.02 1.28 2.3 1.42.28.14.45.12.61-.07.17-.19.71-.83.9-1.11.19-.28.37-.23.63-.14.25.09 1.65.78 1.93.92.28.14.47.21.54.33.07.11.07.65-.17 1.33z"/></svg>';
 
     function pedidoCardHTML(p, cerrado) {
       const quien = getUserBy(p.solicitante);
@@ -4570,6 +4701,10 @@
                   escapeHTML(quien ? quien.nombre : p.solicitante)} · ${fmtDate(p.timestamp)}${
                   p.comentario ? ` · «${escapeHTML(p.comentario)}»` : ''}`}</span>
             ${p.respuesta ? `<span class="respuesta">${ico('socios', 14)}<b>${escapeHTML(nombreEncargado())}:</b> «${escapeHTML(p.respuesta)}»</span>` : ''}
+            ${cerrado && mando ? `
+              <span style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:4px;">
+                <button type="button" class="mas1 si wa" data-wasap="${p.id}">${SVG_WASAP}Avisar por WhatsApp</button>
+              </span>` : ''}
             ${cerrado ? '' : `
               <span style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <button type="button" class="mas1" data-apoyar="${p.id}" aria-pressed="${yo}">${apoyos.length || ''} Yo también</button>
@@ -4673,6 +4808,20 @@
                   ayuda: 'Queda en la cola marcada, para que nadie la vuelva a pedir.',
                   ph: 'Ej: no la encuentro en ningún lado' },
     };
+
+    /* Abre WhatsApp con el mensaje ya escrito y que Robert elija el chat. Sin
+       número en el wa.me no hace falta guardar el teléfono de nadie. */
+    function avisarPorWhatsApp(pedidoId) {
+      const p = (state.data.pedidos || []).find(x => String(x.id) === String(pedidoId));
+      if (!p) return;
+      const quien = getUserBy(p.solicitante);
+      const idLimpio = /^[0-9]+$/.test(String(p.tmdb_id || '')) ? String(p.tmdb_id) : '';
+      const link = APP_URL_PUBLICA + (idLimpio ? '#/peli/' + idLimpio : '#/robflix');
+      const texto = `Ya está en Robflix: ${p.titulo}${p['año'] ? ` (${p['año']})` : ''}`
+        + (quien ? `, la pidió ${quien.nombre}` : '')
+        + `.\n${link}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+    }
 
     async function responderPedidoUI(pedidoId, estado) {
       const cfg = RESPUESTAS[estado];
@@ -6280,20 +6429,7 @@
         ${valoraciones.length ? `
           <div class="detail-section">
             <h3>Lo que dice el grupo</h3>
-            ${valoraciones.map(v => {
-              const usr = getUserBy(v.usuario);
-              return `
-                <div class="opinion">
-                  ${avatarHTML(v.usuario)}
-                  <div style="flex:1; min-width:0;">
-                    <div class="quien">${escapeHTML(usr ? usr.nombre : v.usuario)}
-                      <span style="color:var(--naranja);">${'★'.repeat(Math.round(parseFloat(v.estrellas || 0)))}${'☆'.repeat(5 - Math.round(parseFloat(v.estrellas || 0)))}</span>
-                    </div>
-                    ${v.comentario ? `<p>${escapeHTML(v.comentario)}</p>` : ''}
-                  </div>
-                </div>
-              `;
-            }).join('')}
+            ${valoraciones.map(opinionHTML).join('')}
           </div>
         ` : ''}
         </div>
@@ -6863,6 +6999,46 @@
       btn.classList.add('spinning');
       forceAppReset();
     });
+    /* ===== Respuestas a las reviews =====
+       Delegado en document porque los hilos viven en dos pantallas distintas
+       (ficha de reco y ficha de peli) y se repintan solos. */
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest && e.target.closest('[data-responder-val], [data-cancelar-resp], [data-enviar-resp], [data-borrar-resp]');
+      if (!t) return;
+
+      const abrir = t.dataset.responderVal;
+      if (abrir) {
+        const hilo = t.closest('.hilo');
+        const form = hilo && hilo.querySelector('.resp-form');
+        if (!form) return;
+        t.hidden = true;
+        form.hidden = false;
+        const ta = form.querySelector('.resp-ta');
+        if (ta) ta.focus();
+        return;
+      }
+
+      const cancelar = t.dataset.cancelarResp;
+      if (cancelar) {
+        const hilo = t.closest('.hilo');
+        const form = hilo && hilo.querySelector('.resp-form');
+        const abre = hilo && hilo.querySelector('.resp-abrir');
+        if (form) { form.hidden = true; const ta = form.querySelector('.resp-ta'); if (ta) ta.value = ''; }
+        if (abre) abre.hidden = false;
+        return;
+      }
+
+      const enviar = t.dataset.enviarResp;
+      if (enviar) {
+        const hilo = t.closest('.hilo');
+        const ta = hilo && hilo.querySelector('.resp-ta');
+        enviarRespuesta(enviar, ta ? ta.value : '', t);
+        return;
+      }
+
+      if (t.dataset.borrarResp) borrarRespuesta(t.dataset.borrarResp);
+    });
+
     /* ===== Cabecera: lupa, campana y menú ===== */
     document.addEventListener('click', (e) => {
       const t = e.target.closest && e.target.closest(

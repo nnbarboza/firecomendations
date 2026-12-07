@@ -556,6 +556,7 @@ function contrato() {
        { id: 'i4', coleccion_id: 'c2', rec_id: 'r5', usuario: 'leo', timestamp: iso2(n - 2 * 3600e3) },
        { id: 'i5', coleccion_id: 'c2', rec_id: 'r6', usuario: 'nico', timestamp: iso2(n - 2 * 3600e3) }]),
     ColeccionVotos: hojaFalsa(['id', 'coleccion_id', 'rec_id', 'usuario', 'timestamp']),
+    Respuestas: hojaFalsa(['valoracion_id', 'texto', 'id', 'timestamp', 'usuario']),
   };
 
   const ctx = {
@@ -665,6 +666,40 @@ function contrato() {
   ok('CONTRATO: no la borra quien no es creador', llamar({ action: 'deleteColeccion', id: 'c8', usuario: 'ana' }).ok === false);
   ok('CONTRATO: el creador sí la borra', llamar({ action: 'deleteColeccion', id: 'c8', usuario: 'nico' }).ok === true);
   ok('CONTRATO: se lleva sus items', hojas.ColeccionItems._rows.filter(x => x[1] === 'c8').length === 0);
+
+  /* Respuestas a las reviews */
+  llamar({ action: 'rateRec', recId: 'r4', usuario: 'ana', estrellas: 4, comentario: 'Lentísima' });
+  const HV = hojas.Valoraciones._rows[0];
+  const valAna = hojas.Valoraciones._rows.find(x => x[HV.indexOf('recomendacion_id')] === 'r4'
+                                                 && x[HV.indexOf('usuario')] === 'ana');
+  const valId = valAna[HV.indexOf('id')];
+  const r1 = llamar({ action: 'createRespuesta', valoracionId: valId, usuario: 'nico', texto: 'Contemplativa' });
+  ok('CONTRATO: se responde a una review', r1.ok === true && !!r1.id, JSON.stringify(r1));
+  const HR = hojas.Respuestas._rows[0];
+  const respsDe = (vid) => hojas.Respuestas._rows.slice(1)
+    .filter(x => x[HR.indexOf('valoracion_id')] === vid);
+  ok('CONTRATO: la respuesta queda colgada de la review', respsDe(valId).length === 1);
+  ok('CONTRATO: escribe por nombre de columna, no por posición',
+     respsDe(valId)[0][HR.indexOf('texto')] === 'Contemplativa'
+     && respsDe(valId)[0][HR.indexOf('usuario')] === 'nico',
+     JSON.stringify(respsDe(valId)[0]));
+
+  ok('CONTRATO: no se responde vacío',
+     llamar({ action: 'createRespuesta', valoracionId: valId, usuario: 'nico', texto: '   ' }).ok === false);
+  ok('CONTRATO: no responde un usuario desconocido',
+     llamar({ action: 'createRespuesta', valoracionId: valId, usuario: 'intruso', texto: 'hola' }).ok === false);
+  ok('CONTRATO: no se responde a una review que no existe',
+     llamar({ action: 'createRespuesta', valoracionId: 'val-fantasma', usuario: 'nico', texto: 'hola' }).ok === false);
+  ok('CONTRATO: no se pasa de largo',
+     llamar({ action: 'createRespuesta', valoracionId: valId, usuario: 'nico', texto: 'x'.repeat(501) }).ok === false);
+
+  ok('CONTRATO: no borra la respuesta de otro',
+     llamar({ action: 'deleteRespuesta', id: r1.id, usuario: 'ana' }).ok === false);
+  ok('CONTRATO: el autor sí la borra',
+     llamar({ action: 'deleteRespuesta', id: r1.id, usuario: 'nico' }).ok === true);
+  ok('CONTRATO: y desaparece de la hoja', respsDe(valId).length === 0);
+  ok('CONTRATO: borrar una que ya no está no es un error',
+     llamar({ action: 'deleteRespuesta', id: r1.id, usuario: 'nico' }).ok === true);
 
   /* Perfil */
   const up = llamar({ action: 'updateProfile', username: 'nico', fav_pelicula: 'Pizza, birra, faso', fav_frase: 'Hasta la vista' });
