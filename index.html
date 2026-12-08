@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=17">
+  <link rel="stylesheet" href="robflix.css?v=18">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1657,6 +1657,7 @@
       <div class="cab2-hueco" id="cabHueco"></div>
 
       <div class="hero" id="hero"></div>
+      <div id="cajaLista"></div>
 
       <div class="seccion">
         <h2>Novedades</h2><span class="tri"></span><a href="#/robflix">Ver todo ›</a>
@@ -1676,7 +1677,7 @@
       <div class="cupon" id="cupon">
         <span class="muesca i"></span><span class="muesca d"></span>
         <a class="cupon-fila" href="#/recomendar">
-          <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
+          <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu reco</span></span>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
         </a>
         <a class="cupon-fila" href="#/pedidos">
@@ -1971,7 +1972,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.5.0';
+    const APP_VERSION = '2.6.0';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -3448,11 +3449,59 @@
           <p>Acá se guarda lo que marcás con <b>Quiero verla</b>,<br>en Robflix y en las recos del grupo.</p></div>`;
     }
 
+    /* ===== Empujón a las listas en la portada =====
+       Las listas estaban enterradas en su pestaña y no las abría nadie. Esto
+       saca a la portada la que te está esperando a vos, y SOLO esa: si no te
+       falta nada, la caja no existe. Una caja fija que diga "mirá las listas"
+       se vuelve papel pintado en una semana y deja de verse. */
+    function listaQueMeEspera() {
+      return (state.data.colecciones || [])
+        .filter(c => estadoColeccion(c) !== 'cerrada')
+        .filter(c => !(miItemEn(c.id) && miVotoEn(c.id)))
+        .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))[0] || null;
+    }
+
+    function renderCajaLista() {
+      const caja = document.getElementById('cajaLista');
+      if (!caja) return;
+      const col = listaQueMeEspera();
+      if (!col) { caja.innerHTML = ''; return; }
+
+      const items = itemsDe(col.id);
+      const votos = votosDe(col.id);
+      const total = usuariosActivos().length;
+      const puse = !!miItemEn(col.id);
+      const votando = estadoColeccion(col) === 'votacion';
+
+      /* Si todavía no pusiste la tuya, eso manda aunque la votación ya esté
+         abierta: votar sin haber jugado es mirar desde la ventana. */
+      const cta = !puse ? 'Poné la tuya' : 'Votá la que gana';
+      const pie = !puse
+        ? (votando
+            ? `${items.length} opciones sobre la mesa · todavía estás a tiempo`
+            : `${items.length} de ${COL_MIN_RECS} para que arranque la votación`)
+        : `${votos.length} de ${total} ya votaron`;
+
+      caja.innerHTML = `
+        <a class="llamada" href="#/coleccion/${encodeURIComponent(col.id)}">
+          <span class="llamada-ico">${ico('votar', 22)}</span>
+          <span class="llamada-txt">
+            <span class="llamada-sobre">Te esperan en una lista</span>
+            <b>${escapeHTML(col.titulo)}</b>
+            <span class="llamada-pie">${escapeHTML(pie)}</span>
+          </span>
+          <span class="llamada-cta">${escapeHTML(cta)}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </span>
+        </a>`;
+    }
+
     function renderHome() {
       const u = getUserBy(state.currentUser);
       pintarCabecera(u);
 
       renderHero();
+      renderCajaLista();
 
       // Novedades de Robflix
       const rfx = document.getElementById('rfxRow');
@@ -3733,7 +3782,7 @@
       const cupon = `
         <div class="cupon simple" style="margin-top:var(--s5);">
           <a class="cupon-fila" href="#/recomendar">
-            <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu BROmendation</span></span>
+            <span class="t"><b>¿Viste algo bueno?</b><span>Lanzá tu reco</span></span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
           </a>
         </div>`;

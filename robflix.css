@@ -466,6 +466,33 @@ a{color:inherit; text-decoration:none;}
 .resp-enviar{background:var(--rojo); color:#fff;}
 .resp-enviar:disabled{opacity:.6;}
 
+/* ===== Llamada a participar en una lista, en la portada =====
+   Va justo bajo el hero y sobre fondo oscuro, así que no puede ser otra
+   tarjeta de papel: con el hero encima y los raíles debajo, un tercer bloque
+   crema parte la portada en dos. Carbón con un filete amarillo a la
+   izquierda, que es lo mismo que hace el menú para marcar lo activo. */
+.llamada{display:flex; align-items:center; gap:11px; max-width:540px;
+  margin:0 auto var(--s5); padding:13px 14px 13px 13px;
+  border-radius:14px; text-decoration:none;
+  background:linear-gradient(100deg, rgba(253,206,26,.1), rgba(23,18,13,.9) 46%);
+  border:1px solid rgba(253,206,26,.22); border-left:3px solid var(--amarillo);
+  box-shadow:0 6px 16px rgba(0,0,0,.4);}
+.llamada:active{transform:scale(.99);}
+.llamada-ico{flex:0 0 auto; width:38px; height:38px; border-radius:11px;
+  display:grid; place-items:center; background:rgba(253,206,26,.14);}
+.llamada-ico img{width:22px; height:22px; display:block;}
+.llamada-txt{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px;}
+.llamada-sobre{font-size:9.5px; font-weight:800; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--amarillo);}
+.llamada-txt b{font-size:15px; font-weight:800; color:var(--tx); line-height:1.2;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.llamada-pie{font-size:11.5px; color:var(--tx-dim2); font-weight:600;}
+.llamada-cta{flex:0 0 auto; display:inline-flex; align-items:center; gap:2px;
+  font-size:11.5px; font-weight:800; color:var(--amarillo);}
+.llamada-cta svg{width:13px; height:13px;}
+/* En pantallas estrechas el CTA se come el título: ahí basta la flecha. */
+@media (max-width:359px){ .llamada-cta{font-size:0; gap:0;} }
+
 /* Botón de WhatsApp del encargado, en la tarjeta del pedido. */
 .wa{display:inline-flex; align-items:center; gap:5px;}
 .wa svg{width:14px; height:14px;}
