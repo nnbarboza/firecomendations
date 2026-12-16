@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=19">
+  <link rel="stylesheet" href="robflix.css?v=23">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1544,8 +1544,10 @@
     }
     .wa-btn svg { color: #25D366; }
     /* Hueco para el nav flotante */
-    .screen { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
-    #screen-home { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+    /* La barra ya no flota, así que el colchón es su alto justo (58) más
+       aire, sin el hueco de 12 que había debajo de la píldora. */
+    .screen { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    #screen-home { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
     /* En Inicio el fade entra solo con opacidad. El fadeIn general usa
        transform, y un ancestro con transform se convierte en el bloque
        contenedor de los position:fixed que lleva dentro: la cabecera fija se
@@ -1972,7 +1974,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.7.0';
+    const APP_VERSION = '2.8.0';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';

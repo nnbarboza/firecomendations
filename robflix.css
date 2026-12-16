@@ -27,7 +27,7 @@
 
   --r-sm:6px; --r:14px; --r-lg:20px; --pill:999px;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:36px;
-  --nav-alto:66px;
+  --nav-alto:58px;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html{background:var(--night);}
@@ -269,56 +269,52 @@ a{color:inherit; text-decoration:none;}
   letter-spacing:.1em; text-transform:uppercase; color:var(--tx-dim2);}
 
 /* ================= NAV ================= */
-/* Flotante, con el filete tricolor abajo: el detalle rollo consola. */
+/* A lo ancho y pegada abajo. Pasó de flotante por dos razones: las esquinas
+   inferiores vuelven a ser tocables (con la píldora el pulgar no daba a nada
+   en los extremos) y, contra toda intuición, ocupa menos: 76px contra los 86
+   que sumaba la píldora con su hueco. El precio es el neón, que antes se
+   derramaba por debajo y ahí ya no hay sitio: se muda al canto de arriba. */
 .nav{
-  position:fixed; left:var(--s3); right:var(--s3);
-  bottom:calc(var(--s3) + env(safe-area-inset-bottom)); z-index:60;
+  position:fixed; left:0; right:0; bottom:0; z-index:60;
+  padding-bottom:env(safe-area-inset-bottom);
   /* El degradado opaco de abajo no es decorativo: el backdrop-filter recoge lo
      que haya detrás y en las pantallas con la hoja de papel la barra se volvía
      lechosa, con lo que el hilo rojo del neón desaparecía. Esto le da base
      oscura propia al tubo, pase lo que pase por debajo. */
-  background:
-    linear-gradient(to top, rgba(11,8,5,.96), rgba(11,8,5,.55) 42%, rgba(11,8,5,0) 72%),
-    rgba(18,14,10,.82);
-  backdrop-filter:blur(18px) saturate(1.1);
-  -webkit-backdrop-filter:blur(18px) saturate(1.1);
-  border-radius:16px; overflow:hidden; border:0;
-  /* El neón va abajo y solo abajo: sombra negra para despegar la barra del
-     fondo y dos halos cálidos cortos, uno pegado y otro abierto. Si el glow
-     rodeara toda la barra se vuelve una luz de feria. */
+  /* Sólida salvo una franja de cristal en el canto de arriba. Flotando, el
+     backdrop se veía bien porque detrás había fondo oscuro; pegada abajo, el
+     papel de las fichas pasa justo por detrás y hasta un 6% de transparencia
+     deja fantasmas reconocibles de las etiquetas. El cristal se queda solo
+     en los 16px de arriba, donde ayuda a que el tubo parezca encendido. */
+  background:linear-gradient(to bottom, rgba(14,10,7,.8) 0, rgba(12,9,6,.995) 16px);
+  backdrop-filter:blur(24px) saturate(1.15);
+  -webkit-backdrop-filter:blur(24px) saturate(1.15);
+  border-radius:0; overflow:hidden; border:0;
+  /* El neón sube: sombra negra hacia arriba para despegar la barra del
+     contenido y dos halos cálidos cortos que tiñen lo que queda justo encima.
+     Sigue siendo un solo lado; rodeándola entera se vuelve luz de feria. */
   box-shadow:
-    0 6px 18px rgba(0,0,0,.45),
-    0 7px 20px -5px rgba(215,8,22,.42),
-    0 14px 40px -12px rgba(247,131,11,.26);
+    0 -6px 18px rgba(0,0,0,.5),
+    0 -5px 16px -6px rgba(215,8,22,.3),
+    0 -12px 34px -14px rgba(247,131,11,.2);
 }
-/* Filete de 1px por todo el perímetro, no solo arriba: se pinta con un
-   degradado y se recorta a un marco con dos máscaras que se restan. Arriba
-   entra en tricolor y según baja se enfría a plata, que es lo que le da el
-   aire espacial; un borde de color plano se ve a barniz. */
-.nav::before{content:''; position:absolute; inset:0; border-radius:inherit;
-  padding:1px; pointer-events:none; z-index:4;
-  background:linear-gradient(180deg,
-    rgba(255,252,245,.42) 0%, rgba(255,250,240,.18) 24%,
-    rgba(255,255,255,.08) 52%, rgba(247,131,11,.34) 82%,
-    rgba(215,8,22,.7) 100%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite:exclude;}
-/* Sobre el filete frío, el guiño tricolor: solo en el canto de arriba. */
-.nav::after{content:''; position:absolute; top:0; left:10px; right:10px; height:1px;
-  pointer-events:none; z-index:5; opacity:.55;
-  background:linear-gradient(90deg, transparent, rgba(253,206,26,.9) 14%,
-    rgba(247,131,11,.75) 52%, rgba(215,8,22,.8) 84%, transparent);}
+/* Pegada abajo solo se ve un canto, el de arriba, así que el filete deja de
+   ser un marco con máscaras y pasa a ser una línea: el tubo encendido que da
+   origen a la luz. Va de borde a borde, sin los 10px de aire que necesitaba
+   la píldora para respetar las esquinas redondeadas. */
+.nav::before{content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  pointer-events:none; z-index:4;
+  background:linear-gradient(90deg,
+    rgba(253,206,26,.95), rgba(247,131,11,.85) 48%, rgba(215,8,22,.9));
+  box-shadow:0 0 8px rgba(215,8,22,.45), 0 0 18px -4px rgba(247,131,11,.3);}
+/* Y justo debajo del tubo, su resplandor hacia dentro de la barra. */
+.nav::after{content:''; position:absolute; top:0; left:0; right:0; height:22px;
+  pointer-events:none; z-index:3; opacity:.9;
+  background:linear-gradient(to bottom,
+    rgba(247,131,11,.2), rgba(215,8,22,.08) 45%, rgba(215,8,22,0));}
 .nav .filas{position:relative; z-index:2; display:grid;
-  grid-template-columns:repeat(5,1fr); padding:8px 2px 6px;}
-/* El tubo encendido por dentro: sin esto la sombra de fuera no tiene de dónde
-   salir y el neón se lee como una sombra de color, no como una luz. */
-.nav .filas::after{content:''; position:absolute; z-index:-1; pointer-events:none;
-  left:0; right:0; bottom:-13px; height:28px;
-  background:radial-gradient(62% 100% at 50% 100%,
-    rgba(215,8,22,.55), rgba(247,131,11,.22) 52%, rgba(247,131,11,0) 80%);
-  filter:blur(7px);}
+  grid-template-columns:repeat(5,1fr); padding:9px 2px 7px;}
+
 .nav a{position:relative; display:flex; flex-direction:column; align-items:center;
   gap:3px; padding-bottom:5px; font-size:9px; font-weight:700; letter-spacing:.04em;
   color:rgba(246,235,214,.52); text-align:center; line-height:1.1;}
@@ -329,12 +325,12 @@ a{color:inherit; text-decoration:none;}
    abajo, los dos desenfocados. Va detrás de los iconos (z-index -1 dentro de
    .filas) para que ilumine, no tape. */
 .nav a.active::before{content:''; position:absolute; z-index:-1; pointer-events:none;
-  left:50%; transform:translateX(-50%); top:-9px; width:76px; height:44px;
+  left:50%; transform:translateX(-50%); top:-10px; width:84px; height:54px;
   background:
-    linear-gradient(90deg, transparent, rgba(253,206,26,.62) 34%, rgba(253,206,26,.62) 66%, transparent) top center / 54% 2px no-repeat,
-    radial-gradient(50% 100% at 50% 0%, rgba(253,206,26,.22), rgba(253,206,26,.075) 46%, rgba(253,206,26,0) 80%);
+    linear-gradient(90deg, transparent, rgba(253,206,26,.9) 30%, rgba(253,206,26,.9) 70%, transparent) top center / 62% 2px no-repeat,
+    radial-gradient(52% 100% at 50% 0%, rgba(253,206,26,.3), rgba(253,206,26,.1) 46%, rgba(253,206,26,0) 80%);
   filter:blur(6px);}
-.nav a.active svg{filter:drop-shadow(0 0 4px rgba(253,206,26,.35));}
+.nav a.active svg{filter:drop-shadow(0 0 5px rgba(253,206,26,.45));}
 .nav a.active::after{content:''; position:absolute; bottom:0; left:50%;
   transform:translateX(-50%); width:16px; height:2px; border-radius:2px;
   background:var(--amarillo); box-shadow:0 0 7px rgba(253,206,26,.75);}
