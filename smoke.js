@@ -557,6 +557,7 @@ function contrato() {
        { id: 'i5', coleccion_id: 'c2', rec_id: 'r6', usuario: 'nico', timestamp: iso2(n - 2 * 3600e3) }]),
     ColeccionVotos: hojaFalsa(['id', 'coleccion_id', 'rec_id', 'usuario', 'timestamp']),
     Respuestas: hojaFalsa(['valoracion_id', 'texto', 'id', 'timestamp', 'usuario']),
+    ReaccionesComentario: hojaFalsa(['usuario', 'emoji', 'comentario_id', 'id', 'timestamp']),
   };
 
   const ctx = {
@@ -700,6 +701,35 @@ function contrato() {
   ok('CONTRATO: y desaparece de la hoja', respsDe(valId).length === 0);
   ok('CONTRATO: borrar una que ya no está no es un error',
      llamar({ action: 'deleteRespuesta', id: r1.id, usuario: 'nico' }).ok === true);
+
+  /* Reacciones de emoji en los comentarios */
+  const HRC = hojas.ReaccionesComentario._rows[0];
+  const reacsDe = (cid) => hojas.ReaccionesComentario._rows.slice(1)
+    .filter(x => x[HRC.indexOf('comentario_id')] === cid);
+  const rc1 = llamar({ action: 'reaccionarComentario', comentarioId: valId, usuario: 'nico', emoji: '😂' });
+  ok('CONTRATO: se reacciona a un comentario', rc1.ok === true && rc1.estado === 'puesta', JSON.stringify(rc1));
+  ok('CONTRATO: escribe por nombre de columna',
+     reacsDe(valId)[0][HRC.indexOf('emoji')] === '😂'
+     && reacsDe(valId)[0][HRC.indexOf('usuario')] === 'nico',
+     JSON.stringify(reacsDe(valId)[0]));
+
+  const rc2 = llamar({ action: 'reaccionarComentario', comentarioId: valId, usuario: 'nico', emoji: '🔥' });
+  ok('CONTRATO: otra emoji sustituye, no suma', rc2.estado === 'cambiada' && reacsDe(valId).length === 1,
+     JSON.stringify({ e: rc2.estado, n: reacsDe(valId).length }));
+  ok('CONTRATO: y queda la nueva', reacsDe(valId)[0][HRC.indexOf('emoji')] === '🔥');
+
+  const rc3 = llamar({ action: 'reaccionarComentario', comentarioId: valId, usuario: 'nico', emoji: '🔥' });
+  ok('CONTRATO: la misma emoji la quita', rc3.estado === 'quitada' && reacsDe(valId).length === 0,
+     JSON.stringify({ e: rc3.estado, n: reacsDe(valId).length }));
+
+  llamar({ action: 'reaccionarComentario', comentarioId: valId, usuario: 'nico', emoji: '😂' });
+  llamar({ action: 'reaccionarComentario', comentarioId: valId, usuario: 'ana', emoji: '😂' });
+  ok('CONTRATO: cada uno la suya', reacsDe(valId).length === 2);
+
+  ok('CONTRATO: no entra una emoji fuera de la lista',
+     llamar({ action: 'reaccionarComentario', comentarioId: valId, usuario: 'nico', emoji: '<img src=x>' }).ok === false);
+  ok('CONTRATO: no reacciona un usuario desconocido',
+     llamar({ action: 'reaccionarComentario', comentarioId: valId, usuario: 'intruso', emoji: '😂' }).ok === false);
 
   /* Perfil */
   const up = llamar({ action: 'updateProfile', username: 'nico', fav_pelicula: 'Pizza, birra, faso', fav_frase: 'Hasta la vista' });

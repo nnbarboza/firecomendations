@@ -493,6 +493,32 @@ a{color:inherit; text-decoration:none;}
 /* En pantallas estrechas el CTA se come el título: ahí basta la flecha. */
 @media (max-width:359px){ .llamada-cta{font-size:0; gap:0;} }
 
+/* ===== Reacciones de emoji en los comentarios ===== */
+.reacs{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:6px; position:relative;}
+.reac{display:inline-flex; align-items:center; gap:3px; cursor:pointer;
+  border:1px solid rgba(35,16,12,.14); background:rgba(35,16,12,.05);
+  border-radius:var(--pill); padding:2px 8px; font-size:13px; line-height:1.5;}
+.reac i{font-style:normal; font-size:11px; font-weight:800; color:var(--ink-soft);}
+.reac.mia{background:rgba(215,8,22,.1); border-color:rgba(215,8,22,.4);}
+.reac.mia i{color:var(--rojo);}
+.reac-mas{display:inline-grid; place-items:center; cursor:pointer; width:24px; height:24px;
+  border:1px solid rgba(35,16,12,.14); background:none; border-radius:50%;
+  color:var(--ink-dim); opacity:.6;}
+.reac-mas svg{width:15px; height:15px;}
+.reac-mas:hover{opacity:1;}
+/* display:flex gana a [hidden], que solo trae display:none del user agent:
+   sin esto las paletas cerradas se siguen viendo. */
+.reac-pal[hidden]{display:none;}
+/* La paleta va absoluta para no empujar el comentario al abrirla. */
+.reac-pal{position:absolute; z-index:20; top:calc(100% + 4px); left:0;
+  display:flex; gap:2px; padding:5px 6px; border-radius:var(--pill);
+  background:var(--paper); border:1px solid rgba(35,16,12,.16);
+  box-shadow:0 8px 22px rgba(0,0,0,.28);}
+.reac-op{border:0; background:none; cursor:pointer; font-size:19px; line-height:1;
+  padding:3px 4px; border-radius:8px;}
+.reac-op:hover{background:rgba(35,16,12,.08);}
+.reac-op.mia{background:rgba(215,8,22,.14);}
+
 /* Botón de WhatsApp del encargado, en la tarjeta del pedido. */
 .wa{display:inline-flex; align-items:center; gap:5px;}
 .wa svg{width:14px; height:14px;}

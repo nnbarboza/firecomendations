@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=18">
+  <link rel="stylesheet" href="robflix.css?v=19">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1972,23 +1972,28 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.6.0';
+    const APP_VERSION = '2.7.0';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
 
+    /* 'quiero' es el texto del botón de interés. No vale uno solo para todas:
+       en una canción o en un bar, "Quiero verla" no significa nada. */
     const CATEGORIES = {
-      peliculas:    { nombre: 'Películas', singular: 'Película', emoji: '🍿', icono: 'pelicula', color: 'peliculas' },
-      series:       { nombre: 'Series',    singular: 'Serie',    emoji: '📺', icono: 'serie',    color: 'series' },
-      musica:       { nombre: 'Música',    singular: 'Música',   emoji: '🎧', icono: 'musica',   color: 'musica' },
-      restauracion: { nombre: 'Rincones',  singular: 'Rincón',   emoji: '🍴', icono: 'rincon',   color: 'restauracion' },
+      peliculas:    { nombre: 'Películas', singular: 'Película', emoji: '🍿', icono: 'pelicula', color: 'peliculas', quiero: 'Quiero verla' },
+      series:       { nombre: 'Series',    singular: 'Serie',    emoji: '📺', icono: 'serie',    color: 'series',    quiero: 'Quiero verla' },
+      musica:       { nombre: 'Música',    singular: 'Música',   emoji: '🎧', icono: 'musica',   color: 'musica',    quiero: 'Quiero escucharla' },
+      restauracion: { nombre: 'Rincones',  singular: 'Rincón',   emoji: '🍴', icono: 'rincon',   color: 'restauracion', quiero: 'Quiero ir' },
     };
+    function textoQuiero(cat) {
+      return (CATEGORIES[cat] && CATEGORIES[cat].quiero) || 'Me interesa';
+    }
 
     /* ========== STATE ========== */
     const state = {
       currentUser: null,
       data: { usuarios: [], recomendaciones: [], valoraciones: [], reacciones: [], consumido: [], intereses: [], colecciones: [], coleccionItems: [], coleccionVotos: [],
-             catalogo: [], pedidos: [], pedidoApoyos: [], respuestas: [] },
+             catalogo: [], pedidos: [], pedidoApoyos: [], respuestas: [], reaccionesComentario: [] },
       formNew: { categoria: null, subcategoria: null },
     };
 
@@ -2032,7 +2037,7 @@
        se rellena con [] en vez de dejar un undefined que mata la app entera. */
     const TABLAS = ['usuarios', 'recomendaciones', 'valoraciones', 'reacciones', 'consumido', 'intereses',
                     'colecciones', 'coleccionItems', 'coleccionVotos',
-                    'catalogo', 'pedidos', 'pedidoApoyos', 'respuestas'];
+                    'catalogo', 'pedidos', 'pedidoApoyos', 'respuestas', 'reaccionesComentario'];
     function normalizar(d) {
       const out = {};
       const src = d || {};
@@ -2157,6 +2162,91 @@
        que si no al responder se te va el scroll al principio. */
     const RESP_MAX = 500;
 
+    /* ===== Reacciones de emoji en los comentarios =====
+       Una por persona y comentario, como en WhatsApp: tocar la misma la
+       quita, tocar otra la sustituye. Varias por persona llenan la tarjeta
+       de confeti y en el móvil se come la pantalla. */
+    const EMOJIS = ['😂', '❤️', '👍', '😮', '😢', '🔥'];
+
+    function reaccionesDe(comentarioId) {
+      return (state.data.reaccionesComentario || [])
+        .filter(r => String(r.comentario_id) === String(comentarioId));
+    }
+    function miReaccion(comentarioId) {
+      const r = reaccionesDe(comentarioId)
+        .find(x => String(x.usuario) === String(state.currentUser));
+      return r ? r.emoji : '';
+    }
+
+    function reaccionesHTML(comentarioId) {
+      const id = escapeHTML(String(comentarioId));
+      const mia = miReaccion(comentarioId);
+      const cuenta = new Map();
+      reaccionesDe(comentarioId).forEach(r => {
+        cuenta.set(r.emoji, (cuenta.get(r.emoji) || 0) + 1);
+      });
+      /* Se ordenan por uso y, a igualdad, por el orden de la paleta: si no,
+         al cambiar una reacción las burbujas saltan de sitio solas. */
+      const puestas = [...cuenta.entries()]
+        .sort((a, b) => b[1] - a[1] || EMOJIS.indexOf(a[0]) - EMOJIS.indexOf(b[0]));
+
+      return `
+        <div class="reacs" data-reacs="${id}">
+          ${puestas.map(([emo, n]) => `
+            <button type="button" class="reac ${mia === emo ? 'mia' : ''}"
+                    data-reac="${id}" data-emo="${escapeHTML(emo)}"
+                    title="${escapeHTML(quienesReaccionaron(comentarioId, emo))}">
+              <span>${emo}</span>${n > 1 ? `<i>${n}</i>` : ''}
+            </button>`).join('')}
+          <button type="button" class="reac-mas" data-abrir-reac="${id}" aria-label="Reaccionar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+          </button>
+          <div class="reac-pal" data-pal="${id}" hidden>
+            ${EMOJIS.map(e => `<button type="button" class="reac-op ${mia === e ? 'mia' : ''}" data-reac="${id}" data-emo="${escapeHTML(e)}">${e}</button>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function quienesReaccionaron(comentarioId, emo) {
+      return reaccionesDe(comentarioId).filter(r => r.emoji === emo)
+        .map(r => { const u = getUserBy(r.usuario); return u ? u.nombre : r.usuario; })
+        .join(', ');
+    }
+
+    function pintarReacciones(comentarioId) {
+      const el = document.querySelector(`.reacs[data-reacs="${CSS.escape(String(comentarioId))}"]`);
+      if (el) el.outerHTML = reaccionesHTML(comentarioId);
+    }
+
+    async function reaccionar(comentarioId, emoji) {
+      if (EMOJIS.indexOf(emoji) === -1) return;
+      const lista = state.data.reaccionesComentario = state.data.reaccionesComentario || [];
+      const mia = lista.find(r => String(r.comentario_id) === String(comentarioId)
+                                && String(r.usuario) === String(state.currentUser));
+      /* Optimista: la burbuja cambia en el acto y el Sheet se entera después.
+         Esperar al servidor para un emoji se nota como si no funcionara. */
+      if (mia) {
+        state.data.reaccionesComentario = lista.filter(r => r !== mia);
+        if (mia.emoji !== emoji) {
+          state.data.reaccionesComentario.push({
+            id: 'tmp-' + Date.now(), comentario_id: String(comentarioId),
+            usuario: state.currentUser, emoji: emoji, timestamp: new Date().toISOString() });
+        }
+      } else {
+        lista.push({ id: 'tmp-' + Date.now(), comentario_id: String(comentarioId),
+          usuario: state.currentUser, emoji: emoji, timestamp: new Date().toISOString() });
+      }
+      pintarReacciones(comentarioId);
+      try {
+        await apiGet('reaccionarComentario',
+          { comentarioId: comentarioId, usuario: state.currentUser, emoji: emoji }, { quiet: true });
+      } catch (err) {
+        toast('No se pudo reaccionar: ' + err.message, 'error');
+        loadData({ silent: true, force: true, quiet: true }).catch(() => {});
+      }
+    }
+
+
     function respuestasDe(valId) {
       return (state.data.respuestas || [])
         .filter(r => String(r.valoracion_id) === String(valId))
@@ -2173,6 +2263,7 @@
             <div class="resp-quien">${escapeHTML(u ? u.nombre : r.usuario)}
               <span class="resp-cuando">${fmtDate(r.timestamp)}</span></div>
             <p>${escapeHTML(r.texto)}</p>
+            ${reaccionesHTML(r.id)}
           </div>
           ${(mia || isAdmin()) ? `<button type="button" class="resp-x" data-borrar-resp="${escapeHTML(String(r.id))}" aria-label="Borrar respuesta">${ico('borrar', 12)}</button>` : ''}
         </div>`;
@@ -2215,6 +2306,7 @@
               <span style="color:var(--naranja);">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>
             </div>
             ${v.comentario ? `<p>${escapeHTML(v.comentario)}</p>` : ''}
+            ${v.comentario ? reaccionesHTML(v.id) : ''}
             ${hiloHTML(v.id)}
           </div>
         </div>`;
@@ -3446,7 +3538,7 @@
             </span>
           </a>`;
       }).join('') : `<div class="vacio"><img src="img/iconos/corazon.png" alt="">
-          <p>Acá se guarda lo que marcás con <b>Quiero verla</b>,<br>en Robflix y en las recos del grupo.</p></div>`;
+          <p>Acá se guarda lo que marcás como <b>que te interesa</b>,<br>en Robflix y en las recos del grupo.</p></div>`;
     }
 
     /* ===== Empujón a las listas en la portada =====
@@ -4196,8 +4288,8 @@
       else if (screen === 'novedades') renderNovedades();
       else if (screen === 'home') renderHome();
       // Toast inmediato
-      if (wasMarked) toast('Añadido a «Quiero verla»', 'success');
-      else toast('Quitado de "Me interesa"', 'success');
+      if (wasMarked) toast('Añadido a tu lista', 'success');
+      else toast('Quitado de tu lista', 'success');
       // Sync en background, sin bloquear UI
       try {
         await apiGet('toggleInteresa', { recId, usuario: state.currentUser });
@@ -6330,7 +6422,7 @@
           ${!isMine ? `
             <div class="acciones">
               <button class="bpill ${interesado ? 'si' : ''}" type="button" id="interesa-fab" aria-pressed="${interesado}">
-                ${interesado ? 'Ya no me interesa' : 'Quiero verla'}
+                ${interesado ? 'Ya no me interesa' : textoQuiero(r.categoria)}
               </button>
             </div>
           ` : ''}
@@ -7086,6 +7178,26 @@
       }
 
       if (t.dataset.borrarResp) borrarRespuesta(t.dataset.borrarResp);
+    });
+
+    /* Reacciones: también delegado, y con el cierre de la paleta al tocar
+       fuera. Si no, abrís tres paletas y quedan las tres abiertas. */
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest && e.target.closest('[data-reac], [data-abrir-reac]');
+      if (!t) {
+        document.querySelectorAll('.reac-pal:not([hidden])').forEach(p => { p.hidden = true; });
+        return;
+      }
+      const abrir = t.dataset.abrirReac;
+      if (abrir) {
+        const pal = document.querySelector(`.reac-pal[data-pal="${CSS.escape(abrir)}"]`);
+        const abierta = pal && !pal.hidden;
+        document.querySelectorAll('.reac-pal:not([hidden])').forEach(p => { p.hidden = true; });
+        if (pal) pal.hidden = abierta;
+        return;
+      }
+      document.querySelectorAll('.reac-pal:not([hidden])').forEach(p => { p.hidden = true; });
+      reaccionar(t.dataset.reac, t.dataset.emo);
     });
 
     /* ===== Cabecera: lupa, campana y menú ===== */
