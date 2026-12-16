@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Robflix">
   <base href="/firecomendations/">
-  <link rel="stylesheet" href="robflix.css?v=23">
+  <link rel="stylesheet" href="robflix.css?v=24">
   <title>Robflix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1974,7 +1974,7 @@
 
   <script>
     /* ========== CONFIG ========== */
-    const APP_VERSION = '2.8.0';
+    const APP_VERSION = '2.8.1';
     // A dónde van las incidencias que mande la gente desde Ayuda.
     const EMAIL_AYUDA = 'nnbarboza@gmail.com';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzoW8tEDotBHSg9c6e-5rbUePYQR0c3xuIf-Efh4iGIQQFWbv2nV3egIGcsjqeFh3WDew/exec';
@@ -2168,7 +2168,7 @@
        Una por persona y comentario, como en WhatsApp: tocar la misma la
        quita, tocar otra la sustituye. Varias por persona llenan la tarjeta
        de confeti y en el móvil se come la pantalla. */
-    const EMOJIS = ['😂', '❤️', '👍', '😮', '😢', '🔥'];
+    const EMOJIS = ['😂', '❤️', '👍', '👎', '😢', '🔥'];
 
     function reaccionesDe(comentarioId) {
       return (state.data.reaccionesComentario || [])
@@ -2201,7 +2201,13 @@
               <span>${emo}</span>${n > 1 ? `<i>${n}</i>` : ''}
             </button>`).join('')}
           <button type="button" class="reac-mas" data-abrir-reac="${id}" aria-label="Reaccionar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10.6" cy="13.2" r="7.6"/>
+              <path d="M7.7 15.4c.7.9 1.7 1.4 2.9 1.4s2.2-.5 2.9-1.4"/>
+              <path d="M8.2 11.1h.01M13 11.1h.01"/>
+              <path d="M19.2 3.4v4.5M16.95 5.65h4.5"/>
+            </svg>
           </button>
           <div class="reac-pal" data-pal="${id}" hidden>
             ${EMOJIS.map(e => `<button type="button" class="reac-op ${mia === e ? 'mia' : ''}" data-reac="${id}" data-emo="${escapeHTML(e)}">${e}</button>`).join('')}
